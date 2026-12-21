@@ -9,6 +9,12 @@ All bot text is in English.
 3. When they pay, press **Mark as paid** in the order channel. The bot activates their server with the systems in that product right away.
 4. You can also do it by hand: `/owner add server_id:123... systems:tickets, games days:30`
 
+## Server coins
+- Members earn coins by chatting (2-6 a minute), voice (10 every 5 minutes with others), `/daily`, `/work`, games, and coin packs bought with Robux.
+- Every bot product can be paid with coins: the buyer presses **Pay with coins** in the order and their server is activated right away.
+- `/shop bot-products` creates all bot products with coin prices (default 1 $ = 1000 coins, change with `/shop coin-rate`) and 3 Robux coin packs. Robux orders are confirmed by staff with **Mark as paid**, which adds the coins.
+- `/earn` shows members how to earn.
+
 ## Owner commands
 | Command | What it does |
 |---|---|
@@ -32,7 +38,7 @@ All bot text is in English.
 | `forms` | Forms | $4 | `/form` |
 | `utility` | Utility | $2 | `/suggest` `/poll` `/announce` `/serverinfo` `/userinfo` |
 | `games` | Games | $4 | `/rps` `/tictactoe` `/trivia` `/guess` `/slots` `/8ball` `/coinflip` `/dice` |
-| `economy` | Economy | $6 | `/balance` `/daily` `/work` `/pay` `/richest` `/eco` |
+| `economy` | Economy | $6 | `/balance` `/daily` `/work` `/pay` `/richest` `/earn` `/eco` |
 | `levels` | Levels | $5 | `/rank` `/levels` `/levelrole` |
 | `buttonroles` | Button Roles | $3 | `/rolepanel` |
 | `autoresponder` | Auto Responder | $3 | `/autoresponse` |

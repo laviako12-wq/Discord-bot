@@ -32,6 +32,7 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers, // welcome + auto role: enable "Server Members Intent"
     GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildVoiceStates, // coins for time in voice
     GatewayIntentBits.MessageContent, // transcripts, automod, levels, auto responder: enable "Message Content Intent"
   ],
   partials: [Partials.GuildMember],
@@ -47,6 +48,7 @@ client.once(Events.ClientReady, async c => {
   console.log(`Logged in as ${c.user.tag} in ${c.guilds.cache.size} servers`);
   giveaways.startTimer(c);
   reminders.startTimer(c);
+  economy.startVoiceTimer(c, g => license.has(g, 'economy'));
   // Licenses with an expiry: re-sync every 10 minutes so expired servers lose their commands
   setInterval(() => { for (const g of c.guilds.cache.values()) { const l = store.db.licenses?.[g.id]; if (l?.expiresAt && l.expiresAt < Date.now() && !l.expiredSynced) { l.expiredSynced = true; registry.syncGuild(g); } } }, 10 * 6e4);
 });
@@ -70,6 +72,7 @@ client.on(Events.MessageCreate, safe(async msg => {
   if (!msg.guild || msg.author.bot) return;
   if (on(msg.guild, 'automod')) { const blocked = await settings.onMessage(msg); if (blocked) return; }
   if (on(msg.guild, 'levels')) await levels.onMessage(msg);
+  if (on(msg.guild, 'economy')) await economy.onMessage(msg);
   if (on(msg.guild, 'autoresponder')) await autoresponder.onMessage(msg);
 }));
 client.on(Events.MessageDelete, safe(msg => on(msg.guild, 'automod') && settings.onMessageDelete(msg)));

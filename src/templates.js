@@ -140,6 +140,7 @@ const TEMPLATES = {
       { name: '🛒 Store', channels: [
         { name: '💰・pricing', type: 'text', readOnly: true, pricing: true },
         { name: '🛒・shop', type: 'text', readOnly: true, shop: true },
+        { name: '🪙・earn-coins', type: 'text', readOnly: true, earn: true },
         { name: '🖼️・showcase', type: 'text', readOnly: true },
         { name: '⭐・reviews', type: 'text', reviews: true },
         { name: '🎁・giveaways', type: 'text', readOnly: true },

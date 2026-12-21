@@ -7,6 +7,7 @@ const {
 const store = require('./storage');
 const license = require('./license');
 const { SYSTEMS, KEYS } = require('./systems');
+const economy = require('./economy');
 
 const E = MessageFlags.Ephemeral;
 
@@ -17,7 +18,10 @@ const commands = [
       .addNumberOption(o => o.setName('price').setDescription('Price').setRequired(true).setMinValue(0))
       .addStringOption(o => o.setName('description').setDescription('Description').setMaxLength(300))
       .addStringOption(o => o.setName('emoji').setDescription('Emoji').setMaxLength(10))
-      .addStringOption(o => o.setName('systems').setDescription('(Bot owner) Bot systems this product activates, e.g. tickets, games or all')))
+      .addStringOption(o => o.setName('systems').setDescription('(Bot owner) Bot systems this product activates, e.g. tickets, games or all'))
+      .addIntegerOption(o => o.setName('coin_price').setDescription('Also allow paying with server coins (price in coins)').setMinValue(1))
+      .addIntegerOption(o => o.setName('gives_coins').setDescription('Buyer gets this many coins when paid (for coin packs)').setMinValue(1))
+      .addStringOption(o => o.setName('currency').setDescription('Currency for this product, e.g. R$ for Robux (default: store currency)').setMaxLength(5)))
     .addSubcommand(s => s.setName('remove').setDescription('Remove a product')
       .addStringOption(o => o.setName('product').setDescription('Product').setRequired(true).setAutocomplete(true)))
     .addSubcommand(s => s.setName('list').setDescription('All products'))
@@ -29,7 +33,9 @@ const commands = [
       .addChannelOption(o => o.setName('channel').setDescription('Channel').addChannelTypes(ChannelType.GuildText).setRequired(true)))
     .addSubcommand(s => s.setName('currency').setDescription('Currency symbol')
       .addStringOption(o => o.setName('symbol').setDescription('e.g. $, ₪, €').setRequired(true).setMaxLength(5)))
-    .addSubcommand(s => s.setName('bot-products').setDescription('(Bot owner) Create a product for every bot system + a bundle')),
+    .addSubcommand(s => s.setName('bot-products').setDescription('(Bot owner) Create a product for every bot system + a bundle + Robux coin packs'))
+    .addSubcommand(s => s.setName('coin-rate').setDescription('How many coins equal 1 unit of money for bot products (default 1000)')
+      .addIntegerOption(o => o.setName('coins').setDescription('Coins per 1 $').setRequired(true).setMinValue(1))),
 ].map(c => c.toJSON());
 
 function shop(guildId) {
@@ -38,17 +44,33 @@ function shop(guildId) {
   return g.shop;
 }
 const cur = (guild) => shop(guild.id).currency || (license.isOwnerGuild(guild) ? license.currency() : '$');
-const money = (guild, n) => `${cur(guild)}${Number(n).toLocaleString('en-US')}`;
+const money = (guild, n, p) => `${p?.currency || cur(guild)}${Number(n).toLocaleString('en-US')}`;
+const coins = n => `🪙 ${Number(n).toLocaleString('en-US')}`;
+const priceText = (guild, p) => [p.price > 0 || !p.coinPrice ? money(guild, p.price, p) : null, p.coinPrice ? coins(p.coinPrice) : null].filter(Boolean).join(' or ');
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || `p${Date.now()}`;
 function orders() { if (!store.db.orders) store.db.orders = {}; return store.db.orders; }
 
+// Coin packs bought with Robux (guess: change with /shop add / remove)
+const COIN_PACKS = [
+  { id: 'coins-1000', name: '1,000 Coins', price: 100, coins: 1000 },
+  { id: 'coins-5500', name: '5,500 Coins', price: 500, coins: 5500 },
+  { id: 'coins-12000', name: '12,000 Coins', price: 1000, coins: 12000 },
+];
+
 function addBotProducts(guild) {
   const s = shop(guild.id);
+  const rate = s.coinRate || 1000;
   for (const k of KEYS) {
-    s.products[k] = { name: SYSTEMS[k].name, price: license.price(k), description: SYSTEMS[k].desc, emoji: SYSTEMS[k].emoji, systems: [k] };
+    const price = license.price(k);
+    s.products[k] = { name: SYSTEMS[k].name, price, description: SYSTEMS[k].desc, emoji: SYSTEMS[k].emoji, systems: [k], coinPrice: Math.round(price * rate) };
   }
   const total = KEYS.reduce((a, k) => a + license.price(k), 0);
-  s.products.bundle = { name: 'All Systems Bundle', price: license.price('bundle') || Math.round(total * 0.6), description: 'Every system in the bot, one price.', emoji: '📦', systems: [...KEYS] };
+  const bundle = license.price('bundle') || Math.round(total * 0.6);
+  s.products.bundle = { name: 'All Systems Bundle', price: bundle, description: 'Every system in the bot, one price.', emoji: '📦', systems: [...KEYS], coinPrice: Math.round(bundle * rate) };
+  for (const c of COIN_PACKS) {
+    s.products[c.id] = { name: c.name, price: c.price, currency: 'R$ ', description: `Pay ${c.price} Robux and get ${c.coins.toLocaleString('en-US')} coins to spend in the store.`, emoji: '💎', systems: null, coins: c.coins };
+  }
+  if (!s.payment) s.payment = '**Robux:** buy the game pass the staff sends you here, then send a screenshot.\n**Money:** the staff will send you payment details.\n**Coins:** press "Pay with coins" below.';
   store.save();
 }
 
@@ -56,12 +78,12 @@ function panelMessage(guild) {
   const products = Object.entries(shop(guild.id).products).slice(0, 25);
   const embed = new EmbedBuilder().setColor(0x00b894).setTitle(`🛒 ${guild.name} Store`)
     .setDescription(products.length
-      ? products.map(([, p]) => `${p.emoji || '📦'} **${p.name}** · ${money(guild, p.price)}${p.description ? `\n${p.description}` : ''}`).join('\n\n').slice(0, 4000)
+      ? products.map(([, p]) => `${p.emoji || '📦'} **${p.name}** · ${priceText(guild, p)}${p.description ? `\n${p.description}` : ''}`).join('\n\n').slice(0, 4000)
       : 'No products yet.')
-    .setFooter({ text: 'Pick a product from the menu to order. A private order channel will open.' });
+    .setFooter({ text: 'Pick a product from the menu to order. A private order channel will open. Earn coins with /earn' });
   if (!products.length) return { embeds: [embed] };
   const menu = new StringSelectMenuBuilder().setCustomId('shop:select').setPlaceholder('🛒 Choose a product to buy')
-    .addOptions(products.map(([id, p]) => ({ label: `${p.name} · ${money(guild, p.price)}`.slice(0, 100), value: id, description: (p.description || '').slice(0, 100) || undefined, emoji: p.emoji || '📦' })));
+    .addOptions(products.map(([id, p]) => ({ label: `${p.name} · ${priceText(guild, p)}`.slice(0, 100), value: id, description: (p.description || '').slice(0, 100) || undefined, emoji: p.emoji || '📦' })));
   return { embeds: [embed], components: [new ActionRowBuilder().addComponents(menu)] };
 }
 
@@ -78,14 +100,15 @@ async function handleCommand(interaction) {
       systems = license.parseSystems(o.getString('systems')).systems;
     }
     const id = slug(o.getString('name'));
-    s.products[id] = { name: o.getString('name'), price: o.getNumber('price'), description: o.getString('description'), emoji: o.getString('emoji'), systems };
+    s.products[id] = { name: o.getString('name'), price: o.getNumber('price'), description: o.getString('description'), emoji: o.getString('emoji'), systems,
+      coinPrice: o.getInteger('coin_price') || null, coins: o.getInteger('gives_coins') || null, currency: o.getString('currency') || null };
     store.save();
     return interaction.reply({ flags: E, content: `✅ Added **${o.getString('name')}**. Post the store with \`/shop panel\`.` });
   }
   if (sub === 'remove') { delete s.products[o.getString('product')]; store.save(); return interaction.reply({ flags: E, content: '🗑️ Removed. Post the panel again to update it.' }); }
   if (sub === 'list') {
     const list = Object.entries(s.products);
-    return interaction.reply({ flags: E, content: list.length ? list.map(([id, p]) => `• ${p.emoji || '📦'} **${p.name}** \`${id}\` · ${money(guild, p.price)}${p.systems ? ` · activates: ${p.systems.join(', ')}` : ''}`).join('\n').slice(0, 1900) : 'No products yet. Add one with `/shop add`.' });
+    return interaction.reply({ flags: E, content: list.length ? list.map(([id, p]) => `• ${p.emoji || '📦'} **${p.name}** \`${id}\` · ${priceText(guild, p)}${p.systems ? ` · activates: ${p.systems.join(', ')}` : ''}${p.coins ? ` · gives ${coins(p.coins)}` : ''}`).join('\n').slice(0, 1900) : 'No products yet. Add one with `/shop add`.' });
   }
   if (sub === 'panel') {
     const ch = o.getChannel('channel') || interaction.channel;
@@ -98,8 +121,9 @@ async function handleCommand(interaction) {
   if (sub === 'bot-products') {
     if (!license.isOwner(interaction.user.id) || !license.isOwnerGuild(guild)) return interaction.reply({ flags: E, content: 'Only the bot owner can do this in their own server.' });
     addBotProducts(guild);
-    return interaction.reply({ flags: E, content: `✅ Created ${KEYS.length + 1} products. Post them with \`/shop panel\`.` });
+    return interaction.reply({ flags: E, content: `✅ Created ${KEYS.length + 1} bot products (money or coins) and ${COIN_PACKS.length} Robux coin packs. Post them with \`/shop panel\`.` });
   }
+  if (sub === 'coin-rate') { s.coinRate = o.getInteger('coins'); store.save(); return interaction.reply({ flags: E, content: `✅ 1 ${cur(guild)} = ${coins(s.coinRate)}. Run \`/shop bot-products\` again to update the coin prices.` }); }
 }
 
 async function autocomplete(interaction) {
@@ -108,8 +132,10 @@ async function autocomplete(interaction) {
   return interaction.respond(list.map(([id, p]) => ({ name: p.name, value: id })));
 }
 
-function orderButtons(oid, done = false) {
-  return [new ActionRowBuilder().addComponents(
+function orderButtons(oid, done = false, coinPrice = null) {
+  const row = new ActionRowBuilder();
+  if (coinPrice) row.addComponents(new ButtonBuilder().setCustomId(`shop:coins:${oid}`).setLabel(`Pay with coins (${coinPrice.toLocaleString('en-US')})`).setEmoji('🪙').setStyle(ButtonStyle.Primary).setDisabled(done));
+  return [row.addComponents(
     new ButtonBuilder().setCustomId(`shop:paid:${oid}`).setLabel('Mark as paid').setEmoji('✅').setStyle(ButtonStyle.Success).setDisabled(done),
     new ButtonBuilder().setCustomId(`shop:cancel:${oid}`).setLabel('Cancel order').setEmoji('❌').setStyle(ButtonStyle.Danger).setDisabled(done),
     new ButtonBuilder().setCustomId(`shop:close:${oid}`).setLabel('Close channel').setEmoji('🔒').setStyle(ButtonStyle.Secondary),
@@ -159,25 +185,66 @@ async function handleModal(interaction) {
   if (staffRoleId) overwrites.push({ id: staffRoleId, allow: [P.ViewChannel, P.SendMessages, P.ReadMessageHistory, P.AttachFiles] });
   const ch = await guild.channels.create({ name: `order-${num}`, type: ChannelType.GuildText, parent: category.id, permissionOverwrites: overwrites, topic: `Order #${num} · ${interaction.user.tag}` });
 
-  orders()[oid] = { guildId: guild.id, channelId: ch.id, userId: interaction.user.id, productId: pid, product: p.name, price: p.price, systems: p.systems || null, server, notes, status: 'pending', createdAt: Date.now(), number: num };
+  orders()[oid] = { guildId: guild.id, channelId: ch.id, userId: interaction.user.id, productId: pid, product: p.name, price: p.price, currency: p.currency || null, coinPrice: p.coinPrice || null, coins: p.coins || null, systems: p.systems || null, server, notes, status: 'pending', createdAt: Date.now(), number: num };
   store.save();
 
   const embed = new EmbedBuilder().setColor(0xf1c40f).setTitle(`🧾 Order #${num}`)
     .addFields(
       { name: 'Product', value: `${p.emoji || '📦'} ${p.name}`, inline: true },
-      { name: 'Price', value: money(guild, p.price), inline: true },
+      { name: 'Price', value: priceText(guild, p), inline: true },
       { name: 'Buyer', value: `${interaction.user}`, inline: true },
     );
   if (server) embed.addFields({ name: 'Server ID', value: `\`${server}\``, inline: true });
   if (notes) embed.addFields({ name: 'Notes', value: notes });
+  if (p.coins) embed.addFields({ name: 'You get', value: coins(p.coins), inline: true });
+  if (p.coinPrice) embed.addFields({ name: '🪙 Pay with coins', value: `Costs ${coins(p.coinPrice)} · you have ${coins(economy.user(guild.id, interaction.user.id).coins)}. Press the button below.` });
   embed.addFields({ name: '💳 How to pay', value: s.payment || 'The staff will send you payment details here.' }).addFields({ name: 'Status', value: '⏳ Waiting for payment' });
 
-  await ch.send({ content: `${interaction.user}${staffRoleId ? ` <@&${staffRoleId}>` : ''}`, embeds: [embed], components: orderButtons(oid) });
+  await ch.send({ content: `${interaction.user}${staffRoleId ? ` <@&${staffRoleId}>` : ''}`, embeds: [embed], components: orderButtons(oid, false, p.coinPrice && license.has(guild, 'economy') ? p.coinPrice : null) });
   if (s.ordersChannelId) {
     const oc = guild.channels.cache.get(s.ordersChannelId);
     if (oc) await oc.send({ embeds: [EmbedBuilder.from(embed).setTitle(`🆕 New order #${num}`).setDescription(`Channel: ${ch}`)] }).catch(() => {});
   }
   return interaction.editReply(`✅ Your order was created: ${ch}`);
+}
+
+// Gives the buyer what the order includes. byOwner: the bot owner pressed the button.
+async function deliver(interaction, o, { auto = false } = {}) {
+  let extra = '';
+  if (o.coins) {
+    const bal = economy.addCoins(o.guildId, o.userId, o.coins);
+    extra += `\n💎 ${coins(o.coins)} added. New balance: ${coins(bal)}.`;
+  }
+  if (o.systems?.length && o.server) {
+    if (license.isOwnerGuild(interaction.guild) && (auto || license.isOwner(interaction.user.id))) {
+      const buyer = await interaction.client.users.fetch(o.userId).catch(() => null);
+      license.add(o.server, o.systems, { note: `Order #${o.number} · ${buyer?.tag || o.userId}`, by: interaction.user.id });
+      const registry = require('./registry');
+      const n = await registry.syncGuildById(interaction.client, o.server);
+      extra += n === null
+        ? `\n🔑 Activated for server \`${o.server}\`. Invite the bot there and it works right away:\n${interaction.client.generateInvite({ scopes: ['bot', 'applications.commands'], permissions: [P.Administrator] })}`
+        : `\n🔑 Activated! ${n} commands are live in server \`${o.server}\`.`;
+    } else {
+      return { ok: false, extra: `⚠️ Only the bot owner can activate server \`${o.server}\`. Ask them to press this button or run /owner add.` };
+    }
+  }
+  return { ok: true, extra };
+}
+
+async function finishPaid(interaction, o, oid, extra, how) {
+  o.status = 'paid';
+  o.paidAt = Date.now();
+  store.save();
+  const customerRole = interaction.guild.roles.cache.find(r => r.name === '🛍️ Customer');
+  const member = await interaction.guild.members.fetch(o.userId).catch(() => null);
+  if (customerRole && member) await member.roles.add(customerRole).catch(() => {});
+  const embed = EmbedBuilder.from(interaction.message.embeds[0]);
+  const fields = embed.data.fields.filter(f => f.name !== 'Status');
+  embed.setColor(0x2ecc71).setFields(...fields, { name: 'Status', value: `✅ Paid ${how}` });
+  const buyer = await interaction.client.users.fetch(o.userId).catch(() => null);
+  await buyer?.send(`✅ Your order **${o.product}** in **${interaction.guild.name}** is complete. Thank you!${extra}`).catch(() => {});
+  await interaction.update({ embeds: [embed], components: orderButtons(oid, true, o.coinPrice) });
+  if (extra) await interaction.followUp(extra.trim()).catch(() => {});
 }
 
 async function handleButton(interaction) {
@@ -193,47 +260,36 @@ async function handleButton(interaction) {
     setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
     return;
   }
-  if (!staff) return interaction.reply({ flags: E, content: 'Only staff can do this.' });
   if (o.status !== 'pending') return interaction.reply({ flags: E, content: `This order is already ${o.status}.` });
 
-  const buyer = await interaction.client.users.fetch(o.userId).catch(() => null);
-  const embed = EmbedBuilder.from(interaction.message.embeds[0]);
-  const fields = embed.data.fields.filter(f => f.name !== 'Status');
+  if (action === 'coins') {
+    if (interaction.user.id !== o.userId) return interaction.reply({ flags: E, content: 'Only the buyer can pay with coins.' });
+    if (!o.coinPrice || !license.has(interaction.guild, 'economy')) return interaction.reply({ flags: E, content: 'This order cannot be paid with coins.' });
+    const bal = economy.user(o.guildId, o.userId).coins;
+    if (bal < o.coinPrice) return interaction.reply({ flags: E, content: `You need ${coins(o.coinPrice)} but you have ${coins(bal)}. Earn more with /earn` });
+    economy.addCoins(o.guildId, o.userId, -o.coinPrice);
+    const res = await deliver(interaction, o, { auto: true });
+    if (!res.ok) { economy.addCoins(o.guildId, o.userId, o.coinPrice); return interaction.reply({ flags: E, content: res.extra }); }
+    return finishPaid(interaction, o, oid, res.extra, `with ${coins(o.coinPrice)}`);
+  }
+
+  if (!staff) return interaction.reply({ flags: E, content: 'Only staff can do this.' });
 
   if (action === 'cancel') {
+    const buyer = await interaction.client.users.fetch(o.userId).catch(() => null);
+    const embed = EmbedBuilder.from(interaction.message.embeds[0]);
+    const fields = embed.data.fields.filter(f => f.name !== 'Status');
     o.status = 'cancelled';
     store.save();
     embed.setColor(0xe74c3c).setFields(...fields, { name: 'Status', value: `❌ Cancelled by ${interaction.user}` });
     await buyer?.send(`❌ Your order **#${o.number}** (${o.product}) in **${interaction.guild.name}** was cancelled.`).catch(() => {});
-    return interaction.update({ embeds: [embed], components: orderButtons(oid, true) });
+    return interaction.update({ embeds: [embed], components: orderButtons(oid, true, o.coinPrice) });
   }
 
   if (action === 'paid') {
-    o.status = 'paid';
-    o.paidAt = Date.now();
-    let extra = '';
-    if (o.systems?.length && o.server) {
-      if (license.isOwnerGuild(interaction.guild) && license.isOwner(interaction.user.id)) {
-        license.add(o.server, o.systems, { note: `Order #${o.number} · ${buyer?.tag || o.userId}`, by: interaction.user.id });
-        const registry = require('./registry');
-        const n = await registry.syncGuildById(interaction.client, o.server);
-        extra = n === null
-          ? `\n🔑 Activated for server \`${o.server}\`. Invite the bot there and it works right away:\n${interaction.client.generateInvite({ scopes: ['bot', 'applications.commands'], permissions: [P.Administrator] })}`
-          : `\n🔑 Activated! ${n} commands are live in server \`${o.server}\`.`;
-      } else {
-        extra = `\n⚠️ Only the bot owner can activate server \`${o.server}\`. Ask them to press this button or run /owner add.`;
-        o.status = 'pending';
-      }
-    }
-    store.save();
-    if (o.status !== 'paid') return interaction.reply({ flags: E, content: extra.trim() });
-    const customerRole = interaction.guild.roles.cache.find(r => r.name === '🛍️ Customer');
-    const member = await interaction.guild.members.fetch(o.userId).catch(() => null);
-    if (customerRole && member) await member.roles.add(customerRole).catch(() => {});
-    embed.setColor(0x2ecc71).setFields(...fields, { name: 'Status', value: `✅ Paid · confirmed by ${interaction.user}` });
-    await buyer?.send(`✅ Your payment for **${o.product}** in **${interaction.guild.name}** was confirmed. Thank you!${extra}`).catch(() => {});
-    await interaction.update({ embeds: [embed], components: orderButtons(oid, true) });
-    if (extra) await interaction.followUp(extra.trim()).catch(() => {});
+    const res = await deliver(interaction, o);
+    if (!res.ok) return interaction.reply({ flags: E, content: res.extra });
+    return finishPaid(interaction, o, oid, res.extra, `· confirmed by ${interaction.user}`);
   }
 }
 

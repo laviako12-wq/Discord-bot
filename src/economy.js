@@ -14,6 +14,7 @@ const commands = [
     .addUserOption(o => o.setName('user').setDescription('Who').setRequired(true))
     .addIntegerOption(o => o.setName('amount').setDescription('How much').setRequired(true).setMinValue(1)),
   new SlashCommandBuilder().setName('richest').setDescription('Top 10 richest members'),
+  new SlashCommandBuilder().setName('earn').setDescription('All the ways to earn coins'),
   new SlashCommandBuilder().setName('eco').setDescription('Item store and economy admin')
     .addSubcommand(s => s.setName('store').setDescription('See the items you can buy'))
     .addSubcommand(s => s.setName('buy').setDescription('Buy an item')
@@ -53,9 +54,54 @@ const fmt = n => `${COIN} **${n.toLocaleString('en-US')}**`;
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const JOBS = ['delivered pizzas', 'fixed a bug', 'walked dogs', 'streamed for 3 hours', 'built a Minecraft house', 'moderated a server', 'sold lemonade', 'edited a video'];
 
+// ---------- Earning from activity ----------
+const CHAT = { min: 2, max: 6, cooldown: 60000 };   // coins per message, once a minute
+const VOICE = { coins: 10, every: 5 * 6e4 };       // coins every 5 minutes in voice (not alone, not AFK, not deafened)
+
+async function onMessage(msg) {
+  if (!msg.guild || msg.author.bot || (msg.content || '').length < 3) return;
+  const u = user(msg.guild.id, msg.author.id);
+  if (Date.now() - (u.lastChat || 0) < CHAT.cooldown) return;
+  u.lastChat = Date.now();
+  addCoins(msg.guild.id, msg.author.id, rand(CHAT.min, CHAT.max));
+}
+
+function startVoiceTimer(client, enabledFor) {
+  setInterval(() => {
+    for (const guild of client.guilds.cache.values()) {
+      if (!enabledFor(guild)) continue;
+      for (const vs of guild.voiceStates.cache.values()) {
+        const ch = vs.channel;
+        if (!ch || ch.id === guild.afkChannelId || vs.member?.user.bot || vs.selfDeaf || vs.serverDeaf) continue;
+        if (ch.members.filter(m => !m.user.bot).size < 2) continue;
+        const u = user(guild.id, vs.id);
+        u.voiceMinutes = (u.voiceMinutes || 0) + VOICE.every / 6e4;
+        addCoins(guild.id, vs.id, VOICE.coins);
+      }
+    }
+  }, VOICE.every);
+}
+
+function earnEmbed(guild) {
+  const hasShop = Object.keys(store.guild(guild.id).shop?.products || {}).length > 0;
+  return new EmbedBuilder().setColor(0xf1c40f).setTitle('🪙 How to earn coins')
+    .setDescription('Coins are the server money. Spend them in the store' + (hasShop ? ' (pay any order with the 🪙 button)' : '') + ' or in `/eco store`.')
+    .addFields(
+      { name: '💬 Chat', value: `${CHAT.min}-${CHAT.max} coins for chatting (once a minute)`, inline: true },
+      { name: '🔊 Voice', value: `${VOICE.coins} coins every 5 minutes in a voice channel with others`, inline: true },
+      { name: '🎁 Daily', value: '`/daily` · 150-300 coins every 24 hours', inline: true },
+      { name: '💼 Work', value: '`/work` · 40-140 coins every hour', inline: true },
+      { name: '🎮 Games', value: 'Win `/trivia` `/rps` `/tictactoe` `/guess` or bet on `/slots`', inline: true },
+      { name: '💎 Robux', value: 'Buy a coin pack with Robux in the store', inline: true },
+      { name: '🎉 Events', value: 'Giveaways and events from the staff', inline: true },
+    )
+    .setFooter({ text: 'Check your balance with /balance · Top members: /richest' });
+}
+
 async function handleCommand(interaction) {
   const gid = interaction.guildId;
   const name = interaction.commandName;
+  if (name === 'earn') return interaction.reply({ embeds: [earnEmbed(interaction.guild)] });
 
   if (name === 'balance') {
     const target = interaction.options.getUser('user') || interaction.user;
@@ -147,4 +193,4 @@ async function autocomplete(interaction) {
   return interaction.respond(names.map(n => ({ name: n, value: n })));
 }
 
-module.exports = { commands, handleCommand, autocomplete, addCoins, user, fmt };
+module.exports = { commands, handleCommand, autocomplete, addCoins, user, fmt, onMessage, startVoiceTimer, earnEmbed };

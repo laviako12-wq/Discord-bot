@@ -295,6 +295,7 @@ async function buildServer(interaction, opts) {
       if (chDef.shop) created.shop = ch;
       if (chDef.orders) created.orders = ch;
       if (chDef.faq) created.faq = ch;
+      if (chDef.earn) created.earn = ch;
       if (chDef.name.includes('suggestions')) created.suggest = ch;
       if (chDef.giveaways || (opts.giveaways && chDef.name.includes('giveaways'))) created.giveaways = ch;
       if (chDef.name.includes('rules')) created.rules = ch;
@@ -342,9 +343,13 @@ async function buildServer(interaction, opts) {
       await created.shop.send(shop.panelMessage(guild)).catch(() => {});
       log.push(`🛒 Store panel in ${created.shop}${created.orders ? `, new orders go to ${created.orders}` : ''}. Set payment info with /shop payment.`);
     }
+    if (created.earn && has('economy')) {
+      await created.earn.send({ embeds: [require('./economy').earnEmbed(guild)] }).catch(() => {});
+    }
     if (created.faq) {
       await created.faq.send({ embeds: [new EmbedBuilder().setColor(color).setTitle('❓ FAQ').addFields(
         { name: 'How do I buy?', value: `Pick a product in ${created.shop || 'the shop channel'}. A private order channel opens with payment details.` },
+        { name: 'Can I pay with coins or Robux?', value: `Yes! Earn coins by being active${created.earn ? ` (see ${created.earn})` : ''} and press "Pay with coins" in your order. You can also buy coin packs with Robux.` },
         { name: 'How long does delivery take?', value: 'As soon as the payment is confirmed by the staff.' },
         { name: 'Can I get a refund?', value: 'Open a ticket and the staff will help you.' },
         { name: 'I need help', value: 'Open a support ticket and we will answer soon.' },
