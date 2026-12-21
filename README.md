@@ -4,7 +4,7 @@ The bot only works in servers you activate. In any other server it has no comman
 All bot text is in English.
 
 ## How selling works
-1. **Your server** (any server you own) gets every system automatically, plus `/owner` and `/pricing`.
+1. **Your server** (any server you own) gets `/owner` and `/pricing`. Like every server, it only gets the systems you activate: `/owner add systems:all` (server_id defaults to the current server).
 2. A buyer orders in your store (`/setup template:Store` builds a full sales server, or `/shop panel`). They enter their server ID in the order form.
 3. When they pay, press **Mark as paid** in the order channel. The bot activates their server with the systems in that product right away.
 4. You can also do it by hand: `/owner add server_id:123... systems:tickets, games days:30`

@@ -10,15 +10,15 @@ const sysList = 'Systems: `all` or a list like `tickets, games, economy`';
 const commands = [
   new SlashCommandBuilder().setName('owner').setDescription('Bot owner panel').setDefaultMemberPermissions(P.Administrator)
     .addSubcommand(s => s.setName('add').setDescription('Activate a server or add systems to it')
-      .addStringOption(o => o.setName('server_id').setDescription('The server ID').setRequired(true))
       .addStringOption(o => o.setName('systems').setDescription(sysList).setRequired(true))
+      .addStringOption(o => o.setName('server_id').setDescription('The server ID (default: this server)'))
       .addIntegerOption(o => o.setName('days').setDescription('Expires after X days (empty = forever)').setMinValue(1))
       .addStringOption(o => o.setName('note').setDescription('Note, for example the buyer name').setMaxLength(200)))
     .addSubcommand(s => s.setName('remove').setDescription('Remove systems from a server, or remove the server completely')
-      .addStringOption(o => o.setName('server_id').setDescription('The server ID').setRequired(true))
+      .addStringOption(o => o.setName('server_id').setDescription('The server ID (default: this server)'))
       .addStringOption(o => o.setName('systems').setDescription('Systems to remove (empty = remove the whole license)')))
     .addSubcommand(s => s.setName('info').setDescription('What a server has')
-      .addStringOption(o => o.setName('server_id').setDescription('The server ID').setRequired(true)))
+      .addStringOption(o => o.setName('server_id').setDescription('The server ID (default: this server)')))
     .addSubcommand(s => s.setName('list').setDescription('All licensed servers'))
     .addSubcommand(s => s.setName('systems').setDescription('All system keys'))
     .addSubcommand(s => s.setName('price').setDescription('Set the price of a system')
@@ -61,7 +61,7 @@ async function handleCommand(interaction) {
   const o = interaction.options;
   const sub = o.getSubcommand();
   const client = interaction.client;
-  const id = (o.getString('server_id') || '').trim();
+  const id = ['add', 'remove', 'info'].includes(sub) ? (o.getString('server_id') || interaction.guildId).trim() : '';
   if (id && !/^\d{15,22}$/.test(id)) return interaction.reply({ flags: E, content: '❌ That is not a valid server ID. Right click the server → Copy Server ID (turn on Developer Mode in Discord settings).' });
 
   if (sub === 'add') {

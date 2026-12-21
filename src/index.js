@@ -41,9 +41,11 @@ const client = new Client({
 client.once(Events.ClientReady, async c => {
   await license.loadOwners(c);
   registry.check();
+  // Remove any old global commands so servers only see their own per-server commands
+  await c.application.commands.set([]).catch(e => console.error('Could not clear global commands:', e.message));
   for (const guild of c.guilds.cache.values()) {
     const n = await registry.syncGuild(guild);
-    console.log(`Server ${guild.name} (${guild.id}): ${license.isOwnerGuild(guild) ? 'OWNER server' : license.isLicensed(guild) ? 'licensed' : 'not licensed'}, ${n} commands`);
+    console.log(`Server ${guild.name} (${guild.id}): ${license.isOwnerGuild(guild) ? 'owner server, ' : ''}systems: ${license.enabledSystems(guild).join(', ') || 'none'}, ${n} commands`);
   }
   console.log(`Logged in as ${c.user.tag} in ${c.guilds.cache.size} servers`);
   giveaways.startTimer(c);

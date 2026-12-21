@@ -14,7 +14,7 @@ async function loadOwners(client) {
 }
 
 const isOwner = userId => ownerIds.has(userId);
-// Servers owned by the bot owner always have everything (this is your sales/home server)
+// Servers owned by the bot owner get the /owner and /pricing commands. Systems still need a license, like any server.
 const isOwnerGuild = guild => !!guild && ownerIds.has(guild.ownerId);
 
 function licenses() {
@@ -30,7 +30,6 @@ function get(guildId) {
 }
 
 function enabledSystems(guild) {
-  if (isOwnerGuild(guild)) return [...KEYS];
   return get(guild.id)?.systems || [];
 }
 
