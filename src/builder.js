@@ -1,4 +1,4 @@
-// בניית שרת: /setup (רולים, קטגוריות, ערוצים, אימות, בחירת רולים, טיקטים והגרלות)
+// Server builder: /setup (roles, categories, channels, verification, self roles, tickets, giveaways, forms, store)
 const {
   ChannelType,
   PermissionFlagsBits,
@@ -15,73 +15,74 @@ const { BASE_ROLES, TEMPLATES, DEFAULT_RULES } = require('./templates');
 const tickets = require('./tickets');
 const forms = require('./forms');
 const store = require('./storage');
+const license = require('./license');
 
 
-// שמות קבועים שלפיהם הבוט מוצא דברים גם אחרי הפעלה מחדש (בלי מסד נתונים).
+// Fixed names the bot uses to find things again after a restart.
 const MEMBER_ROLE_NAME = BASE_ROLES.find((r) => r.key === 'member').name;
-const WELCOME_CHANNEL_MARK = 'ברוכים-הבאים';
-const LOG_CHANNEL_MARK = 'לוגים';
-const SELF_ROLES_CHANNEL = '🎭・בחירת-רולים';
+const WELCOME_CHANNEL_MARK = 'welcome';
+const LOG_CHANNEL_MARK = 'logs';
+const SELF_ROLES_CHANNEL = '🎭・pick-roles';
 
 
-// הגדרות שממתינות לאישור (לפי מזהה משתמש+שרת). נשמר בזיכרון רק לכמה דקות.
+// Setups waiting for confirmation (per user+server), kept in memory for a few minutes.
 const pending = new Map();
 
-// ---------- פקודות ----------
+// ---------- Commands ----------
 const commands = [
   new SlashCommandBuilder()
     .setName('setup')
-    .setDescription('בונה את השרת: רולים, קטגוריות וערוצים')
+    .setDescription('Build the server: roles, categories and channels')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .setDMPermission(false)
     .addStringOption((o) =>
       o
         .setName('template')
-        .setDescription('איזה סוג שרת לבנות')
+        .setDescription('What kind of server to build')
         .setRequired(true)
         .addChoices(
           ...Object.entries(TEMPLATES).map(([value, t]) => ({ name: t.label, value })),
         ),
     )
     .addStringOption((o) =>
-      o.setName('server_name').setDescription('שם חדש לשרת (לא חובה)').setMaxLength(100),
+      o.setName('server_name').setDescription('New server name (optional)').setMaxLength(100),
     )
     .addBooleanOption((o) =>
       o
         .setName('verification')
-        .setDescription('ערוץ אימות עם כפתור: רק מי שמאמת רואה את השרת (ברירת מחדל: כן)'),
+        .setDescription('Verification button: only verified members see the server (default: yes)'),
     )
     .addBooleanOption((o) =>
       o
         .setName('self_roles')
-        .setDescription('ערוץ שבו כל אחד בוחר לעצמו רולים בכפתורים (ברירת מחדל: כן)'),
+        .setDescription('Channel where members pick roles with buttons (default: yes)'),
     )
     .addBooleanOption((o) =>
       o
         .setName('delete_old')
-        .setDescription('למחוק את כל הערוצים והרולים הקיימים לפני הבנייה (ברירת מחדל: לא)'),
+        .setDescription('Delete ALL existing channels and roles first (default: no)'),
     )
     .addStringOption((o) =>
       o
         .setName('accent_color')
-        .setDescription('צבע להודעות של הבוט, למשל #5865F2 (לא חובה)')
+        .setDescription('Accent color for bot messages, e.g. #5865F2 (optional)')
         .setMaxLength(7),
     )
     .addBooleanOption((o) =>
-      o.setName('tickets').setDescription('להקים גם מערכת טיקטים מוכנה (ברירת מחדל: כן)'),
+      o.setName('tickets').setDescription('Also set up a ready ticket system (default: yes)'),
     )
     .addBooleanOption((o) =>
-      o.setName('giveaways').setDescription('ליצור ערוץ הגרלות (ברירת מחדל: כן)'),
+      o.setName('giveaways').setDescription('Create a giveaways channel (default: yes)'),
     )
     .addBooleanOption((o) =>
-      o.setName('forms').setDescription('ליצור טופס מועמדות לצוות עם ערוץ הגשות (ברירת מחדל: כן)'),
+      o.setName('forms').setDescription('Create a staff application form (default: yes)'),
     )
     .addBooleanOption((o) =>
-      o.setName('automod').setDescription('להפעיל סינון אוטומטי: הזמנות וספאם (ברירת מחדל: כן)'),
+      o.setName('automod').setDescription('Turn on AutoMod for invites and spam (default: yes)'),
     ),
 ].map((c) => c.toJSON());
 
-// ---------- עזרים ----------
+// ---------- Helpers ----------
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function parseColor(input, fallback = 0x5865f2) {
@@ -96,7 +97,7 @@ function channelTypeFor(guild, type) {
     case 'voice':
       return ChannelType.GuildVoice;
     case 'announcement':
-      // ערוץ הכרזות אפשרי רק בשרת קהילה. אחרת ערוץ טקסט רגיל.
+      // Announcement channels only exist in Community servers. Otherwise a normal text channel.
       return community ? ChannelType.GuildAnnouncement : ChannelType.GuildText;
     case 'stage':
       return community ? ChannelType.GuildStageVoice : ChannelType.GuildVoice;
@@ -110,7 +111,7 @@ function channelTypeFor(guild, type) {
 const P = PermissionFlagsBits;
 const TALK_PERMS = [P.SendMessages, P.SendMessagesInThreads, P.CreatePublicThreads, P.AddReactions, P.Speak];
 
-// בונה את רשימת ההרשאות לערוץ לפי ההגדרות של הקטגוריה והערוץ.
+// Builds the permission overwrites for a channel from its category and channel flags.
 function buildOverwrites({ guild, roles, category, channel, opts }) {
   const everyone = guild.roles.everyone.id;
   const member = roles.member.id;
@@ -126,32 +127,32 @@ function buildOverwrites({ guild, roles, category, channel, opts }) {
     }
   };
 
-  // מי רואה את הערוץ
+  // Who can see the channel
   if (category.staffOnly || channel?.staffOnly) {
     add(everyone, 'deny', [P.ViewChannel]);
     add(member, 'deny', [P.ViewChannel]);
     add(mod, 'allow', [P.ViewChannel, P.SendMessages, P.Connect, P.Speak]);
   } else if (channel?.verify) {
-    // ערוץ האימות: רואים אותו רק מי שעוד לא אומת
+    // Verify channel: only visible to members who are not verified yet
     add(everyone, 'allow', [P.ViewChannel, P.ReadMessageHistory]);
     add(everyone, 'deny', [P.SendMessages, P.AddReactions, P.CreatePublicThreads]);
     add(member, 'deny', [P.ViewChannel]);
     add(mod, 'allow', [P.ViewChannel]);
   } else if (opts.verification) {
-    // השרת נעול: רק מאומתים רואים
+    // Server is locked: only verified members see it
     add(everyone, 'deny', [P.ViewChannel]);
     add(member, 'allow', [P.ViewChannel]);
     add(mod, 'allow', [P.ViewChannel]);
   }
 
-  // ערוץ קריאה בלבד
+  // Read only channel
   if (channel?.readOnly && !channel?.verify) {
     add(everyone, 'deny', [P.SendMessages, P.CreatePublicThreads, P.SendMessagesInThreads]);
     add(member, 'deny', [P.SendMessages, P.CreatePublicThreads, P.SendMessagesInThreads]);
     add(mod, 'allow', [P.SendMessages]);
   }
 
-  // מושתקים לא כותבים ולא מדברים בשום מקום
+  // Muted members cannot write or speak anywhere
   add(muted, 'deny', TALK_PERMS);
 
   return [...ow.entries()].map(([id, e]) => ({
@@ -161,7 +162,7 @@ function buildOverwrites({ guild, roles, category, channel, opts }) {
   }));
 }
 
-// מוחק ערוצים ורולים קיימים שהבוט יכול לנהל.
+// Deletes existing channels and roles the bot can manage.
 async function wipeGuild(guild, log) {
   const me = guild.members.me;
   const channels = [...guild.channels.cache.values()].sort((a, b) =>
@@ -173,7 +174,7 @@ async function wipeGuild(guild, log) {
       await c.delete('setup: delete_old');
       ch++;
     } catch (e) {
-      log.push(`⚠️ לא הצלחתי למחוק ערוץ ${c.name}: ${e.message}`);
+      log.push(`⚠️ Could not delete channel ${c.name}: ${e.message}`);
     }
   }
   let rl = 0;
@@ -184,10 +185,10 @@ async function wipeGuild(guild, log) {
       await r.delete('setup: delete_old');
       rl++;
     } catch (e) {
-      log.push(`⚠️ לא הצלחתי למחוק רול ${r.name}: ${e.message}`);
+      log.push(`⚠️ Could not delete role ${r.name}: ${e.message}`);
     }
   }
-  log.push(`🗑️ נמחקו ${ch} ערוצים ו-${rl} רולים.`);
+  log.push(`🗑️ Deleted ${ch} channels and ${rl} roles.`);
 }
 
 async function buildServer(interaction, opts) {
@@ -196,19 +197,26 @@ async function buildServer(interaction, opts) {
   const color = opts.color;
   const log = [];
 
+  // Only build parts of systems this server has
+  const has = (k) => license.has(guild, k);
+  opts.tickets = opts.tickets && has('tickets');
+  opts.giveaways = opts.giveaways && has('giveaways');
+  opts.forms = opts.forms && has('forms');
+  opts.automod = opts.automod && has('automod');
+
   if (opts.deleteOld) await wipeGuild(guild, log);
 
   if (opts.serverName) {
     try {
       await guild.setName(opts.serverName, 'setup');
-      log.push(`✏️ שם השרת שונה ל-${opts.serverName}.`);
+      log.push(`✏️ Server renamed to ${opts.serverName}.`);
     } catch (e) {
-      log.push(`⚠️ לא הצלחתי לשנות את שם השרת: ${e.message}`);
+      log.push(`⚠️ Could not rename the server: ${e.message}`);
     }
   }
 
-  // ---- רולים ----
-  // רול חדש נוצר בתחתית, אז יוצרים מהגבוה לנמוך והסדר נשמר.
+  // ---- Roles ----
+  // New roles are created at the bottom, so creating top to bottom keeps the order.
   const roles = {};
   const allRoles = [...BASE_ROLES, ...template.extraRoles];
   for (const def of allRoles) {
@@ -226,18 +234,18 @@ async function buildServer(interaction, opts) {
       reason: 'setup',
     });
   }
-  log.push(`🎭 נוצרו/נמצאו ${allRoles.length} רולים.`);
+  log.push(`🎭 Created/found ${allRoles.length} roles.`);
 
-  // בעל השרת מקבל 👑, הבוט מקבל 🤖
+  // Server owner gets 👑, the bot gets 🤖
   try {
     const owner = await guild.fetchOwner();
     if (!owner.roles.cache.has(roles.owner.id)) await owner.roles.add(roles.owner, 'setup');
     await guild.members.me.roles.add(roles.bot, 'setup');
   } catch (e) {
-    log.push(`⚠️ לא הצלחתי לתת רול לבעלים/לבוט: ${e.message}`);
+    log.push(`⚠️ Could not give roles to the owner/bot: ${e.message}`);
   }
 
-  // ---- קטגוריות וערוצים ----
+  // ---- Categories and channels ----
   const created = { verify: null, welcome: null, rules: null, log: null, afk: null, selfRoles: null };
   let channelCount = 0;
   for (const cat of template.categories) {
@@ -249,21 +257,21 @@ async function buildServer(interaction, opts) {
     });
 
     const channels = [...cat.channels];
-    // ערוץ בחירת רולים נכנס לקטגוריית המידע
+    // The self roles channel goes in the info category
     if (opts.selfRoles && template.extraRoles.length && cat === template.categories[0]) {
       channels.push({ name: SELF_ROLES_CHANNEL, type: 'text', readOnly: true, selfRoles: true });
     }
     if (opts.giveaways && cat === template.categories[0]) {
-      // התבנית כבר כוללת ערוץ הגרלות? משתמשים בו. אחרת מוסיפים אחד.
-      const existing = template.categories.flatMap((c) => c.channels).find((c) => c.name.includes('הגרלות'));
-      if (!existing) channels.push({ name: '🎉・הגרלות', type: 'text', readOnly: true, giveaways: true });
+      // Template already has a giveaways channel? Use it. Otherwise add one.
+      const existing = template.categories.flatMap((c) => c.channels).find((c) => c.name.includes('giveaways'));
+      if (!existing) channels.push({ name: '🎉・giveaways', type: 'text', readOnly: true, giveaways: true });
     }
 
     if (opts.forms && cat === template.categories[0]) {
-      channels.push({ name: '📝・הגשת-מועמדות', type: 'text', readOnly: true, formPanel: true });
+      channels.push({ name: '📝・apply', type: 'text', readOnly: true, formPanel: true });
     }
     if (opts.forms && cat.staffOnly) {
-      channels.push({ name: '📥・מועמדויות', type: 'text', formReview: true });
+      channels.push({ name: '📥・applications', type: 'text', formReview: true });
     }
 
     for (const chDef of channels) {
@@ -283,18 +291,22 @@ async function buildServer(interaction, opts) {
       if (chDef.selfRoles) created.selfRoles = ch;
       if (chDef.formPanel) created.formPanel = ch;
       if (chDef.formReview) created.formReview = ch;
-      if (chDef.name.includes('הצעות')) created.suggest = ch;
-      if (chDef.giveaways || (opts.giveaways && chDef.name.includes('הגרלות'))) created.giveaways = ch;
-      if (chDef.name.includes('חוקים')) created.rules = ch;
+      if (chDef.pricing) created.pricing = ch;
+      if (chDef.shop) created.shop = ch;
+      if (chDef.orders) created.orders = ch;
+      if (chDef.faq) created.faq = ch;
+      if (chDef.name.includes('suggestions')) created.suggest = ch;
+      if (chDef.giveaways || (opts.giveaways && chDef.name.includes('giveaways'))) created.giveaways = ch;
+      if (chDef.name.includes('rules')) created.rules = ch;
     }
   }
-  log.push(`📁 נוצרו ${template.categories.length} קטגוריות ו-${channelCount} ערוצים.`);
+  log.push(`📁 Created ${template.categories.length} categories and ${channelCount} channels.`);
 
-  // ---- טיקטים ----
+  // ---- Tickets ----
   if (opts.tickets) {
-    const supportCat = { name: '🎫 תמיכה', channels: [] };
-    const ticketsCat = { name: '📂 טיקטים פתוחים', staffOnly: true, channels: [] };
-    const panelDef = { name: '🎫・פתיחת-טיקט', readOnly: true };
+    const supportCat = { name: '🎫 Support', channels: [] };
+    const ticketsCat = { name: '📂 Open Tickets', staffOnly: true, channels: [] };
+    const panelDef = { name: '🎫・open-ticket', readOnly: true };
     const sCat = await guild.channels.create({
       name: supportCat.name, type: ChannelType.GuildCategory,
       permissionOverwrites: buildOverwrites({ guild, roles, category: supportCat, channel: null, opts }), reason: 'setup',
@@ -308,31 +320,61 @@ async function buildServer(interaction, opts) {
       permissionOverwrites: buildOverwrites({ guild, roles, category: ticketsCat, channel: null, opts }), reason: 'setup',
     });
     await tickets.setup(guild, { channel: panel, staffRole: roles.mod, category: tCat, logChannel: created.log });
-    log.push(`🎫 מערכת טיקטים פעילה ב-${panel}. הצוות (${roles.mod}) רואה את הטיקטים.`);
+    log.push(`🎫 Ticket system is live in ${panel}. Staff (${roles.mod}) sees the tickets.`);
   }
-  // ---- הגדרות, טפסים, סינון ----
+  // ---- Store template ----
+  if (created.shop || created.pricing) {
+    const shop = require('./shop');
+    const owner = require('./owner');
+    const isOwnerGuild = license.isOwnerGuild(guild);
+    const sc = shop.shop(guild.id);
+    if (created.orders) sc.ordersChannelId = created.orders.id;
+    if (!Object.keys(sc.products).length) {
+      if (isOwnerGuild) shop.addBotProducts(guild);
+      else sc.products.example = { name: 'Example Product', price: 5, description: 'Change me with /shop add and /shop remove.', emoji: '📦', systems: null };
+    }
+    store.save();
+    if (created.pricing) {
+      await created.pricing.send(isOwnerGuild ? { embeds: [owner.priceListEmbed()] } : { embeds: shop.panelMessage(guild).embeds }).catch(() => {});
+      log.push(`💰 Price list posted in ${created.pricing}.`);
+    }
+    if (created.shop && has('shop')) {
+      await created.shop.send(shop.panelMessage(guild)).catch(() => {});
+      log.push(`🛒 Store panel in ${created.shop}${created.orders ? `, new orders go to ${created.orders}` : ''}. Set payment info with /shop payment.`);
+    }
+    if (created.faq) {
+      await created.faq.send({ embeds: [new EmbedBuilder().setColor(color).setTitle('❓ FAQ').addFields(
+        { name: 'How do I buy?', value: `Pick a product in ${created.shop || 'the shop channel'}. A private order channel opens with payment details.` },
+        { name: 'How long does delivery take?', value: 'As soon as the payment is confirmed by the staff.' },
+        { name: 'Can I get a refund?', value: 'Open a ticket and the staff will help you.' },
+        { name: 'I need help', value: 'Open a support ticket and we will answer soon.' },
+      )] }).catch(() => {});
+    }
+  }
+
+  // ---- Settings, forms, automod ----
   const settings = store.settings(guild.id);
   if (created.log) settings.logChannelId = created.log.id;
   if (created.suggest) settings.suggestChannelId = created.suggest.id;
   settings.automod.invites = opts.automod;
   settings.automod.spam = opts.automod;
   store.save();
-  if (created.suggest) log.push(`💡 הצעות עם /suggest יגיעו ל-${created.suggest}.`);
-  if (opts.automod) log.push('🤖 סינון אוטומטי פעיל: הזמנות לשרתים אחרים וספאם. משנים עם /settings automod.');
+  if (created.suggest) log.push(`💡 /suggest posts go to ${created.suggest}.`);
+  if (opts.automod) log.push('🤖 AutoMod is on for invites and spam. Change it with /settings automod.');
   if (created.formPanel && created.formReview) {
     const def = {
-      title: 'מועמדות לצוות',
-      questions: ['איך קוראים לך ובן/בת כמה את/ה?', 'כמה זמן ביום את/ה פעיל/ה בשרת?', 'למה את/ה מתאים/ה לצוות?', 'יש לך ניסיון קודם כצוות?'],
+      title: 'Staff Application',
+      questions: ['What is your name and age?', 'How many hours a day are you active?', 'Why should we pick you?', 'Do you have staff experience?'],
       reviewChannelId: created.formReview.id,
       acceptRoleId: null,
     };
     forms.createForm(guild.id, 'staff', def);
-    await created.formPanel.send(forms.panelMessage('staff', def, 'רוצים להצטרף לצוות? מלאו את הטופס והצוות יחזור אליכם.'));
-    log.push(`📝 טופס מועמדות לצוות ב-${created.formPanel}, ההגשות מגיעות ל-${created.formReview}. טפסים נוספים עם /form create.`);
+    await created.formPanel.send(forms.panelMessage('staff', def, 'Want to join the staff? Fill out the form and we will get back to you.'));
+    log.push(`📝 Staff application in ${created.formPanel}, submissions go to ${created.formReview}. More forms with /form create.`);
   }
-  if (created.giveaways) log.push(`🎉 פותחים הגרלה עם /giveaway start ב-${created.giveaways}.`);
+  if (created.giveaways) log.push(`🎉 Start giveaways with /giveaway start in ${created.giveaways}.`);
 
-  // ---- הגדרות שרת ----
+  // ---- Server settings ----
   try {
     const edit = {};
     if (created.afk) {
@@ -341,23 +383,23 @@ async function buildServer(interaction, opts) {
     }
     if (created.welcome) {
       edit.systemChannel = created.welcome;
-      // הבוט שולח ברוכים הבאים בעצמו, אז מכבים את ההודעה המובנית של דיסקורד
+      // The bot sends its own welcome, so turn off Discord's built in join message
       edit.systemChannelFlags = GuildSystemChannelFlags.SuppressJoinNotifications;
     }
     if (Object.keys(edit).length) await guild.edit({ ...edit, reason: 'setup' });
   } catch (e) {
-    log.push(`⚠️ לא הצלחתי לעדכן הגדרות שרת: ${e.message}`);
+    log.push(`⚠️ Could not update server settings: ${e.message}`);
   }
 
-  // ---- הודעות פתיחה ----
+  // ---- Starter messages ----
   if (created.rules) {
     await created.rules.send({
       embeds: [
         new EmbedBuilder()
           .setColor(color)
-          .setTitle(`📜 החוקים של ${guild.name}`)
+          .setTitle(`📜 ${guild.name} Rules`)
           .setDescription(DEFAULT_RULES.join('\n\n'))
-          .setFooter({ text: 'מי שלא שומר על החוקים יקבל אזהרה, השתקה או באן.' }),
+          .setFooter({ text: 'Breaking the rules can get you a warning, timeout or ban.' }),
       ],
     });
   }
@@ -367,14 +409,14 @@ async function buildServer(interaction, opts) {
       embeds: [
         new EmbedBuilder()
           .setColor(color)
-          .setTitle('✅ אימות')
+          .setTitle('✅ Verification')
           .setDescription(
-            `ברוך הבא ל-**${guild.name}**!\nכדי לראות את השרת, לחץ על הכפתור למטה.\nבלחיצה אתה מסכים לחוקים${created.rules ? ` ב-${created.rules}` : ''}.`,
+            `Welcome to **${guild.name}**!\nClick the button below to see the server.\nBy clicking you agree to the rules${created.rules ? ` in ${created.rules}` : ''}.`,
           ),
       ],
       components: [
         new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId('verify').setLabel('אמת אותי').setEmoji('✅').setStyle(ButtonStyle.Success),
+          new ButtonBuilder().setCustomId('verify').setLabel('Verify me').setEmoji('✅').setStyle(ButtonStyle.Success),
         ),
       ],
     });
@@ -396,8 +438,8 @@ async function buildServer(interaction, opts) {
       embeds: [
         new EmbedBuilder()
           .setColor(color)
-          .setTitle('🎭 בחירת רולים')
-          .setDescription('לחץ על כפתור כדי לקבל רול. לחיצה נוספת מורידה אותו.'),
+          .setTitle('🎭 Pick your roles')
+          .setDescription('Click a button to get a role. Click again to remove it.'),
       ],
       components: rows,
     });
@@ -408,22 +450,22 @@ async function buildServer(interaction, opts) {
       embeds: [
         new EmbedBuilder()
           .setColor(color)
-          .setTitle(`👋 ברוכים הבאים ל-${guild.name}!`)
-          .setDescription('כאן הבוט יברך כל מי שמצטרף לשרת.'),
+          .setTitle(`👋 Welcome to ${guild.name}!`)
+          .setDescription('The bot will welcome every new member here.'),
       ],
     });
   }
 
   if (!opts.verification) {
-    log.push('ℹ️ בלי אימות: כל מי שמצטרף מקבל אוטומטית את הרול ✅ חבר.');
+    log.push('ℹ️ No verification: every new member gets ✅ Member automatically.');
   }
 
   const summary = new EmbedBuilder()
     .setColor(color)
-    .setTitle(`🏗️ השרת נבנה! (תבנית: ${template.label})`)
+    .setTitle(`🏗️ Server built! (template: ${template.label})`)
     .setDescription(log.join('\n'))
     .setFooter({
-      text: 'חשוב: גרור את הרול של הבוט בהגדרות השרת > Roles מעל כל שאר הרולים כדי שיוכל לנהל אותם.',
+      text: 'Important: in Server Settings > Roles, drag the bot role above all other roles so it can manage them.',
     })
     .setTimestamp();
 
@@ -431,14 +473,14 @@ async function buildServer(interaction, opts) {
   return summary;
 }
 
-// ---------- אירועים ----------
+// ---------- Events ----------
 
 async function onMemberAdd(member) {
   const guild = member.guild;
   const memberRole = guild.roles.cache.find((r) => r.name === MEMBER_ROLE_NAME);
-  const verifyChannel = guild.channels.cache.find((c) => c.name.includes('אימות'));
+  const verifyChannel = guild.channels.cache.find((c) => c.name.includes('verify'));
 
-  // בלי ערוץ אימות: נותנים את רול החבר מיד
+  // No verify channel: give the member role right away
   if (memberRole && !verifyChannel) {
     await member.roles.add(memberRole, 'auto role').catch(() => {});
   }
@@ -453,12 +495,12 @@ async function onMemberAdd(member) {
         embeds: [
           new EmbedBuilder()
             .setColor(0x5865f2)
-            .setTitle(`👋 ברוך הבא ל-${guild.name}!`)
+            .setTitle(`👋 Welcome to ${guild.name}!`)
             .setDescription(
-              verifyChannel ? `כדי להתחיל, עבור ל-${verifyChannel} ולחץ על "אמת אותי".` : 'תהנה בשרת!',
+              verifyChannel ? `To get started, go to ${verifyChannel} and click "Verify me".` : 'Have fun!',
             )
             .setThumbnail(member.user.displayAvatarURL())
-            .setFooter({ text: `אתה החבר ה-${guild.memberCount} בשרת` }),
+            .setFooter({ text: `You are member #${guild.memberCount}` }),
         ],
       })
       .catch(() => {});
@@ -473,7 +515,7 @@ async function handleInteraction(interaction) {
       if (!me.permissions.has(P.Administrator)) {
         return interaction.reply({
           flags: MessageFlags.Ephemeral,
-          content: '❌ הבוט צריך הרשאת **Administrator** כדי לבנות את השרת. הזמן אותו מחדש עם ההרשאה הזאת.',
+          content: '❌ The bot needs **Administrator** to build the server. Re-invite it with that permission.',
         });
       }
       const opts = {
@@ -492,36 +534,36 @@ async function handleInteraction(interaction) {
       pending.set(key, { opts, at: Date.now() });
 
       const t = TEMPLATES[opts.template];
-      const yes = (b) => (b ? 'כן' : 'לא');
+      const yes = (b) => (b ? 'Yes' : 'No');
       return interaction.reply({
         flags: MessageFlags.Ephemeral,
         embeds: [
           new EmbedBuilder()
             .setColor(opts.deleteOld ? 0xe74c3c : opts.color)
-            .setTitle('🏗️ לבנות את השרת?')
+            .setTitle('🏗️ Build the server?')
             .setDescription(
               [
-                `**תבנית:** ${t.label}`,
-                `**שם חדש:** ${opts.serverName || 'בלי שינוי'}`,
-                `**אימות:** ${yes(opts.verification)}`,
-                `**בחירת רולים:** ${yes(opts.selfRoles && t.extraRoles.length > 0)}`,
-                `**טיקטים:** ${yes(opts.tickets)}`,
-                `**ערוץ הגרלות:** ${yes(opts.giveaways)}`,
-                `**טופס מועמדות לצוות:** ${yes(opts.forms)}`,
-                `**סינון אוטומטי:** ${yes(opts.automod)}`,
-                `**מחיקת הקיים:** ${yes(opts.deleteOld)}`,
+                `**Template:** ${t.label}`,
+                `**New name:** ${opts.serverName || 'No change'}`,
+                `**Verification:** ${yes(opts.verification)}`,
+                `**Self roles:** ${yes(opts.selfRoles && t.extraRoles.length > 0)}`,
+                `**Tickets:** ${yes(opts.tickets)}`,
+                `**Giveaways channel:** ${yes(opts.giveaways)}`,
+                `**Staff application form:** ${yes(opts.forms)}`,
+                `**AutoMod:** ${yes(opts.automod)}`,
+                `**Delete existing:** ${yes(opts.deleteOld)}`,
                 '',
-                `ייווצרו ${BASE_ROLES.length + t.extraRoles.length} רולים ו-${t.categories.length} קטגוריות.`,
+                `This creates ${BASE_ROLES.length + t.extraRoles.length} roles and ${t.categories.length} categories.`,
                 opts.deleteOld
-                  ? '\n⚠️ **כל הערוצים והרולים הקיימים יימחקו ואי אפשר לשחזר אותם!**'
+                  ? '\n⚠️ **All existing channels and roles will be deleted and cannot be restored!**'
                   : '',
               ].join('\n'),
             ),
         ],
         components: [
           new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId('setup:confirm').setLabel('אישור, תבנה').setStyle(opts.deleteOld ? ButtonStyle.Danger : ButtonStyle.Success),
-            new ButtonBuilder().setCustomId('setup:cancel').setLabel('ביטול').setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId('setup:confirm').setLabel('Confirm, build it').setStyle(opts.deleteOld ? ButtonStyle.Danger : ButtonStyle.Success),
+            new ButtonBuilder().setCustomId('setup:cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary),
           ),
         ],
       });
@@ -529,59 +571,59 @@ async function handleInteraction(interaction) {
 
     if (!interaction.isButton()) return;
 
-    // ---- אישור / ביטול בנייה ----
+    // ---- Confirm / cancel ----
     if (interaction.customId === 'setup:cancel') {
       pending.delete(`${interaction.guildId}:${interaction.user.id}`);
-      return interaction.update({ content: 'בוטל.', embeds: [], components: [] });
+      return interaction.update({ content: 'Cancelled.', embeds: [], components: [] });
     }
 
     if (interaction.customId === 'setup:confirm') {
       const key = `${interaction.guildId}:${interaction.user.id}`;
       const p = pending.get(key);
       if (!p || Date.now() - p.at > 10 * 60 * 1000) {
-        return interaction.update({ content: 'פג התוקף. הרץ שוב /setup.', embeds: [], components: [] });
+        return interaction.update({ content: 'This expired. Run /setup again.', embeds: [], components: [] });
       }
       pending.delete(key);
-      await interaction.update({ content: '⏳ בונה את השרת... זה לוקח כחצי דקה.', embeds: [], components: [] });
+      await interaction.update({ content: '⏳ Building the server... this takes about 30 seconds.', embeds: [], components: [] });
       let summary;
       try {
         summary = await buildServer(interaction, p.opts);
       } catch (e) {
         console.error(e);
-        summary = new EmbedBuilder().setColor(0xe74c3c).setTitle('❌ הבנייה נעצרה').setDescription(`${e.message}`);
+        summary = new EmbedBuilder().setColor(0xe74c3c).setTitle('❌ Build stopped').setDescription(`${e.message}`);
       }
-      // אם הערוץ המקורי נמחק, ההודעה הזמנית אולי לא תתעדכן, אז שולחים גם בפרטי
+      // If the original channel was deleted the reply may not update, so DM it too
       await interaction.editReply({ content: '', embeds: [summary] }).catch(() => {});
       await interaction.user.send({ embeds: [summary] }).catch(() => {});
       return;
     }
 
-    // ---- כפתור אימות ----
+    // ---- Verify button ----
     if (interaction.customId === 'verify') {
       const role = interaction.guild.roles.cache.find((r) => r.name === MEMBER_ROLE_NAME);
-      if (!role) return interaction.reply({ flags: MessageFlags.Ephemeral, content: 'לא מצאתי את רול החבר.' });
+      if (!role) return interaction.reply({ flags: MessageFlags.Ephemeral, content: 'Member role not found.' });
       if (interaction.member.roles.cache.has(role.id)) {
-        return interaction.reply({ flags: MessageFlags.Ephemeral, content: 'אתה כבר מאומת ✅' });
+        return interaction.reply({ flags: MessageFlags.Ephemeral, content: 'You are already verified ✅' });
       }
       await interaction.member.roles.add(role, 'verify');
-      return interaction.reply({ flags: MessageFlags.Ephemeral, content: '✅ אומתת! עכשיו אתה רואה את כל השרת.' });
+      return interaction.reply({ flags: MessageFlags.Ephemeral, content: '✅ Verified! You can now see the whole server.' });
     }
 
-    // ---- כפתורי בחירת רולים ----
+    // ---- Self role buttons ----
     if (interaction.customId.startsWith('selfrole:')) {
       const roleId = interaction.customId.split(':')[1];
       const role = interaction.guild.roles.cache.get(roleId);
-      if (!role) return interaction.reply({ flags: MessageFlags.Ephemeral, content: 'הרול הזה כבר לא קיים.' });
+      if (!role) return interaction.reply({ flags: MessageFlags.Ephemeral, content: 'That role no longer exists.' });
       if (interaction.member.roles.cache.has(roleId)) {
         await interaction.member.roles.remove(role, 'self role');
-        return interaction.reply({ flags: MessageFlags.Ephemeral, content: `הורדתי לך את ${role}.` });
+        return interaction.reply({ flags: MessageFlags.Ephemeral, content: `Removed ${role}.` });
       }
       await interaction.member.roles.add(role, 'self role');
-      return interaction.reply({ flags: MessageFlags.Ephemeral, content: `קיבלת את ${role} 🎉` });
+      return interaction.reply({ flags: MessageFlags.Ephemeral, content: `You got ${role} 🎉` });
     }
   } catch (e) {
-    console.error('שגיאה באינטראקציה:', e);
-    const msg = { flags: MessageFlags.Ephemeral, content: `❌ משהו השתבש: ${e.message}` };
+    console.error('Interaction error:', e);
+    const msg = { flags: MessageFlags.Ephemeral, content: `❌ Something went wrong: ${e.message}` };
     if (interaction.isRepliable()) {
       if (interaction.replied || interaction.deferred) await interaction.followUp(msg).catch(() => {});
       else await interaction.reply(msg).catch(() => {});

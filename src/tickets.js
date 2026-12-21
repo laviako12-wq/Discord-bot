@@ -10,10 +10,10 @@ function panelMessage(title, text) {
   return {
     embeds: [new EmbedBuilder()
       .setColor(COLOR)
-      .setTitle(title || '🎫 פתיחת טיקט')
-      .setDescription(text || 'צריכים עזרה? לחצו על הכפתור למטה וייפתח לכם ערוץ פרטי עם הצוות.')],
+      .setTitle(title || '🎫 Open a Ticket')
+      .setDescription(text || 'Need help? Click the button below and a private channel with the staff will open.')],
     components: [new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('ticket:open').setLabel('פתח טיקט').setEmoji('🎫').setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId('ticket:open').setLabel('Open Ticket').setEmoji('🎫').setStyle(ButtonStyle.Primary),
     )],
   };
 }
@@ -40,18 +40,18 @@ async function handleSetup(interaction) {
     title: o.getString('title'),
     text: o.getString('message'),
   });
-  await interaction.reply({ content: '✅ מערכת הטיקטים הוגדרה והפאנל נשלח.', ephemeral: true });
+  await interaction.reply({ content: '✅ Ticket system is set up and the panel was sent.', ephemeral: true });
 }
 
 async function openTicket(interaction) {
   const g = store.guild(interaction.guild.id);
   const cfg = g.tickets.config;
-  if (!cfg) return interaction.reply({ content: 'מערכת הטיקטים עוד לא הוגדרה. מנהל צריך להריץ /ticket-setup', ephemeral: true });
+  if (!cfg) return interaction.reply({ content: 'The ticket system is not set up yet. An admin needs to run /ticket-setup', ephemeral: true });
 
   // one open ticket per user
   const existingId = Object.keys(g.tickets.open).find(id => g.tickets.open[id].ownerId === interaction.user.id);
   if (existingId && interaction.guild.channels.cache.has(existingId)) {
-    return interaction.reply({ content: `כבר יש לך טיקט פתוח: <#${existingId}>`, ephemeral: true });
+    return interaction.reply({ content: `You already have an open ticket: <#${existingId}>`, ephemeral: true });
   }
   if (existingId) delete g.tickets.open[existingId];
 
@@ -63,7 +63,7 @@ async function openTicket(interaction) {
     name: `ticket-${num}`,
     type: ChannelType.GuildText,
     parent: cfg.categoryId || undefined,
-    topic: `טיקט של ${interaction.user.tag} (${interaction.user.id})`,
+    topic: `Ticket of ${interaction.user.tag} (${interaction.user.id})`,
     permissionOverwrites: [
       { id: interaction.guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
       { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles] },
@@ -77,14 +77,14 @@ async function openTicket(interaction) {
 
   await channel.send({
     content: `${interaction.user} <@&${cfg.staffRoleId}>`,
-    embeds: [new EmbedBuilder().setColor(COLOR).setTitle(`טיקט #${num}`)
-      .setDescription('תודה שפתחת טיקט! תאר/י את הבעיה וצוות יענה בהקדם.')],
+    embeds: [new EmbedBuilder().setColor(COLOR).setTitle(`Ticket #${num}`)
+      .setDescription('Thanks for opening a ticket! Describe your issue and the staff will answer soon.')],
     components: [new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('ticket:claim').setLabel('קח טיקט').setEmoji('🙋').setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId('ticket:close').setLabel('סגור טיקט').setEmoji('🔒').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId('ticket:claim').setLabel('Claim').setEmoji('🙋').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId('ticket:close').setLabel('Close').setEmoji('🔒').setStyle(ButtonStyle.Danger),
     )],
   });
-  await interaction.editReply(`✅ הטיקט שלך נפתח: ${channel}`);
+  await interaction.editReply(`✅ Your ticket was opened: ${channel}`);
 }
 
 function isStaff(member, cfg) {
@@ -94,22 +94,22 @@ function isStaff(member, cfg) {
 async function claim(interaction) {
   const g = store.guild(interaction.guild.id);
   const t = g.tickets.open[interaction.channel.id];
-  if (!t || !g.tickets.config) return interaction.reply({ content: 'זה לא ערוץ טיקט.', ephemeral: true });
-  if (!isStaff(interaction.member, g.tickets.config)) return interaction.reply({ content: 'רק הצוות יכול לקחת טיקט.', ephemeral: true });
-  if (t.claimedBy) return interaction.reply({ content: `הטיקט כבר נלקח על ידי <@${t.claimedBy}>.`, ephemeral: true });
+  if (!t || !g.tickets.config) return interaction.reply({ content: 'This is not a ticket channel.', ephemeral: true });
+  if (!isStaff(interaction.member, g.tickets.config)) return interaction.reply({ content: 'Only staff can claim tickets.', ephemeral: true });
+  if (t.claimedBy) return interaction.reply({ content: `This ticket was already claimed by <@${t.claimedBy}>.`, ephemeral: true });
   t.claimedBy = interaction.user.id;
   store.save();
-  await interaction.reply(`🙋 ${interaction.user} לקח/ה את הטיקט.`);
+  await interaction.reply(`🙋 ${interaction.user} claimed this ticket.`);
 }
 
 async function askClose(interaction) {
   const g = store.guild(interaction.guild.id);
-  if (!g.tickets.open[interaction.channel.id]) return interaction.reply({ content: 'זה לא ערוץ טיקט.', ephemeral: true });
+  if (!g.tickets.open[interaction.channel.id]) return interaction.reply({ content: 'This is not a ticket channel.', ephemeral: true });
   await interaction.reply({
-    content: 'לסגור את הטיקט? הערוץ יימחק.',
+    content: 'Close this ticket? The channel will be deleted.',
     components: [new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('ticket:confirmclose').setLabel('כן, לסגור').setStyle(ButtonStyle.Danger),
-      new ButtonBuilder().setCustomId('ticket:cancelclose').setLabel('ביטול').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId('ticket:confirmclose').setLabel('Yes, close').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId('ticket:cancelclose').setLabel('Cancel').setStyle(ButtonStyle.Secondary),
     )],
   });
 }
@@ -135,8 +135,8 @@ async function buildTranscript(channel) {
 async function closeTicket(interaction) {
   const g = store.guild(interaction.guild.id);
   const t = g.tickets.open[interaction.channel.id];
-  if (!t) return interaction.reply({ content: 'זה לא ערוץ טיקט.', ephemeral: true });
-  await interaction.reply('🔒 הטיקט ייסגר בעוד 5 שניות...');
+  if (!t) return interaction.reply({ content: 'This is not a ticket channel.', ephemeral: true });
+  await interaction.reply('🔒 This ticket will close in 5 seconds...');
 
   const cfg = g.tickets.config || {};
   if (cfg.logChannelId) {
@@ -144,11 +144,11 @@ async function closeTicket(interaction) {
       const log = await interaction.guild.channels.fetch(cfg.logChannelId);
       const text = await buildTranscript(interaction.channel);
       await log.send({
-        embeds: [new EmbedBuilder().setColor(0xed4245).setTitle(`טיקט #${t.number} נסגר`)
+        embeds: [new EmbedBuilder().setColor(0xed4245).setTitle(`Ticket #${t.number} closed`)
           .addFields(
-            { name: 'נפתח על ידי', value: `<@${t.ownerId}>`, inline: true },
-            { name: 'נסגר על ידי', value: `${interaction.user}`, inline: true },
-            { name: 'נלקח על ידי', value: t.claimedBy ? `<@${t.claimedBy}>` : 'אף אחד', inline: true },
+            { name: 'Opened by', value: `<@${t.ownerId}>`, inline: true },
+            { name: 'Closed by', value: `${interaction.user}`, inline: true },
+            { name: 'Claimed by', value: t.claimedBy ? `<@${t.claimedBy}>` : 'Nobody', inline: true },
           ).setTimestamp()],
         files: [new AttachmentBuilder(Buffer.from(text, 'utf8'), { name: `ticket-${t.number}.txt` })],
       });
@@ -164,17 +164,17 @@ async function handleCommand(interaction) {
   const sub = interaction.options.getSubcommand();
   const g = store.guild(interaction.guild.id);
   const t = g.tickets.open[interaction.channel.id];
-  if (!t) return interaction.reply({ content: 'אפשר להשתמש בפקודה הזו רק בתוך טיקט.', ephemeral: true });
+  if (!t) return interaction.reply({ content: 'You can only use this inside a ticket.', ephemeral: true });
   if (sub === 'close') return askClose(interaction);
-  if (!g.tickets.config || !isStaff(interaction.member, g.tickets.config)) return interaction.reply({ content: 'רק הצוות יכול לעשות את זה.', ephemeral: true });
+  if (!g.tickets.config || !isStaff(interaction.member, g.tickets.config)) return interaction.reply({ content: 'Only staff can do this.', ephemeral: true });
   const user = interaction.options.getUser('user');
   if (sub === 'add') {
     await interaction.channel.permissionOverwrites.edit(user.id, { ViewChannel: true, SendMessages: true, ReadMessageHistory: true });
-    return interaction.reply(`➕ ${user} נוסף/ה לטיקט.`);
+    return interaction.reply(`➕ Added ${user} to the ticket.`);
   }
   if (sub === 'remove') {
     await interaction.channel.permissionOverwrites.delete(user.id);
-    return interaction.reply(`➖ ${user} הוסר/ה מהטיקט.`);
+    return interaction.reply(`➖ Removed ${user} from the ticket.`);
   }
 }
 
@@ -184,7 +184,7 @@ async function handleButton(interaction) {
   if (action === 'claim') return claim(interaction);
   if (action === 'close') return askClose(interaction);
   if (action === 'confirmclose') return closeTicket(interaction);
-  if (action === 'cancelclose') return interaction.update({ content: 'הסגירה בוטלה.', components: [] });
+  if (action === 'cancelclose') return interaction.update({ content: 'Close cancelled.', components: [] });
 }
 
 module.exports = { handleSetup, handleCommand, handleButton, setup };

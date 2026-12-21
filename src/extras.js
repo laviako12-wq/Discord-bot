@@ -1,4 +1,4 @@
-// תוספות: הצעות עם הצבעה, סקרים, הכרזות, מידע על השרת ועל משתמשים
+// Utility: suggestions with voting, polls, announcements, server and user info
 const {
   SlashCommandBuilder, PermissionFlagsBits: P, ChannelType, EmbedBuilder, MessageFlags,
   ActionRowBuilder, ButtonBuilder, ButtonStyle,
@@ -8,20 +8,20 @@ const store = require('./storage');
 const E = MessageFlags.Ephemeral;
 
 const commands = [
-  new SlashCommandBuilder().setName('suggest').setDescription('שליחת הצעה לשרת')
-    .addStringOption(o => o.setName('text').setDescription('ההצעה').setRequired(true).setMaxLength(1500)),
-  new SlashCommandBuilder().setName('poll').setDescription('סקר עם כפתורים').setDefaultMemberPermissions(P.ManageMessages)
-    .addStringOption(o => o.setName('question').setDescription('השאלה').setRequired(true).setMaxLength(250))
-    .addStringOption(o => o.setName('options').setDescription('2-5 תשובות מופרדות ב-| למשל: כן | לא | אולי').setRequired(true)),
-  new SlashCommandBuilder().setName('announce').setDescription('הכרזה מעוצבת').setDefaultMemberPermissions(P.ManageMessages)
-    .addStringOption(o => o.setName('title').setDescription('כותרת').setRequired(true).setMaxLength(250))
-    .addStringOption(o => o.setName('text').setDescription('תוכן. \\n לשורה חדשה').setRequired(true).setMaxLength(3500))
-    .addChannelOption(o => o.setName('channel').setDescription('ערוץ (ברירת מחדל: הנוכחי)').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))
-    .addBooleanOption(o => o.setName('ping').setDescription('לתייג את @everyone'))
-    .addStringOption(o => o.setName('color').setDescription('צבע, למשל #ff0000').setMaxLength(7)),
-  new SlashCommandBuilder().setName('serverinfo').setDescription('מידע על השרת'),
-  new SlashCommandBuilder().setName('userinfo').setDescription('מידע על משתמש')
-    .addUserOption(o => o.setName('user').setDescription('משתמש (ברירת מחדל: אתה)')),
+  new SlashCommandBuilder().setName('suggest').setDescription('Send a suggestion')
+    .addStringOption(o => o.setName('text').setDescription('Your suggestion').setRequired(true).setMaxLength(1500)),
+  new SlashCommandBuilder().setName('poll').setDescription('Create a poll with buttons').setDefaultMemberPermissions(P.ManageMessages)
+    .addStringOption(o => o.setName('question').setDescription('The question').setRequired(true).setMaxLength(250))
+    .addStringOption(o => o.setName('options').setDescription('2-5 answers separated by |, e.g. Yes | No | Maybe').setRequired(true)),
+  new SlashCommandBuilder().setName('announce').setDescription('Send a styled announcement').setDefaultMemberPermissions(P.ManageMessages)
+    .addStringOption(o => o.setName('title').setDescription('Title').setRequired(true).setMaxLength(250))
+    .addStringOption(o => o.setName('text').setDescription('Content. Use \\n for a new line').setRequired(true).setMaxLength(3500))
+    .addChannelOption(o => o.setName('channel').setDescription('Channel (default: this one)').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))
+    .addBooleanOption(o => o.setName('ping').setDescription('Ping @everyone'))
+    .addStringOption(o => o.setName('color').setDescription('Color, e.g. #ff0000').setMaxLength(7)),
+  new SlashCommandBuilder().setName('serverinfo').setDescription('Server info'),
+  new SlashCommandBuilder().setName('userinfo').setDescription('User info')
+    .addUserOption(o => o.setName('user').setDescription('User (default: you)')),
 ].map(c => c.toJSON());
 
 function votes(messageId) {
@@ -44,14 +44,14 @@ function bar(n, total) {
 
 function suggestionEmbed(base, v) {
   const [up, down] = counts(v, 2);
-  return EmbedBuilder.from(base).setFields({ name: '👍 בעד', value: String(up), inline: true }, { name: '👎 נגד', value: String(down), inline: true });
+  return EmbedBuilder.from(base).setFields({ name: '👍 Upvotes', value: String(up), inline: true }, { name: '👎 Downvotes', value: String(down), inline: true });
 }
 
 function pollEmbed(base, options, v) {
   const c = counts(v, options.length);
   const total = c.reduce((a, b) => a + b, 0);
   return EmbedBuilder.from(base).setDescription(options.map((o, i) => `**${i + 1}. ${o}**\n${bar(c[i], total)}`).join('\n\n'))
-    .setFooter({ text: `${total} הצבעות · לחיצה נוספת על תשובה אחרת משנה את ההצבעה` });
+    .setFooter({ text: `${total} votes · click another answer to change your vote` });
 }
 
 async function handleCommand(interaction) {
@@ -61,8 +61,8 @@ async function handleCommand(interaction) {
   if (interaction.commandName === 'suggest') {
     const s = store.settings(guild.id);
     const ch = s.suggestChannelId && await guild.channels.fetch(s.suggestChannelId).catch(() => null);
-    if (!ch) return interaction.reply({ flags: E, content: 'עוד לא הוגדר ערוץ הצעות. מנהל צריך להריץ `/settings suggestions`' });
-    const embed = new EmbedBuilder().setColor(0x5865f2).setTitle('💡 הצעה חדשה')
+    if (!ch) return interaction.reply({ flags: E, content: 'No suggestions channel yet. An admin needs to run `/settings suggestions`' });
+    const embed = new EmbedBuilder().setColor(0x5865f2).setTitle('💡 New Suggestion')
       .setAuthor({ name: interaction.user.tag, iconURL: interaction.user.displayAvatarURL() })
       .setDescription(o.getString('text')).setTimestamp();
     const msg = await ch.send({
@@ -72,13 +72,13 @@ async function handleCommand(interaction) {
         new ButtonBuilder().setCustomId('vote:s:1').setEmoji('👎').setStyle(ButtonStyle.Danger),
       )],
     });
-    await msg.startThread({ name: 'דיון על ההצעה' }).catch(() => {});
-    return interaction.reply({ flags: E, content: `✅ ההצעה נשלחה ל-${ch}` });
+    await msg.startThread({ name: 'Discussion' }).catch(() => {});
+    return interaction.reply({ flags: E, content: `✅ Suggestion sent to ${ch}` });
   }
 
   if (interaction.commandName === 'poll') {
     const options = o.getString('options').split('|').map(x => x.trim()).filter(Boolean).slice(0, 5);
-    if (options.length < 2) return interaction.reply({ flags: E, content: 'צריך לפחות 2 תשובות, מופרדות ב-|' });
+    if (options.length < 2) return interaction.reply({ flags: E, content: 'You need at least 2 answers separated by |' });
     const base = new EmbedBuilder().setColor(0x9b59b6).setTitle(`📊 ${o.getString('question')}`)
       .setAuthor({ name: interaction.user.tag, iconURL: interaction.user.displayAvatarURL() });
     await interaction.reply({
@@ -96,9 +96,9 @@ async function handleCommand(interaction) {
       content: o.getBoolean('ping') ? '@everyone' : undefined,
       embeds: [new EmbedBuilder().setColor(color).setTitle(o.getString('title'))
         .setDescription(o.getString('text').replaceAll('\\n', '\n'))
-        .setFooter({ text: `הוכרז על ידי ${interaction.user.tag}` }).setTimestamp()],
+        .setFooter({ text: `Announced by ${interaction.user.tag}` }).setTimestamp()],
     });
-    return interaction.reply({ flags: E, content: `✅ ההכרזה נשלחה ל-${ch}` });
+    return interaction.reply({ flags: E, content: `✅ Announcement sent to ${ch}` });
   }
 
   if (interaction.commandName === 'serverinfo') {
@@ -106,13 +106,13 @@ async function handleCommand(interaction) {
     const chans = guild.channels.cache;
     return interaction.reply({ embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle(guild.name).setThumbnail(guild.iconURL())
       .addFields(
-        { name: '👑 בעלים', value: owner ? `${owner}` : '?', inline: true },
-        { name: '👥 חברים', value: String(guild.memberCount), inline: true },
-        { name: '🎭 רולים', value: String(guild.roles.cache.size - 1), inline: true },
-        { name: '💬 ערוצי טקסט', value: String(chans.filter(c => c.type === ChannelType.GuildText).size), inline: true },
-        { name: '🔊 ערוצי קול', value: String(chans.filter(c => c.type === ChannelType.GuildVoice).size), inline: true },
-        { name: '🚀 בוסטים', value: String(guild.premiumSubscriptionCount || 0), inline: true },
-        { name: '📅 נוצר', value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
+        { name: '👑 Owner', value: owner ? `${owner}` : '?', inline: true },
+        { name: '👥 Members', value: String(guild.memberCount), inline: true },
+        { name: '🎭 Roles', value: String(guild.roles.cache.size - 1), inline: true },
+        { name: '💬 Text channels', value: String(chans.filter(c => c.type === ChannelType.GuildText).size), inline: true },
+        { name: '🔊 Voice channels', value: String(chans.filter(c => c.type === ChannelType.GuildVoice).size), inline: true },
+        { name: '🚀 Boosts', value: String(guild.premiumSubscriptionCount || 0), inline: true },
+        { name: '📅 Created', value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
       )] });
   }
 
@@ -122,13 +122,13 @@ async function handleCommand(interaction) {
     const warns = store.guild(guild.id).warnings?.[user.id]?.length || 0;
     const e = new EmbedBuilder().setColor(member?.displayColor || 0x5865f2).setTitle(user.tag).setThumbnail(user.displayAvatarURL({ size: 256 }))
       .addFields(
-        { name: '🆔 מזהה', value: user.id, inline: true },
-        { name: '📅 חשבון נוצר', value: `<t:${Math.floor(user.createdTimestamp / 1000)}:R>`, inline: true },
-        { name: '⚠️ אזהרות', value: String(warns), inline: true },
+        { name: '🆔 ID', value: user.id, inline: true },
+        { name: '📅 Account created', value: `<t:${Math.floor(user.createdTimestamp / 1000)}:R>`, inline: true },
+        { name: '⚠️ Warnings', value: String(warns), inline: true },
       );
     if (member) e.addFields(
-      { name: '📥 הצטרף לשרת', value: `<t:${Math.floor(member.joinedTimestamp / 1000)}:R>`, inline: true },
-      { name: '🎭 רולים', value: member.roles.cache.filter(r => r.id !== guild.id).map(r => `${r}`).slice(0, 20).join(' ') || 'אין' },
+      { name: '📥 Joined server', value: `<t:${Math.floor(member.joinedTimestamp / 1000)}:R>`, inline: true },
+      { name: '🎭 Roles', value: member.roles.cache.filter(r => r.id !== guild.id).map(r => `${r}`).slice(0, 20).join(' ') || 'none' },
     );
     return interaction.reply({ embeds: [e] });
   }
@@ -139,8 +139,8 @@ async function handleButton(interaction) {
   const v = votes(interaction.message.id);
   const i = Number(idx);
   let text;
-  if (v[interaction.user.id] === i) { delete v[interaction.user.id]; text = 'ההצבעה שלך בוטלה.'; }
-  else { v[interaction.user.id] = i; text = '✅ ההצבעה נקלטה.'; }
+  if (v[interaction.user.id] === i) { delete v[interaction.user.id]; text = 'Your vote was removed.'; }
+  else { v[interaction.user.id] = i; text = '✅ Vote counted.'; }
   store.save();
   const base = interaction.message.embeds[0];
   if (kind === 's') await interaction.update({ embeds: [suggestionEmbed(base, v)] });

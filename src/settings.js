@@ -1,4 +1,4 @@
-// הגדרות שרת: לוגים, ברוכים הבאים, רול אוטומטי, הצעות, סינון אוטומטי. וגם האירועים שמשתמשים בהן.
+// Server settings: logs, welcome, auto role, suggestions, automod. Plus the events that use them.
 const { SlashCommandBuilder, PermissionFlagsBits: P, ChannelType, EmbedBuilder, MessageFlags } = require('discord.js');
 const store = require('./storage');
 const { sendLog, ok } = require('./util');
@@ -7,32 +7,32 @@ const E = MessageFlags.Ephemeral;
 const onOff = (o, name, desc) => o.addBooleanOption(x => x.setName(name).setDescription(desc));
 
 const commands = [
-  new SlashCommandBuilder().setName('settings').setDescription('הגדרות השרת').setDefaultMemberPermissions(P.ManageGuild)
-    .addSubcommand(s => s.setName('view').setDescription('הצגת כל ההגדרות'))
-    .addSubcommand(s => s.setName('logs').setDescription('ערוצי לוגים')
-      .addChannelOption(o => o.setName('channel').setDescription('ערוץ לוגים כללי (הודעות, מצטרפים)').addChannelTypes(ChannelType.GuildText).setRequired(true))
-      .addChannelOption(o => o.setName('mod_channel').setDescription('ערוץ נפרד לפעולות מודרציה (לא חובה)').addChannelTypes(ChannelType.GuildText)))
-    .addSubcommand(s => s.setName('welcome').setDescription('הודעת ברוכים הבאים')
-      .addChannelOption(o => o.setName('channel').setDescription('ערוץ').addChannelTypes(ChannelType.GuildText).setRequired(true))
-      .addStringOption(o => o.setName('message').setDescription('הטקסט. אפשר {user} {server} {count}').setMaxLength(1000)))
-    .addSubcommand(s => s.setName('goodbye').setDescription('הודעה כשמישהו עוזב')
-      .addChannelOption(o => o.setName('channel').setDescription('ערוץ (ריק מכבה)').addChannelTypes(ChannelType.GuildText)))
-    .addSubcommand(s => s.setName('autorole').setDescription('רול שכל מצטרף מקבל אוטומטית')
-      .addRoleOption(o => o.setName('role').setDescription('רול (ריק מכבה)')))
-    .addSubcommand(s => s.setName('suggestions').setDescription('ערוץ ההצעות של /suggest')
-      .addChannelOption(o => o.setName('channel').setDescription('ערוץ').addChannelTypes(ChannelType.GuildText).setRequired(true)))
+  new SlashCommandBuilder().setName('settings').setDescription('Server settings').setDefaultMemberPermissions(P.ManageGuild)
+    .addSubcommand(s => s.setName('view').setDescription('Show all settings'))
+    .addSubcommand(s => s.setName('logs').setDescription('Log channels')
+      .addChannelOption(o => o.setName('channel').setDescription('General log channel (messages, joins)').addChannelTypes(ChannelType.GuildText).setRequired(true))
+      .addChannelOption(o => o.setName('mod_channel').setDescription('Separate channel for moderation actions (optional)').addChannelTypes(ChannelType.GuildText)))
+    .addSubcommand(s => s.setName('welcome').setDescription('Welcome message')
+      .addChannelOption(o => o.setName('channel').setDescription('Channel').addChannelTypes(ChannelType.GuildText).setRequired(true))
+      .addStringOption(o => o.setName('message').setDescription('The text. You can use {user} {server} {count}').setMaxLength(1000)))
+    .addSubcommand(s => s.setName('goodbye').setDescription('Message when someone leaves')
+      .addChannelOption(o => o.setName('channel').setDescription('Channel (empty = off)').addChannelTypes(ChannelType.GuildText)))
+    .addSubcommand(s => s.setName('autorole').setDescription('Role every new member gets automatically')
+      .addRoleOption(o => o.setName('role').setDescription('Role (empty = off)')))
+    .addSubcommand(s => s.setName('suggestions').setDescription('Channel for /suggest')
+      .addChannelOption(o => o.setName('channel').setDescription('Channel').addChannelTypes(ChannelType.GuildText).setRequired(true)))
     .addSubcommand(s => {
-      s.setName('automod').setDescription('סינון אוטומטי של הודעות');
-      onOff(s, 'invites', 'למחוק הזמנות לשרתים אחרים');
-      onOff(s, 'links', 'למחוק כל קישור');
-      onOff(s, 'caps', 'למחוק הודעות ארוכות באותיות גדולות');
-      onOff(s, 'spam', 'השתקה ל-5 דקות למי ששולח יותר מ-5 הודעות ב-5 שניות');
-      s.addStringOption(o => o.setName('bad_words').setDescription('מילים אסורות מופרדות בפסיק. "-" מנקה את הרשימה'));
+      s.setName('automod').setDescription('Automatic message filter');
+      onOff(s, 'invites', 'Delete invites to other servers');
+      onOff(s, 'links', 'Delete all links');
+      onOff(s, 'caps', 'Delete long ALL CAPS messages');
+      onOff(s, 'spam', '5 minute timeout for more than 5 messages in 5 seconds');
+      s.addStringOption(o => o.setName('bad_words').setDescription('Bad words separated by commas. "-" clears the list'));
       return s;
     }),
 ].map(c => c.toJSON());
 
-const ch = id => (id ? `<#${id}>` : 'לא מוגדר');
+const ch = id => (id ? `<#${id}>` : 'Not set');
 const yes = b => (b ? '✅' : '❌');
 
 async function handleCommand(interaction) {
@@ -42,13 +42,13 @@ async function handleCommand(interaction) {
 
   if (sub === 'view') {
     const a = s.automod;
-    return interaction.reply({ flags: E, embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle('⚙️ הגדרות השרת').addFields(
-      { name: 'לוגים', value: `כללי: ${ch(s.logChannelId)}\nמודרציה: ${ch(s.modLogChannelId || s.logChannelId)}`, inline: true },
-      { name: 'ברוכים הבאים', value: `${ch(s.welcomeChannelId)}\n${s.welcomeMessage || 'הודעה רגילה'}`, inline: true },
-      { name: 'פרידה', value: ch(s.goodbyeChannelId), inline: true },
-      { name: 'רול אוטומטי', value: s.autoRoleId ? `<@&${s.autoRoleId}>` : 'לא מוגדר', inline: true },
-      { name: 'הצעות', value: ch(s.suggestChannelId), inline: true },
-      { name: 'סינון אוטומטי', value: `${yes(a.invites)} הזמנות · ${yes(a.links)} קישורים · ${yes(a.caps)} אותיות גדולות · ${yes(a.spam)} ספאם\nמילים אסורות: ${a.badWords.length ? a.badWords.join(', ') : 'אין'}` },
+    return interaction.reply({ flags: E, embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle('⚙️ Server Settings').addFields(
+      { name: 'Logs', value: `General: ${ch(s.logChannelId)}\nModeration: ${ch(s.modLogChannelId || s.logChannelId)}`, inline: true },
+      { name: 'Welcome', value: `${ch(s.welcomeChannelId)}\n${s.welcomeMessage || 'Default message'}`, inline: true },
+      { name: 'Goodbye', value: ch(s.goodbyeChannelId), inline: true },
+      { name: 'Auto role', value: s.autoRoleId ? `<@&${s.autoRoleId}>` : 'Not set', inline: true },
+      { name: 'Suggestions', value: ch(s.suggestChannelId), inline: true },
+      { name: 'AutoMod', value: `${yes(a.invites)} invites · ${yes(a.links)} links · ${yes(a.caps)} caps · ${yes(a.spam)} spam\nBad words: ${a.badWords.length ? a.badWords.join(', ') : 'none'}` },
     )] });
   }
   if (sub === 'logs') {
@@ -69,7 +69,7 @@ async function handleCommand(interaction) {
     else if (words) s.automod.badWords = words.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
   }
   store.save();
-  return interaction.reply({ flags: E, embeds: [ok('✅ נשמר. אפשר לראות הכל עם `/settings view`')] });
+  return interaction.reply({ flags: E, embeds: [ok('✅ Saved. See everything with `/settings view`')] });
 }
 
 // ---------- Events ----------
@@ -78,44 +78,44 @@ function fillTemplate(text, member) {
 }
 
 // returns true if it handled the welcome message (so the default one is skipped)
-async function onMemberAdd(member) {
+async function onMemberAdd(member, use = { welcome: true, logs: true }) {
   const s = store.settings(member.guild.id);
-  if (s.autoRoleId) await member.roles.add(s.autoRoleId, 'auto role').catch(() => {});
-  await sendLog(member.guild, new EmbedBuilder().setColor(0x2ecc71).setTitle('📥 הצטרף לשרת')
-    .setDescription(`${member} (${member.user.tag})\nהחשבון נוצר <t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`)
+  if (use.welcome && s.autoRoleId) await member.roles.add(s.autoRoleId, 'auto role').catch(() => {});
+  if (use.logs) await sendLog(member.guild, new EmbedBuilder().setColor(0x2ecc71).setTitle('📥 Member joined')
+    .setDescription(`${member} (${member.user.tag})\nAccount created <t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`)
     .setThumbnail(member.user.displayAvatarURL()).setTimestamp(), 'general');
-  if (!s.welcomeChannelId) return false;
+  if (!use.welcome || !s.welcomeChannelId) return false;
   const ch = member.guild.channels.cache.get(s.welcomeChannelId);
   if (!ch) return false;
   await ch.send({
     content: `${member}`,
-    embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle(`👋 ברוך הבא ל-${member.guild.name}!`)
-      .setDescription(fillTemplate(s.welcomeMessage || 'שמחים שהצטרפת! תקרא את החוקים ותהנה.', member))
-      .setThumbnail(member.user.displayAvatarURL()).setFooter({ text: `אתה החבר ה-${member.guild.memberCount}` })],
+    embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle(`👋 Welcome to ${member.guild.name}!`)
+      .setDescription(fillTemplate(s.welcomeMessage || 'Glad to have you here! Read the rules and have fun.', member))
+      .setThumbnail(member.user.displayAvatarURL()).setFooter({ text: `You are member #${member.guild.memberCount}` })],
   }).catch(() => {});
   return true;
 }
 
-async function onMemberRemove(member) {
+async function onMemberRemove(member, use = { welcome: true, logs: true }) {
   const s = store.settings(member.guild.id);
-  await sendLog(member.guild, new EmbedBuilder().setColor(0xe74c3c).setTitle('📤 עזב את השרת')
+  if (use.logs) await sendLog(member.guild, new EmbedBuilder().setColor(0xe74c3c).setTitle('📤 Member left')
     .setDescription(`${member.user.tag} (${member.id})`).setTimestamp(), 'general');
-  if (!s.goodbyeChannelId) return;
+  if (!use.welcome || !s.goodbyeChannelId) return;
   const ch = member.guild.channels.cache.get(s.goodbyeChannelId);
-  if (ch) await ch.send(`👋 **${member.user.tag}** עזב את השרת. נשארנו ${member.guild.memberCount}.`).catch(() => {});
+  if (ch) await ch.send(`👋 **${member.user.tag}** left the server. We are now ${member.guild.memberCount}.`).catch(() => {});
 }
 
 async function onMessageDelete(msg) {
   if (!msg.guild || msg.author?.bot || !msg.content) return;
-  await sendLog(msg.guild, new EmbedBuilder().setColor(0xe74c3c).setTitle('🗑️ הודעה נמחקה')
-    .setDescription(`**${msg.author}** ב-${msg.channel}\n${msg.content.slice(0, 1800)}`).setTimestamp(), 'general');
+  await sendLog(msg.guild, new EmbedBuilder().setColor(0xe74c3c).setTitle('🗑️ Message deleted')
+    .setDescription(`**${msg.author}** in ${msg.channel}\n${msg.content.slice(0, 1800)}`).setTimestamp(), 'general');
 }
 
 async function onMessageUpdate(before, after) {
   if (!after.guild || after.author?.bot || !before.content || before.content === after.content) return;
-  await sendLog(after.guild, new EmbedBuilder().setColor(0xf1c40f).setTitle('✏️ הודעה נערכה')
-    .setDescription(`**${after.author}** ב-${after.channel} · [להודעה](${after.url})`)
-    .addFields({ name: 'לפני', value: before.content.slice(0, 1000) }, { name: 'אחרי', value: (after.content || '-').slice(0, 1000) })
+  await sendLog(after.guild, new EmbedBuilder().setColor(0xf1c40f).setTitle('✏️ Message edited')
+    .setDescription(`**${after.author}** in ${after.channel} · [Jump](${after.url})`)
+    .addFields({ name: 'Before', value: before.content.slice(0, 1000) }, { name: 'After', value: (after.content || '-').slice(0, 1000) })
     .setTimestamp(), 'general');
 }
 
@@ -123,28 +123,28 @@ async function onMessageUpdate(before, after) {
 const recent = new Map(); // guild:user -> timestamps
 
 async function onMessage(msg) {
-  if (!msg.guild || msg.author.bot || !msg.member) return;
-  if (msg.member.permissions.has(P.ManageMessages)) return; // staff is not filtered
+  if (!msg.guild || msg.author.bot || !msg.member) return false;
+  if (msg.member.permissions.has(P.ManageMessages)) return false; // staff is not filtered
   const a = store.settings(msg.guild.id).automod;
   const text = msg.content || '';
   const lower = text.toLowerCase();
   let why = null;
 
-  if (a.invites && /(discord\.gg|discord(app)?\.com\/invite)\/\S+/i.test(text)) why = 'הזמנות לשרתים אחרים אסורות';
-  else if (a.links && /https?:\/\/\S+/i.test(text)) why = 'קישורים אסורים כאן';
-  else if (a.badWords.length && a.badWords.some(w => lower.includes(w))) why = 'מילה אסורה';
+  if (a.invites && /(discord\.gg|discord(app)?\.com\/invite)\/\S+/i.test(text)) why = 'Invites to other servers are not allowed';
+  else if (a.links && /https?:\/\/\S+/i.test(text)) why = 'Links are not allowed here';
+  else if (a.badWords.length && a.badWords.some(w => lower.includes(w))) why = 'That word is not allowed';
   else if (a.caps && text.length >= 15) {
     const letters = text.replace(/[^a-zA-Z]/g, '');
-    if (letters.length >= 12 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.7) why = 'יותר מדי אותיות גדולות';
+    if (letters.length >= 12 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.7) why = 'Too many capital letters';
   }
 
   if (why) {
     await msg.delete().catch(() => {});
     const warn = await msg.channel.send(`${msg.author} ⚠️ ${why}.`).catch(() => null);
     if (warn) setTimeout(() => warn.delete().catch(() => {}), 5000);
-    await sendLog(msg.guild, new EmbedBuilder().setColor(0xe67e22).setTitle('🤖 סינון אוטומטי')
-      .setDescription(`${msg.author} ב-${msg.channel}: ${why}\n${text.slice(0, 1500)}`).setTimestamp());
-    return;
+    await sendLog(msg.guild, new EmbedBuilder().setColor(0xe67e22).setTitle('🤖 AutoMod')
+      .setDescription(`${msg.author} in ${msg.channel}: ${why}\n${text.slice(0, 1500)}`).setTimestamp());
+    return true;
   }
 
   if (a.spam) {
@@ -155,9 +155,9 @@ async function onMessage(msg) {
     recent.set(key, list);
     if (list.length > 5 && msg.member.moderatable) {
       recent.delete(key);
-      await msg.member.timeout(5 * 6e4, 'ספאם').catch(() => {});
-      await msg.channel.send(`🔇 ${msg.author} הושתק ל-5 דקות בגלל ספאם.`).catch(() => {});
-      await sendLog(msg.guild, new EmbedBuilder().setColor(0xe67e22).setTitle('🤖 ספאם').setDescription(`${msg.author} הושתק ל-5 דקות.`).setTimestamp());
+      await msg.member.timeout(5 * 6e4, 'Spam').catch(() => {});
+      await msg.channel.send(`🔇 ${msg.author} was timed out for 5 minutes for spamming.`).catch(() => {});
+      await sendLog(msg.guild, new EmbedBuilder().setColor(0xe67e22).setTitle('🤖 Spam').setDescription(`${msg.author} was timed out for 5 minutes.`).setTimestamp());
     }
   }
 }

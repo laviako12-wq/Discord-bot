@@ -1,0 +1,94 @@
+// Licenses: which servers may use the bot and which systems are turned on for each.
+const store = require('./storage');
+const { SYSTEMS, KEYS } = require('./systems');
+
+let ownerIds = new Set((process.env.OWNER_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
+
+async function loadOwners(client) {
+  try {
+    const app = await client.application.fetch();
+    if (app.owner?.members) app.owner.members.forEach(m => ownerIds.add(m.id)); // team
+    else if (app.owner?.id) ownerIds.add(app.owner.id);
+  } catch (e) { console.error('Could not fetch app owner:', e.message); }
+  console.log('Bot owners:', [...ownerIds].join(', ') || 'none');
+}
+
+const isOwner = userId => ownerIds.has(userId);
+// Servers owned by the bot owner always have everything (this is your sales/home server)
+const isOwnerGuild = guild => !!guild && ownerIds.has(guild.ownerId);
+
+function licenses() {
+  if (!store.db.licenses) store.db.licenses = {};
+  return store.db.licenses;
+}
+
+function get(guildId) {
+  const l = licenses()[guildId];
+  if (!l) return null;
+  if (l.expiresAt && l.expiresAt < Date.now()) return null;
+  return l;
+}
+
+function enabledSystems(guild) {
+  if (isOwnerGuild(guild)) return [...KEYS];
+  return get(guild.id)?.systems || [];
+}
+
+const has = (guild, system) => enabledSystems(guild).includes(system);
+const isLicensed = guild => isOwnerGuild(guild) || !!get(guild.id);
+
+function parseSystems(text) {
+  if (!text || text.trim().toLowerCase() === 'all') return { systems: [...KEYS], bad: [] };
+  const wanted = text.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+  const bad = wanted.filter(w => !SYSTEMS[w]);
+  return { systems: wanted.filter(w => SYSTEMS[w]), bad };
+}
+
+function add(guildId, systems, { days, note, by } = {}) {
+  const cur = licenses()[guildId];
+  const merged = [...new Set([...(cur && (!cur.expiresAt || cur.expiresAt > Date.now()) ? cur.systems : []), ...systems])];
+  licenses()[guildId] = {
+    systems: merged,
+    addedAt: cur?.addedAt || Date.now(),
+    expiresAt: days ? Date.now() + days * 864e5 : (cur?.expiresAt || null),
+    note: note || cur?.note || null,
+    by: by || cur?.by || null,
+  };
+  store.save();
+  return licenses()[guildId];
+}
+
+function removeSystems(guildId, systems) {
+  const cur = licenses()[guildId];
+  if (!cur) return null;
+  cur.systems = cur.systems.filter(s => !systems.includes(s));
+  if (!cur.systems.length) delete licenses()[guildId];
+  store.save();
+  return licenses()[guildId] || null;
+}
+
+function revoke(guildId) {
+  const had = !!licenses()[guildId];
+  delete licenses()[guildId];
+  store.save();
+  return had;
+}
+
+function price(key) {
+  const p = store.db.prices?.[key];
+  return p ?? SYSTEMS[key]?.price ?? 0;
+}
+
+function setPrice(key, value) {
+  if (!store.db.prices) store.db.prices = {};
+  store.db.prices[key] = value;
+  store.save();
+}
+
+function currency() { return store.db.currency || '$'; }
+function setCurrency(c) { store.db.currency = c; store.save(); }
+
+module.exports = {
+  loadOwners, isOwner, isOwnerGuild, licenses, get, enabledSystems, has, isLicensed,
+  parseSystems, add, removeSystems, revoke, price, setPrice, currency, setCurrency,
+};

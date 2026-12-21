@@ -1,35 +1,52 @@
-// תבניות לבניית שרת.
-// כל תבנית מגדירה רולים וקטגוריות. לכל ערוץ אפשר לתת:
+// Server templates for /setup.
+// Channel flags:
 //   type: 'text' | 'voice' | 'announcement' | 'forum' | 'stage'
-//   readOnly: true  -> רק צוות יכול לכתוב
-//   staffOnly: true -> רק צוות רואה (מוגדר גם ברמת קטגוריה)
-//   verify: true    -> ערוץ האימות (מופיע רק כשמפעילים אימות)
-//   welcome: true   -> ערוץ שבו הבוט שולח הודעת ברוכים הבאים
+//   readOnly: true  -> only staff can write
+//   staffOnly: true -> only staff can see (also works on a category)
+//   verify: true    -> the verification channel (only when verification is on)
+//   welcome: true   -> the bot welcomes new members here
+//   log: true       -> log channel
+//   afk: true       -> AFK voice channel
+//   pricing / shop / orders / reviews -> used by the store template
 
-// רולים בסיסיים שנוצרים בכל תבנית. key משמש לקישור הרשאות.
+// Base roles created in every template. key is used for permissions.
 const BASE_ROLES = [
-  { key: 'owner', name: '👑 בעלים', color: 0xf1c40f, hoist: true, perms: ['Administrator'] },
-  { key: 'admin', name: '🛡️ אדמין', color: 0xe74c3c, hoist: true, perms: ['Administrator'] },
+  { key: 'owner', name: '👑 Owner', color: 0xf1c40f, hoist: true, perms: ['Administrator'] },
+  { key: 'admin', name: '🛡️ Admin', color: 0xe74c3c, hoist: true, perms: ['Administrator'] },
   {
-    key: 'mod',
-    name: '🔨 מודרטור',
-    color: 0x3498db,
-    hoist: true,
-    staff: true,
-    perms: [
-      'KickMembers', 'BanMembers', 'ModerateMembers', 'ManageMessages',
-      'ManageNicknames', 'MuteMembers', 'DeafenMembers', 'MoveMembers', 'ViewAuditLog',
-    ],
+    key: 'mod', name: '🔨 Moderator', color: 0x3498db, hoist: true, staff: true,
+    perms: ['KickMembers', 'BanMembers', 'ModerateMembers', 'ManageMessages', 'ManageNicknames', 'MuteMembers', 'DeafenMembers', 'MoveMembers', 'ViewAuditLog'],
   },
-  { key: 'bot', name: '🤖 בוטים', color: 0x95a5a6, hoist: true, perms: [] },
+  { key: 'bot', name: '🤖 Bots', color: 0x95a5a6, hoist: true, perms: [] },
   { key: 'vip', name: '💎 VIP', color: 0x9b59b6, hoist: true, perms: [] },
-  { key: 'member', name: '✅ חבר', color: 0x2ecc71, hoist: false, perms: [] },
-  { key: 'muted', name: '🔇 מושתק', color: 0x555555, hoist: false, perms: [], muted: true },
+  { key: 'member', name: '✅ Member', color: 0x2ecc71, hoist: false, perms: [] },
+  { key: 'muted', name: '🔇 Muted', color: 0x555555, hoist: false, perms: [], muted: true },
 ];
+
+const staffCategory = (extra = []) => ({
+  name: '🛡️ Staff', staffOnly: true,
+  channels: [
+    { name: '🛡️・staff-chat', type: 'text' },
+    ...extra,
+    { name: '📋・logs', type: 'text', log: true },
+    { name: '🔊 Staff', type: 'voice' },
+  ],
+});
+
+const info = (extra = []) => ({
+  name: '📌 Info',
+  channels: [
+    { name: '✅・verify', type: 'text', readOnly: true, verify: true },
+    { name: '👋・welcome', type: 'text', readOnly: true, welcome: true },
+    { name: '📜・rules', type: 'text', readOnly: true },
+    { name: '📢・announcements', type: 'announcement', readOnly: true },
+    ...extra,
+  ],
+});
 
 const TEMPLATES = {
   gaming: {
-    label: 'גיימינג',
+    label: 'Gaming',
     extraRoles: [
       { key: 'g_minecraft', name: '⛏️ Minecraft', color: 0x7cb342 },
       { key: 'g_fortnite', name: '🎯 Fortnite', color: 0x00bcd4 },
@@ -37,196 +54,133 @@ const TEMPLATES = {
       { key: 'g_valorant', name: '🔫 Valorant', color: 0xff4655 },
     ],
     categories: [
-      {
-        name: '📌 מידע',
-        channels: [
-          { name: '✅・אימות', type: 'text', readOnly: true, verify: true },
-          { name: '👋・ברוכים-הבאים', type: 'text', readOnly: true, welcome: true },
-          { name: '📜・חוקים', type: 'text', readOnly: true },
-          { name: '📢・הכרזות', type: 'announcement', readOnly: true },
-          { name: '🎁・הגרלות', type: 'text', readOnly: true },
-        ],
-      },
-      {
-        name: '💬 צ׳אט',
-        channels: [
-          { name: '💬・כללי', type: 'text' },
-          { name: '😂・מימים', type: 'text' },
-          { name: '📸・תמונות-וקליפים', type: 'text' },
-          { name: '🤖・פקודות-בוטים', type: 'text' },
-        ],
-      },
-      {
-        name: '🎮 משחקים',
-        channels: [
-          { name: '🔎・מחפש-שותף', type: 'text' },
-          { name: '⛏️・minecraft', type: 'text' },
-          { name: '🎯・fortnite', type: 'text' },
-          { name: '🧱・roblox', type: 'text' },
-        ],
-      },
-      {
-        name: '🔊 קול',
-        channels: [
-          { name: '🔊 לובי', type: 'voice' },
-          { name: '🎮 משחק 1', type: 'voice' },
-          { name: '🎮 משחק 2', type: 'voice' },
-          { name: '🎵 מוזיקה', type: 'voice' },
-          { name: '💤 AFK', type: 'voice', afk: true },
-        ],
-      },
-      {
-        name: '🛡️ צוות',
-        staffOnly: true,
-        channels: [
-          { name: '🛡️・צ׳אט-צוות', type: 'text' },
-          { name: '📋・לוגים', type: 'text', log: true },
-          { name: '🔊 צוות', type: 'voice' },
-        ],
-      },
+      info([{ name: '🎁・giveaways', type: 'text', readOnly: true }]),
+      { name: '💬 Chat', channels: [
+        { name: '💬・general', type: 'text' },
+        { name: '😂・memes', type: 'text' },
+        { name: '📸・clips-and-pics', type: 'text' },
+        { name: '💡・suggestions', type: 'text', readOnly: true },
+        { name: '🤖・bot-commands', type: 'text' },
+        { name: '🎲・games', type: 'text' },
+      ] },
+      { name: '🎮 Games', channels: [
+        { name: '🔎・looking-for-group', type: 'text' },
+        { name: '⛏️・minecraft', type: 'text' },
+        { name: '🎯・fortnite', type: 'text' },
+        { name: '🧱・roblox', type: 'text' },
+      ] },
+      { name: '🔊 Voice', channels: [
+        { name: '🔊 Lobby', type: 'voice' },
+        { name: '🎮 Squad 1', type: 'voice' },
+        { name: '🎮 Squad 2', type: 'voice' },
+        { name: '🎵 Music', type: 'voice' },
+        { name: '💤 AFK', type: 'voice', afk: true },
+      ] },
+      staffCategory(),
     ],
   },
-
   community: {
-    label: 'קהילה',
+    label: 'Community',
     extraRoles: [
-      { key: 'c_active', name: '🔥 פעיל', color: 0xe67e22 },
-      { key: 'c_events', name: '🎉 אירועים', color: 0x1abc9c },
+      { key: 'c_active', name: '🔥 Active', color: 0xe67e22 },
+      { key: 'c_events', name: '🎉 Events', color: 0x1abc9c },
     ],
     categories: [
-      {
-        name: '📌 מידע',
-        channels: [
-          { name: '✅・אימות', type: 'text', readOnly: true, verify: true },
-          { name: '👋・ברוכים-הבאים', type: 'text', readOnly: true, welcome: true },
-          { name: '📜・חוקים', type: 'text', readOnly: true },
-          { name: '📢・הכרזות', type: 'announcement', readOnly: true },
-          { name: '🎉・אירועים', type: 'text', readOnly: true },
-        ],
-      },
-      {
-        name: '💬 קהילה',
-        channels: [
-          { name: '💬・כללי', type: 'text' },
-          { name: '🙋・היכרות', type: 'text' },
-          { name: '💡・הצעות', type: 'text' },
-          { name: '📸・תמונות', type: 'text' },
-          { name: '🤖・פקודות-בוטים', type: 'text' },
-        ],
-      },
-      {
-        name: '🔊 קול',
-        channels: [
-          { name: '🔊 לובי', type: 'voice' },
-          { name: '☕ שיחה', type: 'voice' },
-          { name: '🎵 מוזיקה', type: 'voice' },
-          { name: '💤 AFK', type: 'voice', afk: true },
-        ],
-      },
-      {
-        name: '🛡️ צוות',
-        staffOnly: true,
-        channels: [
-          { name: '🛡️・צ׳אט-צוות', type: 'text' },
-          { name: '📋・לוגים', type: 'text', log: true },
-        ],
-      },
+      info([{ name: '🎉・events', type: 'text', readOnly: true }]),
+      { name: '💬 Community', channels: [
+        { name: '💬・general', type: 'text' },
+        { name: '🙋・introductions', type: 'text' },
+        { name: '💡・suggestions', type: 'text', readOnly: true },
+        { name: '📸・media', type: 'text' },
+        { name: '🎲・games', type: 'text' },
+        { name: '🤖・bot-commands', type: 'text' },
+      ] },
+      { name: '🔊 Voice', channels: [
+        { name: '🔊 Lobby', type: 'voice' },
+        { name: '☕ Hangout', type: 'voice' },
+        { name: '🎵 Music', type: 'voice' },
+        { name: '💤 AFK', type: 'voice', afk: true },
+      ] },
+      staffCategory(),
     ],
   },
-
   study: {
-    label: 'לימודים',
+    label: 'Study',
     extraRoles: [
-      { key: 's_math', name: '📐 מתמטיקה', color: 0x3f51b5 },
-      { key: 's_english', name: '🇬🇧 אנגלית', color: 0x009688 },
-      { key: 's_science', name: '🔬 מדעים', color: 0x8bc34a },
+      { key: 's_math', name: '📐 Math', color: 0x3f51b5 },
+      { key: 's_english', name: '🇬🇧 English', color: 0x009688 },
+      { key: 's_science', name: '🔬 Science', color: 0x8bc34a },
     ],
     categories: [
-      {
-        name: '📌 מידע',
-        channels: [
-          { name: '✅・אימות', type: 'text', readOnly: true, verify: true },
-          { name: '👋・ברוכים-הבאים', type: 'text', readOnly: true, welcome: true },
-          { name: '📜・חוקים', type: 'text', readOnly: true },
-          { name: '📢・הכרזות', type: 'announcement', readOnly: true },
-        ],
-      },
-      {
-        name: '📚 לימודים',
-        channels: [
-          { name: '💬・כללי', type: 'text' },
-          { name: '❓・שאלות', type: 'text' },
-          { name: '📐・מתמטיקה', type: 'text' },
-          { name: '🇬🇧・אנגלית', type: 'text' },
-          { name: '🔬・מדעים', type: 'text' },
-          { name: '📎・סיכומים', type: 'text' },
-        ],
-      },
-      {
-        name: '🔊 חדרי לימוד',
-        channels: [
-          { name: '📖 חדר לימוד 1', type: 'voice' },
-          { name: '📖 חדר לימוד 2', type: 'voice' },
-          { name: '🤫 שקט', type: 'voice' },
-        ],
-      },
-      {
-        name: '🛡️ צוות',
-        staffOnly: true,
-        channels: [
-          { name: '🛡️・צ׳אט-צוות', type: 'text' },
-          { name: '📋・לוגים', type: 'text', log: true },
-        ],
-      },
+      info(),
+      { name: '📚 Study', channels: [
+        { name: '💬・general', type: 'text' },
+        { name: '❓・questions', type: 'text' },
+        { name: '📐・math', type: 'text' },
+        { name: '🇬🇧・english', type: 'text' },
+        { name: '🔬・science', type: 'text' },
+        { name: '📎・notes', type: 'text' },
+      ] },
+      { name: '🔊 Study Rooms', channels: [
+        { name: '📖 Study Room 1', type: 'voice' },
+        { name: '📖 Study Room 2', type: 'voice' },
+        { name: '🤫 Quiet', type: 'voice' },
+      ] },
+      staffCategory(),
     ],
   },
-
+  store: {
+    label: 'Store (sell products)',
+    extraRoles: [
+      { key: 'st_customer', name: '🛍️ Customer', color: 0x00b894 },
+      { key: 'st_news', name: '🔔 Store News', color: 0xfdcb6e },
+    ],
+    categories: [
+      info([{ name: '❓・faq', type: 'text', readOnly: true, faq: true }]),
+      { name: '🛒 Store', channels: [
+        { name: '💰・pricing', type: 'text', readOnly: true, pricing: true },
+        { name: '🛒・shop', type: 'text', readOnly: true, shop: true },
+        { name: '🖼️・showcase', type: 'text', readOnly: true },
+        { name: '⭐・reviews', type: 'text', reviews: true },
+        { name: '🎁・giveaways', type: 'text', readOnly: true },
+      ] },
+      { name: '💬 Community', channels: [
+        { name: '💬・general', type: 'text' },
+        { name: '💡・suggestions', type: 'text', readOnly: true },
+        { name: '🤖・bot-commands', type: 'text' },
+      ] },
+      { name: '🔊 Voice', channels: [
+        { name: '🔊 Lobby', type: 'voice' },
+        { name: '📞 Support', type: 'voice' },
+      ] },
+      staffCategory([{ name: '📦・orders', type: 'text', orders: true }]),
+    ],
+  },
   basic: {
-    label: 'בסיסי',
+    label: 'Basic',
     extraRoles: [],
     categories: [
-      {
-        name: '📌 מידע',
-        channels: [
-          { name: '✅・אימות', type: 'text', readOnly: true, verify: true },
-          { name: '👋・ברוכים-הבאים', type: 'text', readOnly: true, welcome: true },
-          { name: '📜・חוקים', type: 'text', readOnly: true },
-          { name: '📢・הכרזות', type: 'announcement', readOnly: true },
-        ],
-      },
-      {
-        name: '💬 צ׳אט',
-        channels: [
-          { name: '💬・כללי', type: 'text' },
-          { name: '🤖・פקודות-בוטים', type: 'text' },
-        ],
-      },
-      {
-        name: '🔊 קול',
-        channels: [
-          { name: '🔊 כללי', type: 'voice' },
-          { name: '💤 AFK', type: 'voice', afk: true },
-        ],
-      },
-      {
-        name: '🛡️ צוות',
-        staffOnly: true,
-        channels: [
-          { name: '🛡️・צ׳אט-צוות', type: 'text' },
-          { name: '📋・לוגים', type: 'text', log: true },
-        ],
-      },
+      info(),
+      { name: '💬 Chat', channels: [
+        { name: '💬・general', type: 'text' },
+        { name: '🤖・bot-commands', type: 'text' },
+      ] },
+      { name: '🔊 Voice', channels: [
+        { name: '🔊 General', type: 'voice' },
+        { name: '💤 AFK', type: 'voice', afk: true },
+      ] },
+      staffCategory(),
     ],
   },
 };
 
 const DEFAULT_RULES = [
-  '1️⃣ כבוד הדדי. בלי קללות, הצקות או גזענות.',
-  '2️⃣ בלי ספאם ובלי פרסומות בלי אישור מהצוות.',
-  '3️⃣ תוכן לא הולם אסור.',
-  '4️⃣ כל ערוץ לנושא שלו.',
-  '5️⃣ הצוות תמיד צודק, ואם לא, פונים אליו בפרטי בנימוס.',
-  '6️⃣ שומרים על החוקים של דיסקורד: https://discord.com/terms',
+  '1️⃣ Be respectful. No insults, harassment or racism.',
+  '2️⃣ No spam and no advertising without staff permission.',
+  '3️⃣ No NSFW or inappropriate content.',
+  '4️⃣ Keep every channel on its topic.',
+  '5️⃣ Listen to the staff. If you disagree, DM them politely.',
+  '6️⃣ Follow the Discord Terms of Service: https://discord.com/terms',
 ];
 
 module.exports = { BASE_ROLES, TEMPLATES, DEFAULT_RULES };

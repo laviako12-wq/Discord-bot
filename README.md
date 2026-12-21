@@ -1,34 +1,47 @@
-# בוט דיסקורד אחד: בניית שרת, טיקטים והגרלות
+# Discord bot for selling systems
 
-## פקודות
-| מערכת | פקודות |
+The bot only works in servers you activate. In any other server it has no commands and does nothing.
+All bot text is in English.
+
+## How selling works
+1. **Your server** (any server you own) gets every system automatically, plus `/owner` and `/pricing`.
+2. A buyer orders in your store (`/setup template:Store` builds a full sales server, or `/shop panel`). They enter their server ID in the order form.
+3. When they pay, press **Mark as paid** in the order channel. The bot activates their server with the systems in that product right away.
+4. You can also do it by hand: `/owner add server_id:123... systems:tickets, games days:30`
+
+## Owner commands
+| Command | What it does |
 |---|---|
-| 🏗️ בניית שרת | `/setup` תבנית (גיימינג, קהילה, לימודים, בסיסי) + הגדרות: `server_name`, `verification`, `self_roles`, `tickets`, `giveaways`, `forms`, `automod`, `delete_old` ⚠️, `accent_color` |
-| ⚙️ הגדרות | `/settings view` · `logs` · `welcome` (אפשר `{user}` `{server}` `{count}`) · `goodbye` · `autorole` · `suggestions` · `automod` (הזמנות, קישורים, אותיות גדולות, ספאם, מילים אסורות) |
-| 🔨 מודרציה | `/warn` (3 אזהרות = השתקה לשעה) · `/warnings` · `/clearwarns` · `/timeout` · `/untimeout` · `/kick` · `/ban` · `/unban` · `/clear` · `/slowmode` · `/lock` · `/unlock` |
-| 🎫 טיקטים | `/ticket-setup` · `/ticket add` · `/ticket remove` · `/ticket close` |
-| 📝 טפסים | `/form create` (עד 5 שאלות מופרדות ב-`|`) · `/form panel` · `/form list` · `/form delete`. ההגשות מגיעות לערוץ של הצוות עם כפתורי אשר/דחה, והמגיש מקבל הודעה בפרטי |
-| 🎉 הגרלות | `/giveaway start` · `end` · `reroll` · `list` |
-| ✨ עוד | `/suggest` (הצעה עם הצבעה ושרשור דיון) · `/poll` · `/announce` · `/serverinfo` · `/userinfo` · `/help` |
+| `/owner add` | Activate a server by ID, with `all` or a list of systems. Optional expiry in days and a note |
+| `/owner remove` | Remove some systems, or the whole license |
+| `/owner list` / `/owner info` | See licensed servers |
+| `/owner systems` | All system keys and prices |
+| `/owner price` / `/owner currency` | Change prices and currency (default `$`) |
+| `/owner invite` | Bot invite link for buyers |
+| `/pricing` | Post the price list |
 
-**לוגים אוטומטיים** בערוץ הלוגים: כל פעולת מודרציה, סינון אוטומטי, הודעות שנמחקו או נערכו, מי הצטרף ומי עזב, וטיקטים שנסגרו עם תמליל.
+## Systems (keys for `/owner add`)
+| Key | System | Default price | Commands |
+|---|---|---|---|
+| `builder` | Server Builder | $10 | `/setup` (templates: Gaming, Community, Study, Store, Basic) |
+| `tickets` | Tickets | $5 | `/ticket-setup` `/ticket` |
+| `giveaways` | Giveaways | $3 | `/giveaway` |
+| `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |
+| `automod` | AutoMod & Logs | $4 | automatic, set with `/settings automod` `/settings logs` |
+| `welcome` | Welcome | $2 | automatic, set with `/settings welcome` `/settings goodbye` `/settings autorole` |
+| `forms` | Forms | $4 | `/form` |
+| `utility` | Utility | $2 | `/suggest` `/poll` `/announce` `/serverinfo` `/userinfo` |
+| `games` | Games | $4 | `/rps` `/tictactoe` `/trivia` `/guess` `/slots` `/8ball` `/coinflip` `/dice` |
+| `economy` | Economy | $6 | `/balance` `/daily` `/work` `/pay` `/richest` `/eco` |
+| `levels` | Levels | $5 | `/rank` `/levels` `/levelrole` |
+| `buttonroles` | Button Roles | $3 | `/rolepanel` |
+| `autoresponder` | Auto Responder | $3 | `/autoresponse` |
+| `reminders` | Reminders | $2 | `/remind` `/reminders` |
+| `shop` | Store & Orders | $8 | `/shop` |
 
-## יצירת הבוט בפורטל של דיסקורד
-1. https://discord.com/developers/applications ← **New Application**
-2. **Bot** ← **Reset Token** ← להעתיק את הטוקן. לא לשתף אותו בשום מקום ציבורי.
-3. באותו עמוד, תחת **Privileged Gateway Intents**, להדליק **Server Members Intent** וגם **Message Content Intent**, ולשמור.
-4. **OAuth2** ← **URL Generator** ← לסמן `bot` ו-`applications.commands` ← בהרשאות לסמן **Administrator** ← לפתוח את הקישור ולבחור שרת.
-5. בהגדרות השרת ← **Roles**, לגרור את הרול של הבוט הכי למעלה.
+Every licensed server also gets `/help` and `/settings`. Games give coins when the server also has Economy.
 
-## הרצה במחשב
-```bash
-npm install
-DISCORD_TOKEN=הטוקן npm start
-```
-
-## Railway (24/7)
-- משתנה `DISCORD_TOKEN`
-- Volume שמחובר ל-`/data` ומשתנה `DATA_DIR=/data`, כדי שטיקטים והגרלות יישמרו אחרי עדכון
-- פקודת הפעלה: `npm start`
-
-את התבניות, השמות והחוקים אפשר לשנות ב-`src/templates.js`.
+## Setup
+- Discord developer portal → Bot: turn on **Server Members Intent** and **Message Content Intent**
+- Railway variables: `DISCORD_TOKEN`, `DATA_DIR=/data` (volume mounted at `/data`)
+- Optional: `OWNER_IDS` (comma separated user IDs) if the bot owner is not detected automatically

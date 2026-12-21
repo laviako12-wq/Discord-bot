@@ -1,0 +1,122 @@
+// Owner panel: activate servers by ID, choose their systems, set prices. Only the bot owner can use it.
+const { SlashCommandBuilder, PermissionFlagsBits: P, EmbedBuilder, MessageFlags, OAuth2Scopes } = require('discord.js');
+const license = require('./license');
+const registry = require('./registry');
+const { SYSTEMS, KEYS } = require('./systems');
+
+const E = MessageFlags.Ephemeral;
+const sysList = 'Systems: `all` or a list like `tickets, games, economy`';
+
+const commands = [
+  new SlashCommandBuilder().setName('owner').setDescription('Bot owner panel').setDefaultMemberPermissions(P.Administrator)
+    .addSubcommand(s => s.setName('add').setDescription('Activate a server or add systems to it')
+      .addStringOption(o => o.setName('server_id').setDescription('The server ID').setRequired(true))
+      .addStringOption(o => o.setName('systems').setDescription(sysList).setRequired(true))
+      .addIntegerOption(o => o.setName('days').setDescription('Expires after X days (empty = forever)').setMinValue(1))
+      .addStringOption(o => o.setName('note').setDescription('Note, for example the buyer name').setMaxLength(200)))
+    .addSubcommand(s => s.setName('remove').setDescription('Remove systems from a server, or remove the server completely')
+      .addStringOption(o => o.setName('server_id').setDescription('The server ID').setRequired(true))
+      .addStringOption(o => o.setName('systems').setDescription('Systems to remove (empty = remove the whole license)')))
+    .addSubcommand(s => s.setName('info').setDescription('What a server has')
+      .addStringOption(o => o.setName('server_id').setDescription('The server ID').setRequired(true)))
+    .addSubcommand(s => s.setName('list').setDescription('All licensed servers'))
+    .addSubcommand(s => s.setName('systems').setDescription('All system keys'))
+    .addSubcommand(s => s.setName('price').setDescription('Set the price of a system')
+      .addStringOption(o => o.setName('system').setDescription('System key').setRequired(true).setAutocomplete(true))
+      .addNumberOption(o => o.setName('price').setDescription('Price').setRequired(true).setMinValue(0)))
+    .addSubcommand(s => s.setName('currency').setDescription('Currency symbol for prices')
+      .addStringOption(o => o.setName('symbol').setDescription('For example $, ₪, €').setRequired(true).setMaxLength(5)))
+    .addSubcommand(s => s.setName('invite').setDescription('Bot invite link to send to buyers')),
+  new SlashCommandBuilder().setName('pricing').setDescription('Show the price list')
+    .addBooleanOption(o => o.setName('public').setDescription('Post it in the channel for everyone (default: yes)')),
+].map(c => c.toJSON());
+
+const fmt = n => `${license.currency()}${Number(n).toLocaleString('en-US')}`;
+
+function priceListEmbed() {
+  const total = KEYS.reduce((a, k) => a + license.price(k), 0);
+  return new EmbedBuilder().setColor(0xf1c40f).setTitle('💰 Price List')
+    .setDescription('Buy only the systems you need. Every system includes setup help and updates.\n\u200b')
+    .addFields(...KEYS.map(k => ({
+      name: `${SYSTEMS[k].emoji} ${SYSTEMS[k].name} · ${fmt(license.price(k))}`,
+      value: SYSTEMS[k].desc,
+    })), { name: '\u200b', value: `📦 **All systems bundle:** ~~${fmt(total)}~~ **${fmt(license.price('bundle') || Math.round(total * 0.6))}**` })
+    .setFooter({ text: 'To buy, open an order in the shop channel or open a ticket.' });
+}
+
+function describe(guildId, l, client) {
+  const g = client.guilds.cache.get(guildId);
+  const exp = l.expiresAt ? `expires <t:${Math.floor(l.expiresAt / 1000)}:R>` : 'no expiry';
+  return `**${g ? g.name : 'Bot not in server yet'}** \`${guildId}\` · ${exp}${l.note ? ` · ${l.note}` : ''}\n${l.systems.map(s => SYSTEMS[s]?.emoji || s).join(' ')} (${l.systems.length})`;
+}
+
+async function handleCommand(interaction) {
+  if (interaction.commandName === 'pricing') {
+    const pub = interaction.options.getBoolean('public') ?? true;
+    if (pub && !interaction.memberPermissions.has(P.ManageMessages)) return interaction.reply({ flags: E, embeds: [priceListEmbed()] });
+    return interaction.reply({ embeds: [priceListEmbed()], flags: pub ? undefined : E });
+  }
+
+  if (!license.isOwner(interaction.user.id)) return interaction.reply({ flags: E, content: 'Only the bot owner can use this.' });
+  const o = interaction.options;
+  const sub = o.getSubcommand();
+  const client = interaction.client;
+  const id = (o.getString('server_id') || '').trim();
+  if (id && !/^\d{15,22}$/.test(id)) return interaction.reply({ flags: E, content: '❌ That is not a valid server ID. Right click the server → Copy Server ID (turn on Developer Mode in Discord settings).' });
+
+  if (sub === 'add') {
+    const { systems, bad } = license.parseSystems(o.getString('systems'));
+    if (!systems.length) return interaction.reply({ flags: E, content: `❌ No valid systems. Use \`/owner systems\` to see the keys.${bad.length ? ` Unknown: ${bad.join(', ')}` : ''}` });
+    const l = license.add(id, systems, { days: o.getInteger('days'), note: o.getString('note'), by: interaction.user.id });
+    const n = await registry.syncGuildById(client, id);
+    return interaction.reply({ flags: E, embeds: [new EmbedBuilder().setColor(0x2ecc71).setTitle('✅ License updated')
+      .setDescription(describe(id, l, client) + (bad.length ? `\n⚠️ Unknown keys ignored: ${bad.join(', ')}` : '')
+        + (n === null ? '\n\nThe bot is not in that server yet. Send them `/owner invite` and it activates as soon as it joins.' : `\n\n${n} commands are now live in that server.`))] });
+  }
+  if (sub === 'remove') {
+    const text = o.getString('systems');
+    let result;
+    if (!text) result = license.revoke(id) ? null : 'none';
+    else result = license.removeSystems(id, license.parseSystems(text).systems);
+    if (result === 'none') return interaction.reply({ flags: E, content: 'That server has no license.' });
+    await registry.syncGuildById(client, id);
+    return interaction.reply({ flags: E, content: result ? `✅ Updated.\n${describe(id, result, client)}` : `🗑️ License removed. The bot no longer works in \`${id}\`.` });
+  }
+  if (sub === 'info') {
+    const l = license.get(id);
+    if (!l) return interaction.reply({ flags: E, content: `\`${id}\` has no active license.` });
+    return interaction.reply({ flags: E, content: describe(id, l, client) + '\n' + l.systems.map(s => `• ${SYSTEMS[s]?.name || s}`).join('\n') });
+  }
+  if (sub === 'list') {
+    const all = Object.entries(license.licenses()).filter(([gid]) => license.get(gid));
+    if (!all.length) return interaction.reply({ flags: E, content: 'No licensed servers yet. Add one with `/owner add`.' });
+    return interaction.reply({ flags: E, embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle(`📋 Licensed servers (${all.length})`)
+      .setDescription(all.slice(0, 25).map(([gid, l]) => describe(gid, l, client)).join('\n\n'))] });
+  }
+  if (sub === 'systems') {
+    return interaction.reply({ flags: E, embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle('🧩 Systems')
+      .setDescription(KEYS.map(k => `${SYSTEMS[k].emoji} \`${k}\` · ${SYSTEMS[k].name} · ${fmt(license.price(k))}`).join('\n') + `\n\n📦 \`bundle\` · All systems · ${fmt(license.price('bundle') || 0)}`)] });
+  }
+  if (sub === 'price') {
+    const key = o.getString('system');
+    if (!SYSTEMS[key] && key !== 'bundle') return interaction.reply({ flags: E, content: 'Unknown system key.' });
+    license.setPrice(key, o.getNumber('price'));
+    return interaction.reply({ flags: E, content: `✅ ${key === 'bundle' ? 'Bundle' : SYSTEMS[key].name} now costs ${fmt(o.getNumber('price'))}` });
+  }
+  if (sub === 'currency') {
+    license.setCurrency(o.getString('symbol'));
+    return interaction.reply({ flags: E, content: `✅ Prices now show as ${fmt(10)}` });
+  }
+  if (sub === 'invite') {
+    const url = client.generateInvite({ scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands], permissions: [P.Administrator] });
+    return interaction.reply({ flags: E, content: `Invite link:\n${url}` });
+  }
+}
+
+async function autocomplete(interaction) {
+  const q = interaction.options.getFocused().toLowerCase();
+  const opts = [...KEYS, 'bundle'].filter(k => k.includes(q)).slice(0, 25);
+  return interaction.respond(opts.map(k => ({ name: k === 'bundle' ? 'All systems bundle' : SYSTEMS[k].name, value: k })));
+}
+
+module.exports = { commands, handleCommand, autocomplete, priceListEmbed };

@@ -19,20 +19,20 @@ function embed(gw, ended = false, winners = []) {
     .setColor(ended ? 0x95a5a6 : COLOR)
     .setTitle(`🎉 ${gw.prize}`)
     .addFields(
-      { name: 'זוכים', value: String(gw.winners), inline: true },
-      { name: 'משתתפים', value: String(gw.entries.length), inline: true },
-      { name: ended ? 'הסתיימה' : 'מסתיימת', value: `<t:${ts}:R>`, inline: true },
+      { name: 'Winners', value: String(gw.winners), inline: true },
+      { name: 'Entries', value: String(gw.entries.length), inline: true },
+      { name: ended ? 'Ended' : 'Ends', value: `<t:${ts}:R>`, inline: true },
     )
-    .setFooter({ text: `מארגן/ת: ${gw.hostTag}` });
-  if (gw.requiredRoleId) e.addFields({ name: 'דרישה', value: `רק בעלי הרול <@&${gw.requiredRoleId}>` });
-  if (ended) e.setDescription(winners.length ? `🏆 הזוכים: ${winners.map(id => `<@${id}>`).join(', ')}` : 'אין מספיק משתתפים, אין זוכה.');
-  else e.setDescription('לחצו על הכפתור כדי להשתתף!');
+    .setFooter({ text: `Hosted by ${gw.hostTag}` });
+  if (gw.requiredRoleId) e.addFields({ name: 'Requirement', value: `Only members with <@&${gw.requiredRoleId}>` });
+  if (ended) e.setDescription(winners.length ? `🏆 Winners: ${winners.map(id => `<@${id}>`).join(', ')}` : 'Not enough entries, no winner.');
+  else e.setDescription('Click the button to enter!');
   return e;
 }
 
 function buttons(ended = false) {
   return [new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('giveaway:join').setLabel(ended ? 'ההגרלה הסתיימה' : 'השתתף').setEmoji('🎉')
+    new ButtonBuilder().setCustomId('giveaway:join').setLabel(ended ? 'Giveaway ended' : 'Enter').setEmoji('🎉')
       .setStyle(ended ? ButtonStyle.Secondary : ButtonStyle.Success).setDisabled(ended),
   )];
 }
@@ -47,7 +47,7 @@ function pickWinners(entries, count) {
 async function start(interaction) {
   const o = interaction.options;
   const duration = parseDuration(o.getString('duration'));
-  if (!duration) return interaction.reply({ content: 'משך לא תקין. דוגמאות: 30m, 2h, 1d, 1d12h', ephemeral: true });
+  if (!duration) return interaction.reply({ content: 'Invalid duration. Examples: 30m, 2h, 1d, 1d12h', ephemeral: true });
   const channel = o.getChannel('channel') || interaction.channel;
   const gw = {
     guildId: interaction.guild.id,
@@ -64,7 +64,7 @@ async function start(interaction) {
   gw.messageId = msg.id;
   store.db.giveaways[msg.id] = gw;
   store.save();
-  await interaction.reply({ content: `✅ ההגרלה נפתחה ב-${channel}. מזהה הודעה: \`${msg.id}\``, ephemeral: true });
+  await interaction.reply({ content: `✅ Giveaway started in ${channel}. Message ID: \`${msg.id}\``, ephemeral: true });
 }
 
 async function finish(client, gw, reroll = false) {
@@ -77,22 +77,22 @@ async function finish(client, gw, reroll = false) {
     const msg = await channel.messages.fetch(gw.messageId);
     await msg.edit({ embeds: [embed(gw, true, winners)], components: buttons(true) });
     const text = winners.length
-      ? `${reroll ? '🔁 הגרלה חוזרת! ' : ''}🎉 מזל טוב ${winners.map(id => `<@${id}>`).join(', ')}! זכיתם ב-**${gw.prize}**`
-      : `ההגרלה על **${gw.prize}** הסתיימה בלי משתתפים.`;
+      ? `${reroll ? '🔁 Reroll! ' : ''}🎉 Congratulations ${winners.map(id => `<@${id}>`).join(', ')}! You won **${gw.prize}**`
+      : `The giveaway for **${gw.prize}** ended with no entries.`;
     await msg.reply(text);
   } catch (e) { console.error('Failed to finish giveaway', gw.messageId, e.message); }
 }
 
 async function join(interaction) {
   const gw = store.db.giveaways[interaction.message.id];
-  if (!gw || gw.ended) return interaction.reply({ content: 'ההגרלה הזו כבר הסתיימה.', ephemeral: true });
+  if (!gw || gw.ended) return interaction.reply({ content: 'This giveaway has already ended.', ephemeral: true });
   if (gw.requiredRoleId && !interaction.member.roles.cache.has(gw.requiredRoleId)) {
-    return interaction.reply({ content: `צריך את הרול <@&${gw.requiredRoleId}> כדי להשתתף.`, ephemeral: true });
+    return interaction.reply({ content: `You need the <@&${gw.requiredRoleId}> role to enter.`, ephemeral: true });
   }
   const i = gw.entries.indexOf(interaction.user.id);
   let text;
-  if (i === -1) { gw.entries.push(interaction.user.id); text = '✅ נרשמת להגרלה! לחיצה נוספת תבטל את ההשתתפות.'; }
-  else { gw.entries.splice(i, 1); text = '❌ ההשתתפות שלך בוטלה.'; }
+  if (i === -1) { gw.entries.push(interaction.user.id); text = '✅ You entered the giveaway! Click again to leave.'; }
+  else { gw.entries.splice(i, 1); text = '❌ You left the giveaway.'; }
   store.save();
   await interaction.update({ embeds: [embed(gw)], components: buttons() });
   await interaction.followUp({ content: text, ephemeral: true });
@@ -103,24 +103,24 @@ async function handleCommand(interaction) {
   if (sub === 'start') return start(interaction);
   if (sub === 'list') {
     const active = Object.values(store.db.giveaways).filter(g => g.guildId === interaction.guild.id && !g.ended);
-    if (!active.length) return interaction.reply({ content: 'אין הגרלות פעילות.', ephemeral: true });
+    if (!active.length) return interaction.reply({ content: 'No active giveaways.', ephemeral: true });
     return interaction.reply({
-      content: active.map(g => `• **${g.prize}** ב-<#${g.channelId}>, מסתיימת <t:${Math.floor(g.endsAt / 1000)}:R>, ${g.entries.length} משתתפים (\`${g.messageId}\`)`).join('\n'),
+      content: active.map(g => `• **${g.prize}** in <#${g.channelId}>, ends <t:${Math.floor(g.endsAt / 1000)}:R>, ${g.entries.length} entries (\`${g.messageId}\`)`).join('\n'),
       ephemeral: true,
     });
   }
   const id = interaction.options.getString('message_id').trim();
   const gw = store.db.giveaways[id];
-  if (!gw || gw.guildId !== interaction.guild.id) return interaction.reply({ content: 'לא מצאתי הגרלה עם המזהה הזה.', ephemeral: true });
+  if (!gw || gw.guildId !== interaction.guild.id) return interaction.reply({ content: 'No giveaway found with that ID.', ephemeral: true });
   if (sub === 'end') {
-    if (gw.ended) return interaction.reply({ content: 'ההגרלה כבר הסתיימה. אפשר /giveaway reroll', ephemeral: true });
-    await interaction.reply({ content: 'מסיים את ההגרלה...', ephemeral: true });
+    if (gw.ended) return interaction.reply({ content: 'This giveaway already ended. Use /giveaway reroll', ephemeral: true });
+    await interaction.reply({ content: 'Ending the giveaway...', ephemeral: true });
     gw.endsAt = Date.now();
     return finish(interaction.client, gw);
   }
   if (sub === 'reroll') {
-    if (!gw.ended) return interaction.reply({ content: 'ההגרלה עוד פעילה. אפשר /giveaway end', ephemeral: true });
-    await interaction.reply({ content: 'מגריל מחדש...', ephemeral: true });
+    if (!gw.ended) return interaction.reply({ content: 'This giveaway is still running. Use /giveaway end', ephemeral: true });
+    await interaction.reply({ content: 'Rerolling...', ephemeral: true });
     return finish(interaction.client, gw, true);
   }
 }
