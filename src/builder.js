@@ -13,6 +13,8 @@ const {
 } = require('discord.js');
 const { BASE_ROLES, TEMPLATES, DEFAULT_RULES } = require('./templates');
 const tickets = require('./tickets');
+const forms = require('./forms');
+const store = require('./storage');
 
 
 // שמות קבועים שלפיהם הבוט מוצא דברים גם אחרי הפעלה מחדש (בלי מסד נתונים).
@@ -70,6 +72,12 @@ const commands = [
     )
     .addBooleanOption((o) =>
       o.setName('giveaways').setDescription('ליצור ערוץ הגרלות (ברירת מחדל: כן)'),
+    )
+    .addBooleanOption((o) =>
+      o.setName('forms').setDescription('ליצור טופס מועמדות לצוות עם ערוץ הגשות (ברירת מחדל: כן)'),
+    )
+    .addBooleanOption((o) =>
+      o.setName('automod').setDescription('להפעיל סינון אוטומטי: הזמנות וספאם (ברירת מחדל: כן)'),
     ),
 ].map((c) => c.toJSON());
 
@@ -251,6 +259,13 @@ async function buildServer(interaction, opts) {
       if (!existing) channels.push({ name: '🎉・הגרלות', type: 'text', readOnly: true, giveaways: true });
     }
 
+    if (opts.forms && cat === template.categories[0]) {
+      channels.push({ name: '📝・הגשת-מועמדות', type: 'text', readOnly: true, formPanel: true });
+    }
+    if (opts.forms && cat.staffOnly) {
+      channels.push({ name: '📥・מועמדויות', type: 'text', formReview: true });
+    }
+
     for (const chDef of channels) {
       if (chDef.verify && !opts.verification) continue;
       const ch = await guild.channels.create({
@@ -266,6 +281,9 @@ async function buildServer(interaction, opts) {
       if (chDef.log) created.log = ch;
       if (chDef.afk) created.afk = ch;
       if (chDef.selfRoles) created.selfRoles = ch;
+      if (chDef.formPanel) created.formPanel = ch;
+      if (chDef.formReview) created.formReview = ch;
+      if (chDef.name.includes('הצעות')) created.suggest = ch;
       if (chDef.giveaways || (opts.giveaways && chDef.name.includes('הגרלות'))) created.giveaways = ch;
       if (chDef.name.includes('חוקים')) created.rules = ch;
     }
@@ -291,6 +309,26 @@ async function buildServer(interaction, opts) {
     });
     await tickets.setup(guild, { channel: panel, staffRole: roles.mod, category: tCat, logChannel: created.log });
     log.push(`🎫 מערכת טיקטים פעילה ב-${panel}. הצוות (${roles.mod}) רואה את הטיקטים.`);
+  }
+  // ---- הגדרות, טפסים, סינון ----
+  const settings = store.settings(guild.id);
+  if (created.log) settings.logChannelId = created.log.id;
+  if (created.suggest) settings.suggestChannelId = created.suggest.id;
+  settings.automod.invites = opts.automod;
+  settings.automod.spam = opts.automod;
+  store.save();
+  if (created.suggest) log.push(`💡 הצעות עם /suggest יגיעו ל-${created.suggest}.`);
+  if (opts.automod) log.push('🤖 סינון אוטומטי פעיל: הזמנות לשרתים אחרים וספאם. משנים עם /settings automod.');
+  if (created.formPanel && created.formReview) {
+    const def = {
+      title: 'מועמדות לצוות',
+      questions: ['איך קוראים לך ובן/בת כמה את/ה?', 'כמה זמן ביום את/ה פעיל/ה בשרת?', 'למה את/ה מתאים/ה לצוות?', 'יש לך ניסיון קודם כצוות?'],
+      reviewChannelId: created.formReview.id,
+      acceptRoleId: null,
+    };
+    forms.createForm(guild.id, 'staff', def);
+    await created.formPanel.send(forms.panelMessage('staff', def, 'רוצים להצטרף לצוות? מלאו את הטופס והצוות יחזור אליכם.'));
+    log.push(`📝 טופס מועמדות לצוות ב-${created.formPanel}, ההגשות מגיעות ל-${created.formReview}. טפסים נוספים עם /form create.`);
   }
   if (created.giveaways) log.push(`🎉 פותחים הגרלה עם /giveaway start ב-${created.giveaways}.`);
 
@@ -447,6 +485,8 @@ async function handleInteraction(interaction) {
         color: parseColor(interaction.options.getString('accent_color')),
         tickets: interaction.options.getBoolean('tickets') ?? true,
         giveaways: interaction.options.getBoolean('giveaways') ?? true,
+        forms: interaction.options.getBoolean('forms') ?? true,
+        automod: interaction.options.getBoolean('automod') ?? true,
       };
       const key = `${interaction.guildId}:${interaction.user.id}`;
       pending.set(key, { opts, at: Date.now() });
@@ -467,6 +507,8 @@ async function handleInteraction(interaction) {
                 `**בחירת רולים:** ${yes(opts.selfRoles && t.extraRoles.length > 0)}`,
                 `**טיקטים:** ${yes(opts.tickets)}`,
                 `**ערוץ הגרלות:** ${yes(opts.giveaways)}`,
+                `**טופס מועמדות לצוות:** ${yes(opts.forms)}`,
+                `**סינון אוטומטי:** ${yes(opts.automod)}`,
                 `**מחיקת הקיים:** ${yes(opts.deleteOld)}`,
                 '',
                 `ייווצרו ${BASE_ROLES.length + t.extraRoles.length} רולים ו-${t.categories.length} קטגוריות.`,

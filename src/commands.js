@@ -38,4 +38,11 @@ const commands = [
     .setDescription('רשימת הפקודות של הבוט'),
 ];
 
-module.exports = [...commands.map(c => c.toJSON()), ...require('./builder').commands];
+module.exports = [
+  ...commands.map(c => c.toJSON()),
+  ...require('./builder').commands,
+  ...require('./forms').commands,
+  ...require('./moderation').commands,
+  ...require('./settings').commands,
+  ...require('./extras').commands,
+];

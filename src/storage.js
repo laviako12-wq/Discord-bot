@@ -34,4 +34,11 @@ function guild(id) {
   return db.guilds[id];
 }
 
-module.exports = { load, save, guild, get db() { return db; } };
+function settings(id) {
+  const g = guild(id);
+  if (!g.settings) g.settings = {};
+  if (!g.settings.automod) g.settings.automod = { invites: true, links: false, caps: false, spam: true, badWords: [] };
+  return g.settings;
+}
+
+module.exports = { load, save, guild, settings, get db() { return db; } };
