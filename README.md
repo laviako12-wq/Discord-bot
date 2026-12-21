@@ -9,6 +9,9 @@ All bot text is in English.
 3. When they pay, press **Mark as paid** in the order channel. The bot activates their server with the systems in that product right away.
 4. You can also do it by hand: `/owner add server_id:123... systems:tickets, games days:30`
 
+## Updating a server after bot updates
+`/update-server` uses the template from `/setup` (or pick another). It moves existing channels to the right category with the right permissions, adds missing channels, categories and roles, and re-posts bot panels (`refresh_panels`, default on). Settings, coins, levels, tickets, forms and store data are kept. `remove_extra:true` also deletes channels that are not in the template (open tickets and orders are kept).
+
 ## Server coins
 - Members earn coins by chatting (2-6 a minute), voice (10 every 5 minutes with others), `/daily`, `/work`, games, and coin packs bought with Robux.
 - Every bot product can be paid with coins: the buyer presses **Pay with coins** in the order and their server is activated right away.
@@ -29,7 +32,7 @@ All bot text is in English.
 ## Systems (keys for `/owner add`)
 | Key | System | Default price | Commands |
 |---|---|---|---|
-| `builder` | Server Builder | $10 | `/setup` (templates: Gaming, Community, Study, Store, Basic) |
+| `builder` | Server Builder | $10 | `/setup` (templates: Gaming, Community, Study, Store, Basic) · `/update-server` (re-sync to the template, keeps all data) |
 | `tickets` | Tickets | $5 | `/ticket-setup` `/ticket` |
 | `giveaways` | Giveaways | $3 | `/giveaway` |
 | `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |

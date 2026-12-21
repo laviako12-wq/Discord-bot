@@ -1,6 +1,6 @@
 // Every sellable system, its default price (USD) and the slash commands / buttons it owns.
 const SYSTEMS = {
-  builder:      { name: 'Server Builder',  emoji: '🏗️', price: 10, desc: 'Build a full server with one command: roles, categories, channels, permissions, verification and self roles.', commands: ['setup'], buttons: ['setup', 'verify', 'selfrole'] },
+  builder:      { name: 'Server Builder',  emoji: '🏗️', price: 10, desc: 'Build a full server with one command: roles, categories, channels, permissions, verification and self roles. /update-server re-syncs it later and keeps all data.', commands: ['setup', 'update-server'], buttons: ['setup', 'verify', 'selfrole'] },
   tickets:      { name: 'Tickets',         emoji: '🎫', price: 5,  desc: 'Support tickets with a panel, private channels, claim button and transcripts.', commands: ['ticket-setup', 'ticket'], buttons: ['ticket'] },
   giveaways:    { name: 'Giveaways',       emoji: '🎉', price: 3,  desc: 'Giveaways with a join button, timer, multiple winners, required role and reroll.', commands: ['giveaway'], buttons: ['giveaway'] },
   moderation:   { name: 'Moderation',      emoji: '🔨', price: 5,  desc: 'Warn, timeout, kick, ban, purge, slowmode, lock, with a full mod log.', commands: ['warn', 'warnings', 'clearwarns', 'timeout', 'untimeout', 'kick', 'ban', 'unban', 'clear', 'slowmode', 'lock', 'unlock'], buttons: [] },

@@ -19,7 +19,7 @@ function panelMessage(title, text) {
 }
 
 // Save config and post the panel. Used by /ticket-setup and by /build-server.
-async function setup(guild, { channel, staffRole, category, logChannel, title, text }) {
+async function setup(guild, { channel, staffRole, category, logChannel, title, text, post = true }) {
   const g = store.guild(guild.id);
   g.tickets.config = {
     staffRoleId: staffRole.id,
@@ -27,7 +27,7 @@ async function setup(guild, { channel, staffRole, category, logChannel, title, t
     logChannelId: logChannel?.id || null,
   };
   store.save();
-  await channel.send(panelMessage(title, text));
+  if (post) await channel.send(panelMessage(title, text));
 }
 
 async function handleSetup(interaction) {

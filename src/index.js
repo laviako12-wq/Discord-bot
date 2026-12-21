@@ -95,7 +95,7 @@ function helpEmbed(guild) {
 // ---------- Interactions ----------
 const COMMANDS = {
   'ticket-setup': tickets.handleSetup, ticket: tickets.handleCommand, giveaway: giveaways.handleCommand,
-  setup: builder.handleInteraction, form: forms.handleCommand, settings: settings.handleCommand,
+  setup: builder.handleInteraction, 'update-server': builder.handleInteraction, form: forms.handleCommand, settings: settings.handleCommand,
   owner: owner.handleCommand, pricing: owner.handleCommand, rolepanel: buttonroles.handleCommand,
   autoresponse: autoresponder.handleCommand, remind: reminders.handleCommand, reminders: reminders.handleCommand,
   shop: shop.handleCommand, rank: levels.handleCommand, levels: levels.handleCommand, levelrole: levels.handleCommand,

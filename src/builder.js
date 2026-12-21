@@ -80,6 +80,21 @@ const commands = [
     .addBooleanOption((o) =>
       o.setName('automod').setDescription('Turn on AutoMod for invites and spam (default: yes)'),
     ),
+  new SlashCommandBuilder()
+    .setName('update-server')
+    .setDescription('Reset channels to the template and add what is missing. Keeps all settings, coins and data')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .setDMPermission(false)
+    .addStringOption((o) =>
+      o.setName('template').setDescription('Template (default: the one used in /setup)')
+        .addChoices(...Object.entries(TEMPLATES).map(([value, t]) => ({ name: t.label, value }))),
+    )
+    .addBooleanOption((o) =>
+      o.setName('refresh_panels').setDescription('Re-post bot panels (verify, tickets, store, pricing...) in the new style (default: yes)'),
+    )
+    .addBooleanOption((o) =>
+      o.setName('remove_extra').setDescription('Delete channels that are not in the template (default: no, cannot be undone!)'),
+    ),
 ].map((c) => c.toJSON());
 
 // ---------- Helpers ----------
@@ -204,9 +219,45 @@ async function buildServer(interaction, opts) {
   opts.forms = opts.forms && has('forms');
   opts.automod = opts.automod && has('automod');
 
-  if (opts.deleteOld) await wipeGuild(guild, log);
+  if (opts.deleteOld && !opts.sync) await wipeGuild(guild, log);
 
-  if (opts.serverName) {
+  // ---- Create or (in update mode) find and fix ----
+  const fresh = new Set(); // channels created now
+  const keep = new Set();  // channels that belong to the template
+  const norm = (n) => n.toLowerCase().replace(/\s+/g, '-');
+  const stats = { created: 0, fixed: 0 };
+  async function ensure(def, { type, parent, overwrites }) {
+    let ch = null;
+    if (opts.sync) {
+      ch = guild.channels.cache.find((c) => !keep.has(c.id) && c.type === type && (c.name === def.name || norm(c.name) === norm(def.name)))
+        || (type !== ChannelType.GuildCategory && guild.channels.cache.find((c) => !keep.has(c.id) && c.type !== ChannelType.GuildCategory && norm(c.name) === norm(def.name)));
+    }
+    if (ch) {
+      if (parent && ch.parentId !== parent.id) await ch.setParent(parent.id, { lockPermissions: false }).catch(() => {});
+      await ch.permissionOverwrites.set(overwrites, 'update-server').catch(() => {});
+      stats.fixed++;
+    } else {
+      ch = await guild.channels.create({ name: def.name, type, parent: parent?.id, permissionOverwrites: overwrites, reason: opts.sync ? 'update-server' : 'setup' });
+      fresh.add(ch.id);
+      stats.created++;
+    }
+    keep.add(ch.id);
+    return ch;
+  }
+  // Should the bot post its panel/message in this channel? New channels always; old ones only when refreshing (old bot messages are removed first).
+  async function shouldPost(ch) {
+    if (!ch) return false;
+    if (!opts.sync || fresh.has(ch.id)) return true;
+    if (!opts.refreshPanels) return false;
+    const msgs = await ch.messages?.fetch({ limit: 50 }).catch(() => null);
+    if (msgs) for (const m of msgs.values()) if (m.author.id === guild.client.user.id) await m.delete().catch(() => {});
+    return true;
+  }
+  async function post(ch, payload) {
+    if (await shouldPost(ch)) await ch.send(payload).catch(() => {});
+  }
+
+  if (opts.serverName && !opts.sync) {
     try {
       await guild.setName(opts.serverName, 'setup');
       log.push(`✏️ Server renamed to ${opts.serverName}.`);
@@ -248,13 +299,10 @@ async function buildServer(interaction, opts) {
   // ---- Categories and channels ----
   const created = { verify: null, welcome: null, rules: null, log: null, afk: null, selfRoles: null };
   let channelCount = 0;
+  const catOrder = [];
   for (const cat of template.categories) {
-    const category = await guild.channels.create({
-      name: cat.name,
-      type: ChannelType.GuildCategory,
-      permissionOverwrites: buildOverwrites({ guild, roles, category: cat, channel: null, opts }),
-      reason: 'setup',
-    });
+    const category = await ensure(cat, { type: ChannelType.GuildCategory, overwrites: buildOverwrites({ guild, roles, category: cat, channel: null, opts }) });
+    catOrder.push({ category, channels: [] });
 
     const channels = [...cat.channels];
     // The self roles channel goes in the info category
@@ -276,13 +324,8 @@ async function buildServer(interaction, opts) {
 
     for (const chDef of channels) {
       if (chDef.verify && !opts.verification) continue;
-      const ch = await guild.channels.create({
-        name: chDef.name,
-        type: channelTypeFor(guild, chDef.type),
-        parent: category.id,
-        permissionOverwrites: buildOverwrites({ guild, roles, category: cat, channel: chDef, opts }),
-        reason: 'setup',
-      });
+      const ch = await ensure(chDef, { type: channelTypeFor(guild, chDef.type), parent: category, overwrites: buildOverwrites({ guild, roles, category: cat, channel: chDef, opts }) });
+      catOrder[catOrder.length - 1].channels.push(ch);
       channelCount++;
       if (chDef.verify) created.verify = ch;
       if (chDef.welcome) created.welcome = ch;
@@ -301,26 +344,24 @@ async function buildServer(interaction, opts) {
       if (chDef.name.includes('rules')) created.rules = ch;
     }
   }
-  log.push(`📁 Created ${template.categories.length} categories and ${channelCount} channels.`);
+  log.push(opts.sync
+    ? `📁 ${stats.created} channels/categories added, ${stats.fixed} fixed (permissions and category).`
+    : `📁 Created ${template.categories.length} categories and ${channelCount} channels.`);
 
   // ---- Tickets ----
   if (opts.tickets) {
     const supportCat = { name: '🎫 Support', channels: [] };
     const ticketsCat = { name: '📂 Open Tickets', staffOnly: true, channels: [] };
     const panelDef = { name: '🎫・open-ticket', readOnly: true };
-    const sCat = await guild.channels.create({
-      name: supportCat.name, type: ChannelType.GuildCategory,
-      permissionOverwrites: buildOverwrites({ guild, roles, category: supportCat, channel: null, opts }), reason: 'setup',
-    });
-    const panel = await guild.channels.create({
-      name: panelDef.name, type: ChannelType.GuildText, parent: sCat.id,
-      permissionOverwrites: buildOverwrites({ guild, roles, category: supportCat, channel: panelDef, opts }), reason: 'setup',
-    });
-    const tCat = await guild.channels.create({
-      name: ticketsCat.name, type: ChannelType.GuildCategory,
-      permissionOverwrites: buildOverwrites({ guild, roles, category: ticketsCat, channel: null, opts }), reason: 'setup',
-    });
-    await tickets.setup(guild, { channel: panel, staffRole: roles.mod, category: tCat, logChannel: created.log });
+    const sCat = await ensure(supportCat, { type: ChannelType.GuildCategory, overwrites: buildOverwrites({ guild, roles, category: supportCat, channel: null, opts }) });
+    const panel = await ensure(panelDef, { type: ChannelType.GuildText, parent: sCat, overwrites: buildOverwrites({ guild, roles, category: supportCat, channel: panelDef, opts }) });
+    const tCat = await ensure(ticketsCat, { type: ChannelType.GuildCategory, overwrites: buildOverwrites({ guild, roles, category: ticketsCat, channel: null, opts }) });
+    created.ticketCat = tCat;
+    catOrder.push({ category: sCat, channels: [panel] }, { category: tCat, channels: [] });
+    const old = store.guild(guild.id).tickets.config;
+    const staffRole = (opts.sync && old?.staffRoleId && guild.roles.cache.get(old.staffRoleId)) || roles.mod;
+    const logCh = (opts.sync && old?.logChannelId && guild.channels.cache.get(old.logChannelId)) || created.log;
+    await tickets.setup(guild, { channel: panel, staffRole, category: tCat, logChannel: logCh, post: await shouldPost(panel) });
     log.push(`🎫 Ticket system is live in ${panel}. Staff (${roles.mod}) sees the tickets.`);
   }
   // ---- Store template ----
@@ -329,25 +370,25 @@ async function buildServer(interaction, opts) {
     const owner = require('./owner');
     const isOwnerGuild = license.isOwnerGuild(guild);
     const sc = shop.shop(guild.id);
-    if (created.orders) sc.ordersChannelId = created.orders.id;
+    if (created.orders && !(opts.sync && sc.ordersChannelId && guild.channels.cache.get(sc.ordersChannelId))) sc.ordersChannelId = created.orders.id;
     if (!Object.keys(sc.products).length) {
       if (isOwnerGuild) shop.addBotProducts(guild);
       else sc.products.example = { name: 'Example Product', price: 5, description: 'Change me with /shop add and /shop remove.', emoji: '📦', systems: null };
     }
     store.save();
     if (created.pricing) {
-      await created.pricing.send(isOwnerGuild ? { embeds: [owner.priceListEmbed()] } : { embeds: shop.panelMessage(guild).embeds }).catch(() => {});
+      await post(created.pricing, isOwnerGuild ? { embeds: [owner.priceListEmbed()] } : { embeds: shop.panelMessage(guild).embeds });
       log.push(`💰 Price list posted in ${created.pricing}.`);
     }
     if (created.shop && has('shop')) {
-      await created.shop.send(shop.panelMessage(guild)).catch(() => {});
+      await post(created.shop, shop.panelMessage(guild));
       log.push(`🛒 Store panel in ${created.shop}${created.orders ? `, new orders go to ${created.orders}` : ''}. Set payment info with /shop payment.`);
     }
     if (created.earn && has('economy')) {
-      await created.earn.send({ embeds: [require('./economy').earnEmbed(guild)] }).catch(() => {});
+      await post(created.earn, { embeds: [require('./economy').earnEmbed(guild)] });
     }
     if (created.faq) {
-      await created.faq.send({ embeds: [new EmbedBuilder().setColor(color).setTitle('❓ FAQ').addFields(
+      await post(created.faq, { embeds: [new EmbedBuilder().setColor(color).setTitle('❓ FAQ').addFields(
         { name: 'How do I buy?', value: `Pick a product in ${created.shop || 'the shop channel'}. A private order channel opens with payment details.` },
         { name: 'Can I pay with coins or Robux?', value: `Yes! Earn coins by being active${created.earn ? ` (see ${created.earn})` : ''} and press "Pay with coins" in your order. You can also buy coin packs with Robux.` },
         { name: 'How long does delivery take?', value: 'As soon as the payment is confirmed by the staff.' },
@@ -359,22 +400,28 @@ async function buildServer(interaction, opts) {
 
   // ---- Settings, forms, automod ----
   const settings = store.settings(guild.id);
-  if (created.log) settings.logChannelId = created.log.id;
-  if (created.suggest) settings.suggestChannelId = created.suggest.id;
-  settings.automod.invites = opts.automod;
-  settings.automod.spam = opts.automod;
+  const alive = (id) => id && guild.channels.cache.has(id);
+  // In update mode, keep settings that still point to a real channel
+  if (created.log && !(opts.sync && alive(settings.logChannelId))) settings.logChannelId = created.log.id;
+  if (created.suggest && !(opts.sync && alive(settings.suggestChannelId))) settings.suggestChannelId = created.suggest.id;
+  if (!opts.sync) {
+    settings.automod.invites = opts.automod;
+    settings.automod.spam = opts.automod;
+  }
   store.save();
   if (created.suggest) log.push(`💡 /suggest posts go to ${created.suggest}.`);
-  if (opts.automod) log.push('🤖 AutoMod is on for invites and spam. Change it with /settings automod.');
+  if (opts.automod && !opts.sync) log.push('🤖 AutoMod is on for invites and spam. Change it with /settings automod.');
   if (created.formPanel && created.formReview) {
-    const def = {
+    const existingForm = store.guild(guild.id).forms?.staff;
+    const def = existingForm && opts.sync ? existingForm : {
       title: 'Staff Application',
       questions: ['What is your name and age?', 'How many hours a day are you active?', 'Why should we pick you?', 'Do you have staff experience?'],
       reviewChannelId: created.formReview.id,
       acceptRoleId: null,
     };
+    if (!alive(def.reviewChannelId)) def.reviewChannelId = created.formReview.id;
     forms.createForm(guild.id, 'staff', def);
-    await created.formPanel.send(forms.panelMessage('staff', def, 'Want to join the staff? Fill out the form and we will get back to you.'));
+    await post(created.formPanel, forms.panelMessage('staff', def, 'Want to join the staff? Fill out the form and we will get back to you.'));
     log.push(`📝 Staff application in ${created.formPanel}, submissions go to ${created.formReview}. More forms with /form create.`);
   }
   if (created.giveaways) log.push(`🎉 Start giveaways with /giveaway start in ${created.giveaways}.`);
@@ -398,7 +445,7 @@ async function buildServer(interaction, opts) {
 
   // ---- Starter messages ----
   if (created.rules) {
-    await created.rules.send({
+    await post(created.rules, {
       embeds: [
         new EmbedBuilder()
           .setColor(color)
@@ -410,7 +457,7 @@ async function buildServer(interaction, opts) {
   }
 
   if (created.verify) {
-    await created.verify.send({
+    await post(created.verify, {
       embeds: [
         new EmbedBuilder()
           .setColor(color)
@@ -439,7 +486,7 @@ async function buildServer(interaction, opts) {
         ),
       );
     }
-    await created.selfRoles.send({
+    await post(created.selfRoles, {
       embeds: [
         new EmbedBuilder()
           .setColor(color)
@@ -451,7 +498,7 @@ async function buildServer(interaction, opts) {
   }
 
   if (created.welcome) {
-    await created.welcome.send({
+    await post(created.welcome, {
       embeds: [
         new EmbedBuilder()
           .setColor(color)
@@ -461,19 +508,53 @@ async function buildServer(interaction, opts) {
     });
   }
 
-  if (!opts.verification) {
+  // ---- Order: categories and channels in template order ----
+  try {
+    const positions = [];
+    catOrder.forEach(({ category, channels }, i) => {
+      positions.push({ channel: category.id, position: i });
+      channels.forEach((ch, j) => positions.push({ channel: ch.id, position: j }));
+    });
+    await guild.channels.setPositions(positions);
+  } catch (e) { console.warn('setPositions:', e.message); }
+
+  // ---- Update mode: delete channels that are not in the template ----
+  if (opts.sync && opts.removeExtra) {
+    const protectedParents = new Set([created.ticketCat?.id, store.guild(guild.id).shop?.categoryId].filter(Boolean));
+    const openTickets = new Set(Object.keys(store.guild(guild.id).tickets?.open || {}));
+    let removed = 0;
+    const extra = [...guild.channels.cache.values()]
+      .filter((c) => !keep.has(c.id) && c.id !== interaction.channelId && !protectedParents.has(c.id) && !protectedParents.has(c.parentId) && !openTickets.has(c.id))
+      .sort((a, b) => (a.type === ChannelType.GuildCategory) - (b.type === ChannelType.GuildCategory));
+    for (const c of extra) {
+      if (c.type === ChannelType.GuildCategory && guild.channels.cache.some((x) => x.parentId === c.id && keep.has(x.id))) continue;
+      await c.delete('update-server: not in template').then(() => removed++).catch(() => {});
+    }
+    log.push(`🗑️ Removed ${removed} channels that are not in the template.`);
+  }
+
+  // Remember the template for /update-server
+  store.guild(guild.id).setup = {
+    template: opts.template, verification: opts.verification, selfRoles: opts.selfRoles, tickets: opts.tickets,
+    giveaways: opts.giveaways, forms: opts.forms, automod: opts.automod, color: opts.color, at: Date.now(),
+  };
+  store.save();
+
+  if (!opts.verification && !opts.sync) {
     log.push('ℹ️ No verification: every new member gets ✅ Member automatically.');
   }
 
   const summary = new EmbedBuilder()
     .setColor(color)
-    .setTitle(`🏗️ Server built! (template: ${template.label})`)
+    .setTitle(opts.sync ? `🔄 Server updated! (template: ${template.label})` : `🏗️ Server built! (template: ${template.label})`)
     .setDescription(log.join('\n'))
     .setFooter({
       text: 'Important: in Server Settings > Roles, drag the bot role above all other roles so it can manage them.',
     })
     .setTimestamp();
 
+  if (opts.sync) log.push('✅ All settings, coins, levels, tickets, forms and store data were kept.');
+  summary.setDescription(log.join('\n'));
   if (created.log) await created.log.send({ embeds: [summary] }).catch(() => {});
   return summary;
 }
@@ -514,6 +595,42 @@ async function onMemberAdd(member) {
 
 async function handleInteraction(interaction) {
   try {
+    // ---- /update-server ----
+    if (interaction.isChatInputCommand() && interaction.commandName === 'update-server') {
+      if (!interaction.guild.members.me.permissions.has(P.Administrator)) {
+        return interaction.reply({ flags: MessageFlags.Ephemeral, content: '❌ The bot needs **Administrator** to update the server.' });
+      }
+      const saved = store.guild(interaction.guildId).setup;
+      const template = interaction.options.getString('template') || saved?.template;
+      if (!template) return interaction.reply({ flags: MessageFlags.Ephemeral, content: 'This server was not built with /setup yet. Pick a `template`.' });
+      const opts = {
+        verification: true, selfRoles: true, tickets: true, giveaways: true, forms: true, automod: true, color: 0x5865f2,
+        ...(saved || {}),
+        template, sync: true, deleteOld: false,
+        refreshPanels: interaction.options.getBoolean('refresh_panels') ?? true,
+        removeExtra: interaction.options.getBoolean('remove_extra') ?? false,
+      };
+      pending.set(`${interaction.guildId}:${interaction.user.id}`, { opts, at: Date.now() });
+      const t = TEMPLATES[template];
+      return interaction.reply({
+        flags: MessageFlags.Ephemeral,
+        embeds: [new EmbedBuilder().setColor(opts.removeExtra ? 0xe74c3c : 0x5865f2).setTitle('🔄 Update the server?')
+          .setDescription([
+            `**Template:** ${t.label}`,
+            '',
+            '• Existing channels are moved to the right category and get the right permissions',
+            '• Missing channels, categories and roles are added',
+            `• Bot panels ${opts.refreshPanels ? 'are re-posted in the new style' : 'stay as they are (new channels still get them)'}`,
+            '• Settings, coins, levels, tickets, forms, giveaways and store data are kept',
+            opts.removeExtra ? '\n⚠️ **Channels that are not in the template will be deleted and cannot be restored!** Open tickets and orders are kept.' : '• Channels that are not in the template are kept',
+          ].join('\n'))],
+        components: [new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('setup:confirm').setLabel('Update server').setStyle(opts.removeExtra ? ButtonStyle.Danger : ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId('setup:cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary),
+        )],
+      });
+    }
+
     // ---- /setup ----
     if (interaction.isChatInputCommand() && interaction.commandName === 'setup') {
       const me = interaction.guild.members.me;
@@ -589,7 +706,7 @@ async function handleInteraction(interaction) {
         return interaction.update({ content: 'This expired. Run /setup again.', embeds: [], components: [] });
       }
       pending.delete(key);
-      await interaction.update({ content: '⏳ Building the server... this takes about 30 seconds.', embeds: [], components: [] });
+      await interaction.update({ content: p.opts.sync ? '⏳ Updating the server...' : '⏳ Building the server... this takes about 30 seconds.', embeds: [], components: [] });
       let summary;
       try {
         summary = await buildServer(interaction, p.opts);
