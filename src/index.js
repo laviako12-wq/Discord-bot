@@ -197,7 +197,7 @@ for (const n of SYSTEMS.utility.commands) COMMANDS[n] = extras.handleCommand;
 for (const n of SYSTEMS.games.commands) COMMANDS[n] = games.handleCommand;
 for (const n of SYSTEMS.economy.commands) COMMANDS[n] = economy.handleCommand;
 menus.init(COMMANDS);
-const MODALS = {};
+const MODALS = { creator: require('./plus').handleModal };
 for (const p of plugins) {
   for (const n of p.system.commands) COMMANDS[n] = p.handleCommand;
   for (const b of p.system.buttons) { if (p.handleModal) MODALS[b] = p.handleModal; }
