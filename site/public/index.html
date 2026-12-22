@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Discord bot site</title>
-<meta name="description" content="בוט דיסקורד בחינם שבונה ומנהל שרת: טיקטים, הגרלות, רמות, מטבעות, צוות ו-ER:LC.">
+<meta name="description" content="בוט דיסקורד בחינם: טיקטים, הגרלות, רמות, משחקים וניהול. Premium מוסיף בניית שרת, כלכלה ו-ER:LC.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -36,8 +36,8 @@
 <header class="hero" id="top">
   <div class="wrap split">
     <div class="pitch">
-      <h1 data-en="The bot that builds and runs your server">הבוט שבונה ומנהל לך את השרת</h1>
-      <p data-en="Tickets, giveaways, levels, coins, moderation and ER:LC in one bot. Free, with Premium for those who want more.">טיקטים, הגרלות, רמות, מטבעות, ניהול ו-ER:LC בבוט אחד. בחינם, עם Premium למי שרוצה עוד.</p>
+      <h1 data-en="One bot for your whole server">בוט אחד לכל השרת שלך</h1>
+      <p data-en="Tickets, giveaways, levels, games and moderation, free from the moment you add it. Premium adds a server builder, an economy and ER:LC.">טיקטים, הגרלות, רמות, משחקים וניהול, בחינם מהרגע שמוסיפים אותו. Premium מוסיף בניית שרת, כלכלה ו-ER:LC.</p>
       <p class="acts"><a class="btn" data-link="botInvite" hidden data-en="Add to Discord">הוספה לדיסקורד</a><a class="btn alt" href="#features" data-en="See what it does">מה הבוט יודע לעשות</a></p>
     </div>
     <div class="scene" dir="ltr">
@@ -58,15 +58,8 @@
 <main>
 <div id="features" class="wrap">
   <section class="row">
-    <div><h2 data-en="A finished server in minutes">שרת מוכן בכמה דקות</h2>
-      <p data-en="Type /setup, answer a few questions, and the bot creates the roles, channels and permissions. Pick a template to see what you get.">כותבים <bdi dir="ltr">/setup</bdi>, עונים על כמה שאלות, והבוט יוצר את הרולים, החדרים וההרשאות. בחרו תבנית כדי לראות מה מקבלים.</p>
-      <div class="chips" id="tabs"></div><p class="count" id="count" aria-live="polite"></p></div>
-    <div class="win tall" dir="ltr"><div class="bar">/setup</div><div class="cols"><div id="channels" tabindex="0" role="region" aria-label="Channels"></div><div id="roles" tabindex="0" role="region" aria-label="Roles"></div></div></div>
-  </section>
-
-  <section class="row flip">
     <div><h2 data-en="Support without the mess">תמיכה בלי בלגן</h2>
-      <p data-en="Every request gets a private channel. Staff claim it with a button, and a transcript is saved when it closes. Staff applications work the same way, with accept and deny.">כל פנייה מקבלת חדר פרטי. איש צוות לוקח אותה בכפתור, ובסגירה נשמר תמליל. גם בקשות לצוות עובדות ככה, עם אישור ודחייה.</p></div>
+      <p data-en="Every request gets a private channel. Staff claim it with a button, and a transcript is saved when it closes.">כל פנייה מקבלת חדר פרטי. איש צוות לוקח אותה בכפתור, ובסגירה נשמר תמליל.</p></div>
     <div class="win" dir="ltr"><div class="bar"># ticket-0042</div><div class="chat">
       <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p>
         <div class="embed coral"><h3>Ticket #42</h3><p>Hi <mark>@Noa</mark>, tell us how we can help. Staff will be here soon.</p></div>
@@ -75,17 +68,24 @@
     </div></div>
   </section>
 
-  <section class="row">
+  <section class="row flip">
     <div><h2 data-en="Reasons to keep chatting">סיבה להמשיך לדבר</h2>
-      <p data-en="Members level up, earn coins, play games and spend what they earned on roles. You choose the rewards.">חברים עולים רמות, מרוויחים מטבעות, משחקים וקונים רולים במה שהרוויחו. את הפרסים בוחרים אתם.</p></div>
+      <p data-en="Members earn XP by chatting, climb the leaderboard and unlock roles at the levels you choose.">חברים צוברים ניסיון על כתיבה, מטפסים בטבלה ומקבלים רולים ברמות שאתם בוחרים.</p></div>
     <div class="win" dir="ltr"><div class="bar"># general</div><div class="chat">
       <div class="rank"><span class="av big">D</span><div><p><b>Dan</b> <span>Level 12</span></p><div class="xp"><i style="width:68%"></i></div><p class="dim">1,360 / 2,000 XP</p></div></div>
-      <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p><div class="embed"><h3>💰 Daily reward</h3><p><mark>@Dan</mark> got <b>250</b> coins</p></div></div></div>
+      <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p><p>🎉 <mark>@Dan</mark> reached <b>level 12</b>! You got <mark>@Active</mark>!</p></div></div>
     </div></div>
   </section>
 
+  <section class="row">
+    <div><span class="tag">Premium</span><h2 data-en="A finished server in minutes">שרת מוכן בכמה דקות</h2>
+      <p data-en="Type /setup, answer a few questions, and the bot creates the roles, channels and permissions. Pick a template to see what you get.">כותבים <bdi dir="ltr">/setup</bdi>, עונים על כמה שאלות, והבוט יוצר את הרולים, החדרים וההרשאות. בחרו תבנית כדי לראות מה מקבלים.</p>
+      <div class="chips" id="tabs"></div><p class="count" id="count" aria-live="polite"></p></div>
+    <div class="win tall" dir="ltr"><div class="bar">/setup</div><div class="cols"><div id="channels" tabindex="0" role="region" aria-label="Channels"></div><div id="roles" tabindex="0" role="region" aria-label="Roles"></div></div></div>
+  </section>
+
   <section class="row flip">
-    <div><h2 data-en="Your ER:LC server, live in Discord">שרת ה-ER:LC שלך, חי בדיסקורד</h2>
+    <div><span class="tag">Premium</span><h2 data-en="Your ER:LC server, live in Discord">שרת ה-ER:LC שלך, חי בדיסקורד</h2>
       <p data-en="Connect with your server key to get a live status, game logs, session votes and staff shifts. You can run in-game commands from Discord too.">מתחברים עם מפתח השרת ומקבלים סטטוס חי, לוגים מהמשחק, הצבעות לסשן ומשמרות לצוות. אפשר גם להריץ פקודות במשחק מתוך דיסקורד.</p></div>
     <div class="win" dir="ltr"><div class="bar"># server-status</div><div class="chat">
       <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p>
@@ -106,15 +106,15 @@
 <section id="premium" class="wrap">
   <h2 data-en="Start free">מתחילים בחינם</h2>
   <div class="plans">
-    <div class="plan"><h3 data-en="Free">חינם</h3><p class="price" dir="ltr">$0</p><ul id="free"></ul></div>
-    <div class="plan pro"><h3>Premium</h3><p class="price" id="price"></p><ul id="pro"></ul><a class="btn" data-link="discordInvite" hidden data-en="Get Premium">לקבלת Premium</a></div>
+    <div class="plan"><h3 data-en="Free">חינם</h3><p data-en="Works right after you add the bot">עובד מיד אחרי שמוסיפים את הבוט</p><ul id="free"></ul></div>
+    <div class="plan pro"><h3>Premium</h3><p id="price"></p><ul id="pro"></ul><a class="btn" data-link="discordInvite" hidden data-en="Get Premium">לקבלת Premium</a></div>
   </div>
 </section>
 
 <section class="wrap" id="faq">
   <h2 data-en="Questions">שאלות</h2>
-  <details open><summary data-en="Does it work on a server I already have?">זה עובד גם על שרת קיים?</summary><p data-en="Yes. You can use every system without building a new server.">כן. אפשר להשתמש בכל המערכות גם בלי לבנות שרת חדש.</p></details>
-  <details><summary data-en="What do I need for ER:LC?">מה צריך בשביל ER:LC?</summary><p data-en="A private ER:LC server with the API Pack. Type /erlc, choose Connect and paste your server key.">שרת פרטי ב-ER:LC עם API Pack. כותבים <bdi dir="ltr">/erlc</bdi>, בוחרים Connect ומדביקים את מפתח השרת.</p></details>
+  <details open><summary data-en="Does it work on a server I already have?">זה עובד גם על שרת קיים?</summary><p data-en="Yes. Add the bot and the free systems work right away, with no need to build a new server.">כן. מוסיפים את הבוט, והמערכות החינמיות עובדות מיד, בלי לבנות שרת חדש.</p></details>
+  <details><summary data-en="What do I need for ER:LC?">מה צריך בשביל ER:LC?</summary><p data-en="Premium, and a private ER:LC server with the API Pack. Type /erlc, choose Connect and paste your server key.">Premium, ושרת פרטי ב-ER:LC עם API Pack. כותבים <bdi dir="ltr">/erlc</bdi>, בוחרים Connect ומדביקים את מפתח השרת.</p></details>
   <details><summary data-en="Which language does the bot speak?">באיזו שפה הבוט?</summary><p data-en="The bot's menus and messages are in English. You can write your own welcome messages, rules and forms in any language.">התפריטים וההודעות של הבוט באנגלית. הודעות כניסה, חוקים וטפסים אפשר לכתוב בכל שפה.</p></details>
 </section>
 </main>

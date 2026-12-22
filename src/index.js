@@ -54,6 +54,7 @@ client.once(Events.ClientReady, async c => {
     console.log(`Server ${guild.name} (${guild.id}): ${license.isOwnerGuild(guild) ? 'owner server, ' : ''}systems: ${license.enabledSystems(guild).join(', ') || 'none'}, ${n} commands`);
   }
   console.log(`Logged in as ${c.user.tag} in ${c.guilds.cache.size} servers`);
+  console.log(`Application ID: ${c.user.id} (public, used in the invite link)`);
   const presence = () => c.user.setPresence({ activities: [{ name: `${c.guilds.cache.size} servers | /help`, type: ActivityType.Watching }], status: 'online' });
   presence();
   setInterval(presence, 10 * 6e4);
@@ -221,7 +222,7 @@ client.on(Events.InteractionCreate, async interaction => {
       console.log(`Blocked ${what} in ${interaction.guild?.name} (${interaction.guildId}) by ${interaction.user.tag}: system not active`);
       // Unlicensed servers get nothing. Licensed servers get a short note (usually an old command Discord still shows).
       if (license.isLicensed(interaction.guild) && interaction.isRepliable() && !interaction.isAutocomplete()) {
-        await interaction.reply({ content: 'This system is not active in this server. If you just got access, press Ctrl+R to refresh Discord.', flags: MessageFlags.Ephemeral }).catch(() => {});
+        await interaction.reply({ content: '💎 This is a **Premium** system and it is not active in this server. Ask the server owner to get it. If you just got access, press Ctrl+R.', flags: MessageFlags.Ephemeral }).catch(() => {});
       }
       return;
     }

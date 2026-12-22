@@ -119,7 +119,10 @@ Every system has one slash command that opens a menu (for example `/giveaway` â†
 ## Website
 
 `site/` is the bot's website (Hebrew and English, no dependencies). Run it with `npm start --prefix site`.
-- `site/public/config.js`: the site's name, the bot invite link, the support server link and the Premium price.
-- System names, texts, commands, templates and which systems are Premium come from the bot's code. After changing them run `npm run site:data`.
+- `site/public/config.js`: the site's name, the bot invite link, and the support server link.
+- System names, texts, commands, templates, prices and which systems are Premium come from the bot's code. After changing them run `npm run site:data`. Prices changed with `/owner price` are not read by the site.
 - Only the systems listed in `site/public/he.js` are shown. To show another one, add its key to a group there with its Hebrew text.
 - To host it on Railway, add a separate service from this repository with root directory `/site`.
+
+## Free and Premium
+Every server that adds the bot gets the free systems right away (the `FREE` list in `src/systems.js`, 26 systems). Every other system has `premium: true` and needs a license from `/owner panel`. `license.enabledSystems()` returns the free systems plus the bought ones.

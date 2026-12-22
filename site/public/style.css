@@ -3,7 +3,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 Rubik,Arial,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}
-h1,h2,.brand,.price{font-family:Fredoka,Rubik,Arial,sans-serif;font-weight:700;line-height:1.08}
+h1,h2,.brand{font-family:Fredoka,Rubik,Arial,sans-serif;font-weight:700;line-height:1.08}
 h1{font-size:clamp(42px,5.6vw,72px);text-wrap:balance}
 h2{font-size:clamp(32px,3.8vw,48px);text-wrap:balance}
 a{color:inherit}
@@ -18,7 +18,7 @@ nav a{text-decoration:none;font-weight:500}
 nav .nl{line-height:44px}nav .nl:hover{text-decoration:underline}
 .brand{display:flex;align-items:center;gap:10px;font-size:26px;margin-inline-end:auto}
 .brand svg{width:44px;height:40px}
-nav button{height:44px;padding:0 8px;border:0;background:none;font-weight:500;cursor:pointer}
+nav button{height:44px;padding:0;border:0;background:none;font-weight:500;cursor:pointer}
 nav button:hover{text-decoration:underline}
 .btn{display:inline-block;font-weight:700;font-size:18px;line-height:1.2;padding:17px 26px;border-radius:14px;background:var(--ink);color:#fff;text-decoration:none}
 .btn:hover{background:#000}
@@ -96,8 +96,8 @@ button.dbtn{min-height:44px;cursor:pointer}
 .plan{border-radius:20px;padding:clamp(22px,3vw,38px);background:var(--panel)}
 .plan h3{font-size:22px}
 .pro{background:var(--sun);color:var(--ink)}
-.price{font-size:46px;margin:6px 0 16px;text-align:start}[dir=rtl] .price{text-align:right}
-.price:empty{display:none}
+.plan h3+p{margin:4px 0 18px;font-size:18px}
+.row .tag{display:inline-block;margin-bottom:12px}
 ul{margin:0 0 22px;padding:0;list-style:none}
 li{padding:8px 0;border-top:1px solid var(--line)}.pro li{border-color:#20151a2e}
 li b{display:block}

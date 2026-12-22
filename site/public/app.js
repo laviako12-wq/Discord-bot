@@ -1,18 +1,19 @@
 {
-  const { systems, templates } = window.BOT_DATA;
+  const { systems, templates, bundle } = window.BOT_DATA;
   const { SITE, GROUPS, HE, TEMPLATE_HE } = window;
   const $ = s => document.querySelector(s);
   const all = s => document.querySelectorAll(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const premium = systems.filter(s => s.premium);
   const free = systems.filter(s => !s.premium);
+  const low = Math.min(...premium.map(s => s.price));
   let lang = 'he';
   let template = templates[0];
   let filter = 'all';
 
   const TEXT = {
-    he: { title: 'בוט דיסקורד', count: (c, r) => `${c} חדרים ו-${r} רולים`, search: 'חיפוש מערכת', all: 'הכל', none: 'לא נמצאה מערכת כזאת.', every: 'כל מה שבחינם', other: 'English' },
-    en: { title: 'Discord bot', count: (c, r) => `${c} channels and ${r} roles`, search: 'Search systems', all: 'All', none: 'No system matches that.', every: 'Everything in Free', other: 'עברית' },
+    he: { title: 'בוט דיסקורד', count: (c, r) => `${c} חדרים ו-${r} רולים`, search: 'חיפוש מערכת', all: 'הכל', none: 'לא נמצאה מערכת כזאת.', every: 'כל מה שבחינם', price: `$${bundle} לכל מערכות ה-Premium, או מערכת אחת החל מ-$${low}`, other: 'English' },
+    en: { title: 'Discord bot', count: (c, r) => `${c} channels and ${r} roles`, search: 'Search systems', all: 'All', none: 'No system matches that.', every: 'Everything in Free', price: `$${bundle} for every Premium system, or single systems from $${low}`, other: 'עברית' },
   };
   const desc = s => (lang === 'he' ? HE[s.key] : s.en);
 
@@ -43,7 +44,7 @@
     const q = $('#q').value.trim().toLowerCase();
     const shown = systems.filter(s => (filter === 'all' || (filter === 'premium' ? s.premium : GROUPS[filter].keys.includes(s.key)))
       && `/${s.command} ${s.name} ${s.en} ${HE[s.key]}`.toLowerCase().includes(q));
-    $('#list').innerHTML = shown.map(s => `<article class="sys"><div><b>/${esc(s.command)}</b>${s.premium ? '<span class="tag">Premium</span>' : ''}</div><h3><bdi>${esc(s.name)}</bdi></h3><p>${esc(desc(s))}</p></article>`).join('');
+    $('#list').innerHTML = shown.map(s => `<article class="sys"><div><b>/${esc(s.command)}</b>${s.premium ? `<span class="tag">Premium $${s.price}</span>` : ''}</div><h3><bdi>${esc(s.name)}</bdi></h3><p>${esc(desc(s))}</p></article>`).join('');
     $('#none').textContent = shown.length ? '' : TEXT[lang].none;
   }
 
@@ -52,7 +53,7 @@
     all('a[href="#premium"]').forEach(a => { a.hidden = !premium.length; });
     $('#free').innerHTML = free.map(s => `<li>${esc(s.name)}</li>`).join('');
     $('#pro').innerHTML = `<li><b>${TEXT[lang].every}</b></li>${premium.map(s => `<li><b><bdi>${esc(s.name)}</bdi></b>${esc(desc(s))}</li>`).join('')}`;
-    $('#price').textContent = SITE.premiumPrice[lang];
+    $('#price').textContent = TEXT[lang].price;
   }
 
   function setLang(next) {
