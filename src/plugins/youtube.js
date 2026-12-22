@@ -10,7 +10,8 @@ const commands = [
     .addSubcommand(s => s.setName('add').setDescription('Follow a YouTube channel')
       .addStringOption(o => o.setName('channel').setDescription('YouTube channel link (youtube.com/@name or /channel/UC...)').setRequired(true))
       .addChannelOption(o => o.setName('post_in').setDescription('Discord channel').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true))
-      .addRoleOption(o => o.setName('ping').setDescription('Role to ping')))
+      .addRoleOption(o => o.setName('ping').setDescription('Role to ping'))
+      .addStringOption(o => o.setName('message').setDescription('Your own text. You can use {channel} {title} {link}').setMaxLength(500)))
     .addSubcommand(s => s.setName('remove').setDescription('Stop following').addStringOption(o => o.setName('name').setDescription('Channel name from /youtube list').setRequired(true)))
     .addSubcommand(s => s.setName('list').setDescription('Followed channels')),
 ].map(c => c.toJSON());
@@ -49,7 +50,7 @@ async function handleCommand(i) {
   if (!ytId) return i.editReply('❌ I could not find that YouTube channel. Paste its link, like `https://youtube.com/@name`.');
   const f = await feed(ytId).catch(() => null);
   if (!f?.name) return i.editReply('❌ I could not read that channel\'s videos. Try again later.');
-  s.push({ ytId, name: unescape(f.name), channelId: i.options.getChannel('post_in').id, roleId: i.options.getRole('ping')?.id || null, last: f.videos[0]?.id || null });
+  s.push({ ytId, name: unescape(f.name), channelId: i.options.getChannel('post_in').id, roleId: i.options.getRole('ping')?.id || null, last: f.videos[0]?.id || null, message: i.options.getString('message') || null });
   store.save();
   return i.editReply(`✅ Following **${unescape(f.name)}**. New videos are posted in ${i.options.getChannel('post_in')} (checked every 10 minutes).`);
 }
@@ -67,7 +68,10 @@ function start(client, enabled) {
         x.last = f.videos[0].id; store.save();
         const ch = g.channels.cache.get(x.channelId);
         for (const v of fresh.slice(-3)) {
-          await ch?.send({ content: `${x.roleId ? `<@&${x.roleId}> ` : ''}📺 **${x.name}** uploaded a new video!\n**${unescape(v.title)}**\nhttps://www.youtube.com/watch?v=${v.id}`, allowedMentions: { roles: x.roleId ? [x.roleId] : [] } }).catch(() => {});
+          const link = `https://www.youtube.com/watch?v=${v.id}`, title = unescape(v.title);
+          const text = x.message ? x.message.replaceAll('{channel}', x.name).replaceAll('{title}', title).replaceAll('{link}', link) + (x.message.includes('{link}') ? '' : `\n${link}`)
+            : `📺 **${x.name}** uploaded a new video!\n**${title}**\n${link}`;
+          await ch?.send({ content: `${x.roleId ? `<@&${x.roleId}> ` : ''}${text}`, allowedMentions: { roles: x.roleId ? [x.roleId] : [] } }).catch(() => {});
         }
       }
     }
