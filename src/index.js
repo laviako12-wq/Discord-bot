@@ -48,6 +48,8 @@ const client = new Client({
 client.once(Events.ClientReady, async c => {
   await license.loadOwners(c);
   registry.check();
+  const BOT_NAME = process.env.BOT_NAME || 'PixelBot';
+  if (c.user.username !== BOT_NAME) await c.user.setUsername(BOT_NAME).then(() => console.log('Bot name set to', BOT_NAME)).catch(e => console.error('Could not set bot name:', e.message));
   // Remove any old global commands so servers only see their own per-server commands
   await c.application.commands.set([]).catch(e => console.error('Could not clear global commands:', e.message));
   for (const guild of c.guilds.cache.values()) {
@@ -136,7 +138,7 @@ function helpEmbed(guild) {
   const lines = enabled.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}**${many ? (SYSTEMS[k].commands.length ? ` \`/${menus.cmdName(k)}\`` : '') : ` · ${SYSTEMS[k].commands.length ? `\`/${menus.cmdName(k)}\`` : 'automatic'}`}`);
   lines.push('⚙️ **Settings** · `/settings` `/help`');
   if (license.isOwnerGuild(guild)) lines.push('👑 **Owner** · `/owner panel` `/owner add` `/owner remove` `/owner list` `/owner info` `/owner systems` `/owner price` `/owner currency` `/owner invite` `/pricing`');
-  return new EmbedBuilder().setColor(0x5865f2).setTitle(`📖 Bot Commands · ${enabled.length} systems`)
+  return new EmbedBuilder().setColor(0x5865f2).setTitle(`🤖 PixelBot Commands · ${enabled.length} systems`)
     .setDescription(lines.join(enabled.length > 30 ? ' · ' : '\n').slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
 }
 
