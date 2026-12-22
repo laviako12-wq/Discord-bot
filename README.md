@@ -125,4 +125,4 @@ Every system has one slash command that opens a menu (for example `/giveaway` â†
 - To host it on Railway, add a separate service from this repository with root directory `/site`.
 
 ## Free and Premium
-Every server that adds the bot gets the free systems right away (the `FREE` list in `src/systems.js`, 26 systems). Every other system has `premium: true` and needs a license from `/owner panel`. `license.enabledSystems()` returns the free systems plus the bought ones.
+Every server that adds the bot gets every system right away except the ones in `PAID` in `src/systems.js` (now only Server Builder). Those have `premium: true` and needs a license from `/owner panel`. `license.enabledSystems()` returns the free systems plus the bought ones.

@@ -68,7 +68,8 @@ function addBotProducts(guild) {
   }
   const total = PK.reduce((a, k) => a + license.price(k), 0);
   const bundle = license.price('bundle') || Math.round(total * 0.6);
-  s.products.bundle = { name: 'All Premium Bundle', price: bundle, description: `All ${PK.length} Premium systems, one price.`, emoji: '📦', systems: [...PK], coinPrice: Math.round(bundle * rate) };
+  if (PK.length < 2) delete s.products.bundle;
+  else s.products.bundle = { name: 'All Premium Bundle', price: bundle, description: `All ${PK.length} Premium systems, one price.`, emoji: '📦', systems: [...PK], coinPrice: Math.round(bundle * rate) };
   for (const c of COIN_PACKS) {
     s.products[c.id] = { name: c.name, price: c.price, currency: 'R$ ', description: `Pay ${c.price} Robux and get ${c.coins.toLocaleString('en-US')} coins to spend in the store.`, emoji: '💎', systems: null, coins: c.coins };
   }

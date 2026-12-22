@@ -18,11 +18,10 @@ const SYSTEMS = {
 };
 for (const p of require('./plugins')) SYSTEMS[p.key] = p.system;
 
-// Free for every server that adds the bot. Everything else is Premium and needs a license from /owner panel.
-const FREE = ['tickets', 'giveaways', 'moderation', 'automod', 'welcome', 'utility', 'games', 'levels', 'buttonroles', 'autoresponder', 'reminders',
-  'starboard', 'counting', 'birthdays', 'afk', 'sticky', 'embeds', 'tags', 'reputation', 'reactionroles', 'wordchain', 'highlight', 'qotd',
-  'chatrevive', 'autoslowmode', 'streaks'];
-for (const [key, s] of Object.entries(SYSTEMS)) s.premium = !FREE.includes(key);
+// Everything is free for every server that adds the bot, except the Premium systems in PAID (license from /owner panel).
+const PAID = ['builder'];
+for (const [key, s] of Object.entries(SYSTEMS)) s.premium = PAID.includes(key);
+const FREE = Object.keys(SYSTEMS).filter(k => !PAID.includes(k));
 
 const KEYS = Object.keys(SYSTEMS);
 const PREMIUM_KEYS = KEYS.filter(k => SYSTEMS[k].premium);
