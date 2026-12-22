@@ -57,6 +57,20 @@ function add(guildId, systems, { days, note, by } = {}) {
   return licenses()[guildId];
 }
 
+// Replace a server's systems with exactly this list (used by the license panel).
+function set(guildId, systems, { days, note, by } = {}) {
+  const cur = licenses()[guildId];
+  licenses()[guildId] = {
+    systems: [...new Set(systems)],
+    addedAt: cur?.addedAt || Date.now(),
+    expiresAt: days === 0 ? null : days ? Date.now() + days * 864e5 : (cur?.expiresAt || null),
+    note: note ?? cur?.note ?? null,
+    by: by || cur?.by || null,
+  };
+  store.save();
+  return licenses()[guildId];
+}
+
 function removeSystems(guildId, systems) {
   const cur = licenses()[guildId];
   if (!cur) return null;
@@ -87,7 +101,7 @@ function setPrice(key, value) {
 function currency() { return store.db.currency || '$'; }
 function setCurrency(c) { store.db.currency = c; store.save(); }
 
-module.exports = {
+module.exports = { set,
   loadOwners, isOwner, isOwnerGuild, licenses, get, enabledSystems, has, isLicensed,
   parseSystems, add, removeSystems, revoke, price, setPrice, currency, setCurrency,
 };

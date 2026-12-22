@@ -3,6 +3,7 @@ const { SlashCommandBuilder, PermissionFlagsBits: P, EmbedBuilder, MessageFlags,
 const license = require('./license');
 const registry = require('./registry');
 const { SYSTEMS, KEYS } = require('./systems');
+const panel = require('./panel');
 
 const E = MessageFlags.Ephemeral;
 const sysList = 'Systems: `all` or a list like `tickets, games, economy`';
@@ -26,6 +27,7 @@ const commands = [
       .addNumberOption(o => o.setName('price').setDescription('Price').setRequired(true).setMinValue(0)))
     .addSubcommand(s => s.setName('currency').setDescription('Currency symbol for prices')
       .addStringOption(o => o.setName('symbol').setDescription('For example $, ₪, €').setRequired(true).setMaxLength(5)))
+    .addSubcommand(s => s.setName('panel').setDescription('Create a private license panel channel with buttons'))
     .addSubcommand(s => s.setName('invite').setDescription('Bot invite link to send to buyers')),
   new SlashCommandBuilder().setName('pricing').setDescription('Show the price list')
     .addBooleanOption(o => o.setName('public').setDescription('Post it in the channel for everyone (default: yes)')),
@@ -64,11 +66,13 @@ async function handleCommand(interaction) {
   const id = ['add', 'remove', 'info'].includes(sub) ? (o.getString('server_id') || interaction.guildId).trim() : '';
   if (id && !/^\d{15,22}$/.test(id)) return interaction.reply({ flags: E, content: '❌ That is not a valid server ID. Right click the server → Copy Server ID (turn on Developer Mode in Discord settings).' });
 
+  if (sub === 'panel') return panel.create(interaction);
   if (sub === 'add') {
     const { systems, bad } = license.parseSystems(o.getString('systems'));
     if (!systems.length) return interaction.reply({ flags: E, content: `❌ No valid systems. Use \`/owner systems\` to see the keys.${bad.length ? ` Unknown: ${bad.join(', ')}` : ''}` });
     const l = license.add(id, systems, { days: o.getInteger('days'), note: o.getString('note'), by: interaction.user.id });
     const n = await registry.syncGuildById(client, id);
+    await panel.refresh(client);
     return interaction.reply({ flags: E, embeds: [new EmbedBuilder().setColor(0x2ecc71).setTitle('✅ License updated')
       .setDescription(describe(id, l, client) + (bad.length ? `\n⚠️ Unknown keys ignored: ${bad.join(', ')}` : '')
         + (n === null ? '\n\nThe bot is not in that server yet. Send them `/owner invite` and it activates as soon as it joins.' : `\n\n${n} commands are now live in that server.`))] });
@@ -80,6 +84,7 @@ async function handleCommand(interaction) {
     else result = license.removeSystems(id, license.parseSystems(text).systems);
     if (result === 'none') return interaction.reply({ flags: E, content: 'That server has no license.' });
     await registry.syncGuildById(client, id);
+    await panel.refresh(client);
     return interaction.reply({ flags: E, content: result ? `✅ Updated.\n${describe(id, result, client)}` : `🗑️ License removed. The bot no longer works in \`${id}\`.` });
   }
   if (sub === 'info') {

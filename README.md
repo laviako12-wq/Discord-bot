@@ -27,6 +27,7 @@ All bot text is in English.
 | `/owner systems` | All system keys and prices |
 | `/owner price` / `/owner currency` | Change prices and currency (default `$`) |
 | `/owner invite` | Bot invite link for buyers |
+- `/owner panel` creates a private 🔐・license-panel channel with buttons: add a server by ID, pick its systems from a menu, edit, remove, invite link.
 | `/pricing` | Post the price list |
 
 ## Systems (keys for `/owner add`)

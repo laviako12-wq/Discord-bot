@@ -11,6 +11,7 @@ const moderation = require('./moderation');
 const settings = require('./settings');
 const extras = require('./extras');
 const owner = require('./owner');
+const panel = require('./panel');
 const games = require('./games');
 const economy = require('./economy');
 const levels = require('./levels');
@@ -50,6 +51,7 @@ client.once(Events.ClientReady, async c => {
   console.log(`Logged in as ${c.user.tag} in ${c.guilds.cache.size} servers`);
   giveaways.startTimer(c);
   reminders.startTimer(c);
+  panel.refresh(c).catch(() => {});
   economy.startVoiceTimer(c, g => license.has(g, 'economy'));
   // Licenses with an expiry: re-sync every 10 minutes so expired servers lose their commands
   setInterval(() => { for (const g of c.guilds.cache.values()) { const l = store.db.licenses?.[g.id]; if (l?.expiresAt && l.expiresAt < Date.now() && !l.expiredSynced) { l.expiredSynced = true; registry.syncGuild(g); } } }, 10 * 6e4);
@@ -112,7 +114,7 @@ const AUTOCOMPLETE = { form: forms.autocomplete, owner: owner.autocomplete, eco:
 const BUTTONS = {
   ticket: tickets.handleButton, giveaway: giveaways.join, setup: builder.handleInteraction, verify: builder.handleInteraction,
   selfrole: builder.handleInteraction, form: forms.handleButton, vote: extras.handleButton, game: games.handleButton,
-  rr: buttonroles.handleButton, shop: shop.handleButton,
+  rr: buttonroles.handleButton, shop: shop.handleButton, lic: panel.handleButton,
 };
 
 // Is this server allowed to use this command / button? If not, the bot does nothing.
@@ -126,6 +128,7 @@ function allowed(interaction) {
     return license.has(guild, COMMAND_TO_SYSTEM[n]);
   }
   const prefix = interaction.customId.split(':')[0];
+  if (prefix === 'lic') return license.isOwnerGuild(guild);
   const sys = BUTTON_TO_SYSTEM[prefix];
   return !!sys && license.has(guild, sys);
 }
@@ -152,8 +155,10 @@ client.on(Events.InteractionCreate, async interaction => {
       const fn = AUTOCOMPLETE[interaction.commandName];
       if (fn) return await fn(interaction);
     } else if (interaction.isStringSelectMenu()) {
+      if (interaction.customId.startsWith('lic:')) return await panel.handleSelect(interaction);
       if (interaction.customId === 'shop:select') return await shop.handleSelect(interaction);
     } else if (interaction.isModalSubmit()) {
+      if (interaction.customId.startsWith('lic:')) return await panel.handleModal(interaction);
       if (interaction.customId.startsWith('form:')) return await forms.handleModal(interaction);
       if (interaction.customId.startsWith('shop:')) return await shop.handleModal(interaction);
     } else if (interaction.isButton()) {
