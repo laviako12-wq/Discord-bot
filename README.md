@@ -39,7 +39,7 @@ All bot text is in English.
 | `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |
 | `automod` | AutoMod & Logs | $4 | automatic, set with `/settings automod` `/settings logs` |
 | `welcome` | Welcome | $2 | automatic, set with `/settings welcome` `/settings goodbye` `/settings autorole` |
-| `forms` | Forms | $4 | `/form` |
+| `forms` | Forms | $4 | `/form` · spam answers are blocked and staff see a seriousness score |
 | `utility` | Utility | $2 | `/suggest` `/poll` `/announce` `/serverinfo` `/userinfo` |
 | `games` | Games | $4 | `/rps` `/tictactoe` `/trivia` `/guess` `/slots` `/8ball` `/coinflip` `/dice` |
 | `economy` | Economy | $6 | `/balance` `/daily` `/work` `/pay` `/richest` `/earn` `/eco` |
@@ -80,6 +80,7 @@ All bot text is in English.
 | `scheduler` | Scheduled Messages | $2 | `/schedule` |
 | `bump` | Bump Reminder | $1 | `/bumpreminder` |
 | `channeltools` | Channel Tools | $3 | `/channeltools` (auto thread, media only, auto delete, auto publish) |
+| `cleanchat` | Clean Chat & Trust | $5 | Swear filter (English + Hebrew) with auto warnings, `⚠️ Restricted` role after 3 until staff review (buttons), `/appeal`, `/trust` score, `🌟 Trusted` role, nickname cleaner, repeat spam filter · `/cleanchat` |
 
 Every licensed server also gets `/help` and `/settings`. Games give coins when the server also has Economy.
 

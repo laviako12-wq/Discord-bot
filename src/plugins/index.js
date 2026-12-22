@@ -34,4 +34,5 @@ module.exports = [
   require('./scheduler'),
   require('./bump'),
   require('./channeltools'),
+  require('./cleanchat'),
 ];

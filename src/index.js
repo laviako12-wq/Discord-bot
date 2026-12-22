@@ -98,11 +98,18 @@ client.on(Events.MessageCreate, safe(async msg => {
   }
   if (msg.author.bot) return runPlugins(msg.guild, 'onBotMessage', msg);
   if (on(msg.guild, 'automod')) { const blocked = await settings.onMessage(msg); if (blocked) return; }
+  // Filters from plugins (swear filter, repeat spam) run before XP and coins
+  for (const p of plugins) {
+    if (!p.onMessageFilter || !on(msg.guild, p.key)) continue;
+    const blocked = await Promise.resolve(p.onMessageFilter(msg)).catch(e => { console.error(`${p.key} filter error:`, e); return false; });
+    if (blocked) return;
+  }
   if (on(msg.guild, 'levels')) await levels.onMessage(msg);
   if (on(msg.guild, 'economy')) await economy.onMessage(msg);
   if (on(msg.guild, 'autoresponder')) await autoresponder.onMessage(msg);
   await runPlugins(msg.guild, 'onMessage', msg);
 }));
+client.on(Events.GuildMemberUpdate, safe((a, b) => runPlugins(b.guild, 'onMemberUpdate', a, b)));
 client.on(Events.MessageReactionAdd, safe(async (r, u) => { if (!u.bot) await runPlugins(r.message.guild, 'onReactionAdd', r, u); }));
 client.on(Events.MessageReactionRemove, safe(async (r, u) => { if (!u.bot) await runPlugins(r.message.guild, 'onReactionRemove', r, u); }));
 client.on(Events.VoiceStateUpdate, safe((a, b) => runPlugins(b.guild, 'onVoice', a, b)));

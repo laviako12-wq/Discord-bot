@@ -5,7 +5,7 @@ const { SYSTEMS, KEYS } = require('./systems');
 
 const GROUPS = [
   ['🏗️ Core', ['builder', 'tickets', 'giveaways', 'forms', 'welcome', 'automod']],
-  ['🛡️ Moderation & Safety', ['moderation', 'antiraid', 'reports', 'modmail', 'massrole', 'temproles', 'staff']],
+  ['🛡️ Moderation & Safety', ['moderation', 'antiraid', 'reports', 'modmail', 'massrole', 'temproles', 'staff', 'cleanchat']],
   ['💬 Community', ['utility', 'levels', 'starboard', 'counting', 'wordchain', 'birthdays', 'invites', 'afk', 'confessions', 'tags', 'reputation', 'social', 'activity']],
   ['🎮 Games & Economy', ['games', 'economy', 'casino', 'pets', 'fishing', 'wordle', 'shop']],
   ['🧰 Roles & Tools', ['buttonroles', 'reactionroles', 'colorroles', 'autoresponder', 'reminders', 'embeds', 'sticky', 'scheduler', 'channeltools', 'youtube', 'bump', 'serverstats', 'tempvoice']],
@@ -36,6 +36,7 @@ const TIPS = {
   massrole: ['Make a test role, `/massrole action:Give role:@test`', 'Then remove it again'],
   temproles: ['`/temprole give user:@you role:@test time:2m`', 'Wait 2 minutes, the role is removed'],
   staff: ['`/shift panel` and press the buttons', '`/infract`, `/promote`, `/loa request length:1d`'],
+  cleanchat: ['Write a swear word 3 times from an alt: warnings 1/3, 2/3, then Restricted', 'Check the review card buttons, `/appeal` from the alt, `/trust`'],
   utility: ['`/poll`, `/suggest`, `/serverinfo`, `/userinfo`'],
   levels: ['Chat a few messages (1 XP per minute), then `/rank` and `/levels`'],
   starboard: ['This channel is the starboard', 'React ⭐ to a message in another channel (needs 1 other person, or lower it with `/starboard setup stars:1`)'],

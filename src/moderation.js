@@ -104,6 +104,11 @@ async function handleCommand(interaction) {
       const count = await warnUser(guild, user, interaction.user.id, reason);
       await dm(user, guild, `You were warned: ${reason} (warning #${count})`);
       await sendLog(guild, logEmbed('⚠️ Warning', 0xf1c40f, interaction, user, reason, { name: 'Total warnings', value: String(count) }));
+      // Clean Chat system: enough warnings = Restricted role (instead of the 1 hour timeout)
+      if (require('./license').has(guild, 'cleanchat')) {
+        await require('./plugins/cleanchat').afterManualWarn(guild, user);
+        return interaction.reply({ embeds: [ok(`⚠️ ${user} was warned: ${reason} (warning #${count})`)] });
+      }
       // Automatic punishment: 3 warnings = 1 hour timeout
       if (count % 3 === 0 && member.moderatable) {
         await member.timeout(36e5, '3 warnings').catch(() => {});
