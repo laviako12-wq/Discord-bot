@@ -4,7 +4,7 @@ window.BOT_DATA = {
   {
    "key": "builder",
    "name": "Server Builder",
-   "en": "Build a full server with one command: roles, categories, channels, permissions, verification and self roles. /update-server re-syncs it later and keeps all data.",
+   "desc": "Build a full server with one command: roles, categories, channels, permissions, verification and self roles. /update-server re-syncs it later and keeps all data.",
    "command": "setup",
    "premium": true,
    "price": 10
@@ -12,7 +12,7 @@ window.BOT_DATA = {
   {
    "key": "welcome",
    "name": "Welcome",
-   "en": "Custom welcome and goodbye messages and an auto role for new members.",
+   "desc": "Custom welcome and goodbye messages and an auto role for new members.",
    "command": "settings",
    "premium": false,
    "price": 2
@@ -20,7 +20,7 @@ window.BOT_DATA = {
   {
    "key": "buttonroles",
    "name": "Button Roles",
-   "en": "Panels where members pick their own roles with buttons.",
+   "desc": "Panels where members pick their own roles with buttons.",
    "command": "rolepanel",
    "premium": false,
    "price": 3
@@ -28,7 +28,7 @@ window.BOT_DATA = {
   {
    "key": "embeds",
    "name": "Embed Builder",
-   "en": "Create and edit good looking embed messages with a form, ping a role, and /say.",
+   "desc": "Create and edit good looking embed messages with a form, ping a role, and /say.",
    "command": "embed",
    "premium": false,
    "price": 2
@@ -36,7 +36,7 @@ window.BOT_DATA = {
   {
    "key": "sticky",
    "name": "Sticky Messages",
-   "en": "A message that always stays at the bottom of a channel, great for rules or how to order.",
+   "desc": "A message that always stays at the bottom of a channel, great for rules or how to order.",
    "command": "sticky",
    "premium": false,
    "price": 2
@@ -44,7 +44,7 @@ window.BOT_DATA = {
   {
    "key": "serverstats",
    "name": "Server Stats",
-   "en": "Live counter channels at the top of the server: members, humans, bots, boosts, channels and roles.",
+   "desc": "Live counter channels at the top of the server: members, humans, bots, boosts, channels and roles.",
    "command": "stats",
    "premium": false,
    "price": 3
@@ -52,7 +52,7 @@ window.BOT_DATA = {
   {
    "key": "moderation",
    "name": "Moderation",
-   "en": "Warn, timeout, kick, ban, purge, slowmode, lock, with a full mod log.",
+   "desc": "Warn, timeout, kick, ban, purge, slowmode, lock, with a full mod log.",
    "command": "mod",
    "premium": false,
    "price": 5
@@ -60,7 +60,7 @@ window.BOT_DATA = {
   {
    "key": "automod",
    "name": "AutoMod & Logs",
-   "en": "Blocks invites, links, caps, spam and bad words. Logs deleted/edited messages, joins and leaves.",
+   "desc": "Blocks invites, links, caps, spam and bad words. Logs deleted/edited messages, joins and leaves.",
    "command": "settings",
    "premium": false,
    "price": 4
@@ -68,7 +68,7 @@ window.BOT_DATA = {
   {
    "key": "tickets",
    "name": "Tickets",
-   "en": "Support tickets with a panel, private channels, claim button and transcripts.",
+   "desc": "Support tickets with a panel, private channels, claim button and transcripts.",
    "command": "ticket",
    "premium": false,
    "price": 5
@@ -76,7 +76,7 @@ window.BOT_DATA = {
   {
    "key": "forms",
    "name": "Forms",
-   "en": "Application forms with up to 5 questions, staff review with accept/deny and DM results.",
+   "desc": "Application forms with up to 5 questions, staff review with accept/deny and DM results.",
    "command": "form",
    "premium": false,
    "price": 4
@@ -84,7 +84,7 @@ window.BOT_DATA = {
   {
    "key": "staff",
    "name": "Staff Management",
-   "en": "Staff shifts with on duty / break buttons and weekly leaderboard, infractions, promotions and leave of absence requests.",
+   "desc": "Staff shifts with on duty / break buttons and weekly leaderboard, infractions, promotions and leave of absence requests.",
    "command": "staff",
    "premium": false,
    "price": 5
@@ -92,7 +92,7 @@ window.BOT_DATA = {
   {
    "key": "autoresponder",
    "name": "Auto Responder",
-   "en": "The bot answers automatically when a message contains a trigger word.",
+   "desc": "The bot answers automatically when a message contains a trigger word.",
    "command": "autoresponse",
    "premium": false,
    "price": 3
@@ -100,7 +100,7 @@ window.BOT_DATA = {
   {
    "key": "economy",
    "name": "Economy",
-   "en": "Server coins earned by chatting, voice, daily, work and games. Pay, leaderboard, item shop with roles, and paying store orders with coins.",
+   "desc": "Server coins earned by chatting, voice, daily, work and games. Pay, leaderboard, item shop with roles, and paying store orders with coins.",
    "command": "economy",
    "premium": false,
    "price": 6
@@ -108,7 +108,7 @@ window.BOT_DATA = {
   {
    "key": "levels",
    "name": "Levels",
-   "en": "XP for chatting, level up messages, rank, leaderboard and reward roles.",
+   "desc": "XP for chatting, level up messages, rank, leaderboard and reward roles.",
    "command": "levels",
    "premium": false,
    "price": 5
@@ -116,7 +116,7 @@ window.BOT_DATA = {
   {
    "key": "games",
    "name": "Games",
-   "en": "Rock paper scissors, tic tac toe, trivia, guess the number, slots, 8ball, coinflip and dice.",
+   "desc": "Rock paper scissors, tic tac toe, trivia, guess the number, slots, 8ball, coinflip and dice.",
    "command": "games",
    "premium": false,
    "price": 4
@@ -124,7 +124,7 @@ window.BOT_DATA = {
   {
    "key": "giveaways",
    "name": "Giveaways",
-   "en": "Giveaways with a join button, timer, multiple winners, required role and reroll.",
+   "desc": "Giveaways with a join button, timer, multiple winners, required role and reroll.",
    "command": "giveaway",
    "premium": false,
    "price": 3
@@ -132,7 +132,7 @@ window.BOT_DATA = {
   {
    "key": "counting",
    "name": "Counting",
-   "en": "A counting channel game with records, mistake resets and a top counters list.",
+   "desc": "A counting channel game with records, mistake resets and a top counters list.",
    "command": "counting",
    "premium": false,
    "price": 2
@@ -140,7 +140,7 @@ window.BOT_DATA = {
   {
    "key": "starboard",
    "name": "Starboard",
-   "en": "Messages that get enough ⭐ reactions are reposted to a hall of fame channel.",
+   "desc": "Messages that get enough ⭐ reactions are reposted to a hall of fame channel.",
    "command": "starboard",
    "premium": false,
    "price": 2
@@ -148,7 +148,7 @@ window.BOT_DATA = {
   {
    "key": "birthdays",
    "name": "Birthdays",
-   "en": "Members save their birthday. The bot wishes them in a channel and gives a birthday role for the day.",
+   "desc": "Members save their birthday. The bot wishes them in a channel and gives a birthday role for the day.",
    "command": "birthday",
    "premium": false,
    "price": 2
@@ -156,7 +156,7 @@ window.BOT_DATA = {
   {
    "key": "confessions",
    "name": "Confessions",
-   "en": "Anonymous confessions with a button, numbering, cooldown, bans and a private staff log.",
+   "desc": "Anonymous confessions with a button, numbering, cooldown, bans and a private staff log.",
    "command": "confess",
    "premium": false,
    "price": 2
@@ -164,7 +164,7 @@ window.BOT_DATA = {
   {
    "key": "shop",
    "name": "Store & Orders",
-   "en": "Sell products: product panel, buy button, private order channel, payment instructions and paid/cancel buttons.",
+   "desc": "Sell products: product panel, buy button, private order channel, payment instructions and paid/cancel buttons.",
    "command": "shop",
    "premium": false,
    "price": 8
@@ -172,7 +172,7 @@ window.BOT_DATA = {
   {
    "key": "erlc",
    "name": "ER:LC Integration",
-   "en": "Connect your ER:LC server with its API key: live status, players, staff, logs feed, mod calls, in-game commands, SSU/SSD and session votes.",
+   "desc": "Connect your ER:LC server with its API key: live status, players, staff, logs feed, mod calls, in-game commands, SSU/SSD and session votes.",
    "command": "erlc",
    "premium": false,
    "price": 8
@@ -180,7 +180,7 @@ window.BOT_DATA = {
   {
    "key": "tempvoice",
    "name": "Temp Voice",
-   "en": "Join to Create: members get their own voice channel and can rename, lock, hide, limit and kick. Deleted when empty.",
+   "desc": "Join to Create: members get their own voice channel and can rename, lock, hide, limit and kick. Deleted when empty.",
    "command": "voice",
    "premium": false,
    "price": 4
@@ -188,7 +188,7 @@ window.BOT_DATA = {
   {
    "key": "invites",
    "name": "Invite Tracker",
-   "en": "Tracks who invited each member, counts real, left and fake invites, leaderboard and join messages.",
+   "desc": "Tracks who invited each member, counts real, left and fake invites, leaderboard and join messages.",
    "command": "invites",
    "premium": false,
    "price": 4
@@ -196,7 +196,7 @@ window.BOT_DATA = {
   {
    "key": "utility",
    "name": "Utility",
-   "en": "Suggestions with voting, polls, announcements, server info and user info.",
+   "desc": "Suggestions with voting, polls, announcements, server info and user info.",
    "command": "utility",
    "premium": false,
    "price": 2
@@ -204,7 +204,7 @@ window.BOT_DATA = {
   {
    "key": "reminders",
    "name": "Reminders",
-   "en": "Personal reminders: /remind 2h do homework.",
+   "desc": "Personal reminders: /remind 2h do homework.",
    "command": "remind",
    "premium": false,
    "price": 2
@@ -212,7 +212,7 @@ window.BOT_DATA = {
   {
    "key": "afk",
    "name": "AFK",
-   "en": "Members set an AFK message. Mentions get an auto reply and it turns off when they come back.",
+   "desc": "Members set an AFK message. Mentions get an auto reply and it turns off when they come back.",
    "command": "afk",
    "premium": false,
    "price": 1

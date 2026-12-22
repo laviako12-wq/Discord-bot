@@ -13,12 +13,11 @@ button,input{font:inherit;color:inherit}
 .wrap{width:min(1200px,100% - 36px);margin-inline:auto}
 .dim{color:var(--dim)}
 
-nav .btn{background:var(--coral);color:var(--ink)}nav .btn:hover{background:#ff8573}
+nav .btn{margin-inline-start:auto;background:var(--coral);color:var(--ink)}nav .btn:hover{background:#ff8573}
 nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 26px;padding:10px max(18px,calc((100vw - 1200px)/2));background:var(--bg);color:var(--text)}
 nav a{text-decoration:none;font-weight:500}
 nav .nl{line-height:44px}nav .nl:hover{text-decoration:underline}
 .brand{display:flex;align-items:center;gap:10px;font-size:22px;margin-inline-end:10px}
-#lang{margin-inline-start:auto}
 .brand svg{width:44px;height:40px}
 nav button{height:44px;padding:0;border:0;background:none;font-weight:500;cursor:pointer}
 nav button:hover{text-decoration:underline}
@@ -35,7 +34,6 @@ nav button:hover{text-decoration:underline}
 .hero .mascot{display:block;width:min(100%,400px);aspect-ratio:370/380;margin-inline:auto}
 dl{display:flex;flex-wrap:wrap;gap:14px 36px;margin:36px 0 0;padding-top:22px;border-top:2px solid #20151a30}
 dl div{display:flex;flex-direction:column-reverse}
-[dir=rtl] dd{text-align:right}
 dd{margin:0;font-size:28px;font-weight:800;line-height:1.2}
 .eyes{transform-box:fill-box;transform-origin:center}
 .cta{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,4vw,44px);align-items:center;background:var(--coral);color:var(--ink);border-radius:16px;padding:0 clamp(20px,4vw,52px);overflow:hidden}

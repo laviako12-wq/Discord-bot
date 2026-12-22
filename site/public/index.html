@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Discord bot site</title>
-<meta name="description" content="בוט דיסקורד בחינם: טיקטים, הגרלות, רמות, כלכלה, ER:LC וניהול, עם דשבורד בדפדפן. רק בניית שרת בתשלום.">
+<meta name="description" content="A free Discord bot: tickets, giveaways, levels, an economy, ER:LC and moderation, with a dashboard in your browser. Only the server builder is paid.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -43,23 +43,22 @@
 </defs></svg>
 
 <nav>
-  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#bot"/></svg><bdi dir="ltr" data-name></bdi></a>
-  <a class="nl" href="#commands" data-en="Systems">מערכות</a>
-  <a class="nl" href="#features" data-en="Examples">דוגמאות</a>
-  <a class="nl" href="#premium" data-en="Pricing">מחירים</a>
-  <a class="nl" href="#faq" data-en="Questions">שאלות</a>
-  <a class="nl" href="dashboard.html" data-en="Dashboard">דשבורד</a>
-  <button id="lang" type="button"></button>
-  <a class="btn small" data-link="botInvite" hidden data-en="Add to Discord">הוספה לדיסקורד</a>
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#bot"/></svg><span data-name></span></a>
+  <a class="nl" href="#commands">Systems</a>
+  <a class="nl" href="#features">Examples</a>
+  <a class="nl" href="#premium">Pricing</a>
+  <a class="nl" href="#faq">Questions</a>
+  <a class="nl" href="dashboard.html">Dashboard</a>
+  <a class="btn small" data-link="botInvite" hidden>Add to Discord</a>
 </nav>
 
 <header class="hero" id="top">
   <div class="wrap split">
     <div class="pitch">
-      <h1 data-en="One bot for your whole server">בוט אחד לכל השרת שלך</h1>
-      <p data-en="Tickets, giveaways, levels, an economy, ER:LC and moderation, all free and managed from your browser. Only the server builder is paid.">טיקטים, הגרלות, רמות, כלכלה, ER:LC וניהול, הכל בחינם ומנוהל מהדפדפן. רק בניית שרת שלם בתשלום.</p>
-      <p class="acts"><a class="btn" data-link="botInvite" hidden data-en="Add to Discord">הוספה לדיסקורד</a><a class="btn alt" href="dashboard.html" data-en="Open the dashboard">לדשבורד</a></p>
-      <dl><div><dt data-en="To start">כדי להתחיל</dt><dd dir="ltr">$0</dd></div><div><dt data-en="Command per system">פקודה לכל מערכת</dt><dd>1</dd></div><div><dt data-en="Server templates">תבניות שרת</dt><dd id="ntpl"></dd></div></dl>
+      <h1>One bot for your whole server</h1>
+      <p>Tickets, giveaways, levels, an economy, ER:LC and moderation, all free and managed from your browser. Only the server builder is paid.</p>
+      <p class="acts"><a class="btn" data-link="botInvite" hidden>Add to Discord</a><a class="btn alt" href="dashboard.html">Open the dashboard</a></p>
+      <dl><div><dt>To start</dt><dd>$0</dd></div><div><dt>Command per system</dt><dd>1</dd></div><div><dt>Server templates</dt><dd id="ntpl"></dd></div></dl>
     </div>
     <svg class="mascot" role="img" aria-label="Robot mascot"><use href="#full"/></svg>
   </div>
@@ -67,25 +66,25 @@
 
 <main>
 <section id="commands"><div class="wrap">
-  <h2 data-en="What the bot does">מה הבוט יודע לעשות</h2>
-  <p class="lead" data-en="Each system has one command. Type it and pick what you want from a menu.">לכל מערכת יש פקודה אחת. כותבים אותה ובוחרים מתפריט.</p>
-  <div class="tools"><input id="q" type="search" autocomplete="off"><div class="chips" id="filters"></div></div>
+  <h2>What the bot does</h2>
+  <p class="lead">Each system has one command. Type it and pick what you want from a menu.</p>
+  <div class="tools"><input id="q" type="search" autocomplete="off" placeholder="Search systems" aria-label="Search systems"><div class="chips" id="filters"></div></div>
   <div class="grid" id="list"></div><p id="none" role="status"></p>
 </div></section>
 
 <div id="features" class="wrap">
   <section class="row flip">
-    <div><h2 data-en="Everything from your browser">הכל מהדפדפן</h2>
-      <p data-en="Sign in with Discord, pick a server, and turn systems on or off, choose channels and roles, start giveaways and warn members. It works on a phone too.">נכנסים עם דיסקורד, בוחרים שרת, ומשם מפעילים ומכבים מערכות, בוחרים חדרים ורולים, פותחים הגרלות ומזהירים חברים. עובד גם מהטלפון.</p>
-      <p class="acts"><a class="btn small coral" href="dashboard.html" data-en="Open the dashboard">לדשבורד</a></p></div>
-    <div class="win panel" aria-hidden="true"><div class="bar" data-en="Welcome">Welcome</div><div>
-      <p><span data-en="Welcome message">הודעת כניסה</span><i class="sw on"></i></p><p><span data-en="Welcome channel">חדר כניסה</span><b dir="ltr"># welcome</b></p><p><span data-en="Role for every new member">רול לכל חבר חדש</span><b dir="ltr">@Member</b></p><p><span data-en="Delete invites to other servers">מחיקת הזמנות לשרתים אחרים</span><i class="sw on"></i></p><p><span data-en="Delete all links">מחיקת כל הקישורים</span><i class="sw"></i></p>
+    <div><h2>Everything from your browser</h2>
+      <p>Sign in with Discord, pick a server, and turn systems on or off, choose channels and roles, start giveaways and warn members. It works on a phone too.</p>
+      <p class="acts"><a class="btn small coral" href="dashboard.html">Open the dashboard</a></p></div>
+    <div class="win panel" aria-hidden="true"><div class="bar">Welcome</div><div>
+      <p><span>Welcome message</span><i class="sw on"></i></p><p><span>Welcome channel</span><b># welcome</b></p><p><span>Role for every new member</span><b>@Member</b></p><p><span>Delete invites to other servers</span><i class="sw on"></i></p><p><span>Delete all links</span><i class="sw"></i></p>
     </div></div>
   </section>
   <section class="row">
-    <div><h2 data-en="Support without the mess">תמיכה בלי בלגן</h2>
-      <p data-en="Every request gets a private channel. Staff claim it with a button, and a transcript is saved when it closes.">כל פנייה מקבלת חדר פרטי. איש צוות לוקח אותה בכפתור, ובסגירה נשמר תמליל.</p></div>
-    <div class="win" dir="ltr"><div class="bar"># ticket-0042</div><div class="chat">
+    <div><h2>Support without the mess</h2>
+      <p>Every request gets a private channel. Staff claim it with a button, and a transcript is saved when it closes.</p></div>
+    <div class="win"><div class="bar"># ticket-0042</div><div class="chat">
       <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p>
         <div class="embed coral"><h3>Ticket #42</h3><p>Hi <mark>@Noa</mark>, tell us how we can help. Staff will be here soon.</p></div>
         <span class="dbtn green">🙋 Claim</span><span class="dbtn red">🔒 Close</span></div></div>
@@ -94,55 +93,55 @@
   </section>
 
   <section class="row flip">
-    <div><h2 data-en="Reasons to keep chatting">סיבה להמשיך לדבר</h2>
-      <p data-en="Members earn XP by chatting, climb the leaderboard and unlock roles at the levels you choose.">חברים צוברים ניסיון על כתיבה, מטפסים בטבלה ומקבלים רולים ברמות שאתם בוחרים.</p></div>
-    <div class="win" dir="ltr"><div class="bar"># general</div><div class="chat">
+    <div><h2>Reasons to keep chatting</h2>
+      <p>Members earn XP by chatting, climb the leaderboard and unlock roles at the levels you choose.</p></div>
+    <div class="win"><div class="bar"># general</div><div class="chat">
       <div class="rank"><span class="av big">D</span><div><p><b>Dan</b> <span>Level 12</span></p><div class="xp"><i style="width:68%"></i></div><p class="dim">1,360 / 2,000 XP</p></div></div>
       <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p><p>🎉 <mark>@Dan</mark> reached <b>level 12</b>! You got <mark>@Active</mark>!</p></div></div>
     </div></div>
   </section>
 
   <section class="row">
-    <div><span class="tag" data-price></span><h2 data-en="A finished server in minutes">שרת מוכן בכמה דקות</h2>
-      <p data-en="Type /setup, answer a few questions, and the bot creates the roles, channels and permissions. Pick a template to see what you get.">כותבים <bdi dir="ltr">/setup</bdi>, עונים על כמה שאלות, והבוט יוצר את הרולים, החדרים וההרשאות. בחרו תבנית כדי לראות מה מקבלים.</p>
+    <div><span class="tag" data-price></span><h2>A finished server in minutes</h2>
+      <p>Type /setup, answer a few questions, and the bot creates the roles, channels and permissions. Pick a template to see what you get.</p>
       <div class="chips" id="tabs"></div><p class="count" id="count" aria-live="polite"></p></div>
-    <div class="win tall" dir="ltr"><div class="bar">/setup</div><div class="cols"><div id="channels" tabindex="0" role="region" aria-label="Channels"></div><div id="roles" tabindex="0" role="region" aria-label="Roles"></div></div></div>
+    <div class="win tall"><div class="bar">/setup</div><div class="cols"><div id="channels" tabindex="0" role="region" aria-label="Channels"></div><div id="roles" tabindex="0" role="region" aria-label="Roles"></div></div></div>
   </section>
 
   <section class="row flip">
-    <div><h2 data-en="Your ER:LC server, live in Discord">שרת ה-ER:LC שלך, חי בדיסקורד</h2>
-      <p data-en="Connect with your server key to get a live status, game logs, session votes and staff shifts. You can run in-game commands from Discord too.">מתחברים עם מפתח השרת ומקבלים סטטוס חי, לוגים מהמשחק, הצבעות לסשן ומשמרות לצוות. אפשר גם להריץ פקודות במשחק מתוך דיסקורד.</p></div>
-    <div class="win" dir="ltr"><div class="bar"># server-status</div><div class="chat">
+    <div><h2>Your ER:LC server, live in Discord</h2>
+      <p>Connect with your server key to get a live status, game logs, session votes and staff shifts. You can run in-game commands from Discord too.</p></div>
+    <div class="win"><div class="bar"># server-status</div><div class="chat">
       <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p>
         <div class="embed sky"><h3>🚓 River City Roleplay</h3><div class="stats"><p>Players<b>31/40</b></p><p>Queue<b>4</b></p><p>Staff<b>5</b></p></div></div>
         <div class="embed"><h3>🗳️ Session Vote</h3><p>Vote to start a session.</p></div><span class="dbtn green">✅ Vote (4)</span></div></div>
     </div></div>
   </section>
-  <p class="dim note" data-en="The names and numbers in the pictures are examples.">השמות והמספרים בתמונות הם דוגמאות.</p>
+  <p class="dim note">The names and numbers in the pictures are examples.</p>
 </div>
 
 <section id="premium" class="wrap">
-  <h2 data-en="Free, except one system">הכל בחינם, חוץ ממערכת אחת</h2>
+  <h2>Free, except one system</h2>
   <div class="plans">
-    <div class="plan"><h3 data-en="Free">חינם</h3><p data-en="Works right after you add the bot">עובד מיד אחרי שמוסיפים את הבוט</p><ul id="free"></ul></div>
-    <div class="plan pro"><h3>Server Builder</h3><p data-price></p><ul id="pro"></ul><a class="btn" data-link="discordInvite" hidden data-en="Get Server Builder">לקבלת Server Builder</a></div>
+    <div class="plan"><h3>Free</h3><p>Works right after you add the bot</p><ul id="free"></ul></div>
+    <div class="plan pro"><h3>Server Builder</h3><p data-price></p><ul id="pro"></ul><a class="btn" data-link="discordInvite" hidden>Get Server Builder</a></div>
   </div>
 </section>
 
 <section class="wrap" id="faq">
-  <h2 data-en="Questions">שאלות</h2>
-  <details open><summary data-en="Does it work on a server I already have?">זה עובד גם על שרת קיים?</summary><p data-en="Yes. Add the bot and the free systems work right away. Then set them up in the dashboard or in Discord.">כן. מוסיפים את הבוט, והמערכות החינמיות עובדות מיד. אחר כך מגדירים אותן בדשבורד או בתוך דיסקורד.</p></details>
-  <details><summary data-en="What do I need for ER:LC?">מה צריך בשביל ER:LC?</summary><p data-en="A private ER:LC server with the API Pack. Type /erlc, choose Connect and paste your server key.">שרת פרטי ב-ER:LC עם API Pack. כותבים <bdi dir="ltr">/erlc</bdi>, בוחרים Connect ומדביקים את מפתח השרת.</p></details>
-  <details><summary data-en="Which language does the bot speak?">באיזו שפה הבוט?</summary><p data-en="The bot's menus and messages are in English. You can write your own welcome messages, rules and forms in any language.">התפריטים וההודעות של הבוט באנגלית. הודעות כניסה, חוקים וטפסים אפשר לכתוב בכל שפה.</p></details>
+  <h2>Questions</h2>
+  <details open><summary>Does it work on a server I already have?</summary><p>Yes. Add the bot and the free systems work right away. Then set them up in the dashboard or in Discord.</p></details>
+  <details><summary>What do I need for ER:LC?</summary><p>A private ER:LC server with the API Pack. Type /erlc, choose Connect and paste your server key.</p></details>
+  <details><summary>Which language does the bot speak?</summary><p>The bot's menus and messages are in English. You can write your own welcome messages, rules and forms in any language.</p></details>
 </section>
 <section class="wrap"><div class="cta">
   <svg class="mascot" aria-hidden="true"><use href="#full"/></svg>
-  <div><h2 data-en="Add the bot to your server">מוסיפים את הבוט לשרת</h2><p data-en="The free systems work right away.">המערכות החינמיות עובדות מיד.</p></div>
-  <a class="btn" data-link="botInvite" hidden data-en="Add to Discord">הוספה לדיסקורד</a>
+  <div><h2>Add the bot to your server</h2><p>The free systems work right away.</p></div>
+  <a class="btn" data-link="botInvite" hidden>Add to Discord</a>
 </div></section>
 </main>
 
-<footer class="wrap"><span class="brand"><svg aria-hidden="true"><use href="#bot"/></svg><bdi dir="ltr" data-name></bdi></span><a data-link="discordInvite" hidden data-en="Support server">שרת התמיכה</a><a href="#top" data-en="Back to top">חזרה למעלה</a></footer>
-<script src="config.js"></script><script src="data.js"></script><script src="he.js"></script><script src="icons.js"></script><script src="app.js"></script>
+<footer class="wrap"><span class="brand"><svg aria-hidden="true"><use href="#bot"/></svg><span data-name></span></span><a data-link="discordInvite" hidden>Support server</a><a href="#top">Back to top</a></footer>
+<script src="config.js"></script><script src="data.js"></script><script src="groups.js"></script><script src="icons.js"></script><script src="app.js"></script>
 </body>
 </html>
