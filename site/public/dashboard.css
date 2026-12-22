@@ -1,5 +1,5 @@
 nav{border-bottom:1px solid var(--line)}
-#user{display:flex;align-items:center;gap:14px}
+#user{margin-inline-start:auto;display:flex;align-items:center;gap:14px}
 #user b{font-weight:500;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--raise);font-weight:700;object-fit:cover;overflow:hidden}
 .pic.sq{width:56px;height:56px;border-radius:14px;font-size:20px}
