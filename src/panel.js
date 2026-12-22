@@ -106,16 +106,21 @@ function idModal(customId, title, withExtra) {
 
 function systemsMenu(client, id) {
   const cur = license.get(id)?.systems || [];
-  const menu = new StringSelectMenuBuilder().setCustomId(`lic:sys:${id}`).setPlaceholder('Choose the systems for this server')
-    .setMinValues(1).setMaxValues(Math.min(25, KEYS.length))
-    .addOptions(
-      ...KEYS.slice(0, 25).map(k => ({ label: SYSTEMS[k].name, value: k, emoji: SYSTEMS[k].emoji, description: SYSTEMS[k].desc.slice(0, 100), default: cur.includes(k) })),
-    );
+  // Discord allows 25 options per menu, so systems are split over several menus
+  const rows = [];
+  for (let i = 0; i < KEYS.length && rows.length < 4; i += 25) {
+    const part = KEYS.slice(i, i + 25);
+    rows.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`lic:sys:${id}:${i / 25}`)
+      .setPlaceholder(KEYS.length > 25 ? `Systems ${i + 1}-${i + part.length}` : 'Choose the systems for this server')
+      .setMinValues(0).setMaxValues(part.length)
+      .addOptions(part.map(k => ({ label: SYSTEMS[k].name, value: k, emoji: SYSTEMS[k].emoji, description: SYSTEMS[k].desc.slice(0, 100), default: cur.includes(k) })))));
+  }
+  rows.push(new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(`lic:all:${id}`).setLabel(`Give all ${KEYS.length} systems`).setEmoji('📦').setStyle(ButtonStyle.Success)));
   return {
     flags: E,
-    content: `🧩 Choose the systems for **${serverName(client, id)}** \`${id}\`.\nSelect everything it should have (the current ones are already selected), then click outside the menu. Or press **Give all systems**.`,
-    components: [new ActionRowBuilder().addComponents(menu), new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`lic:all:${id}`).setLabel(`Give all ${KEYS.length} systems`).setEmoji('📦').setStyle(ButtonStyle.Success))],
+    content: `🧩 Choose the systems for **${serverName(client, id)}** \`${id}\`.\nThe current ones are already selected. Change a menu, then click outside it to save. Or press **Give all systems**.`,
+    components: rows,
   };
 }
 
@@ -163,10 +168,15 @@ async function handleSelect(interaction) {
     await interaction.message.edit(panelMessage(client)).catch(() => {});
     return;
   }
-  return apply(interaction, interaction.customId.split(':')[2], interaction.values);
+  const [, , id, part] = interaction.customId.split(':');
+  const inMenu = KEYS.slice(Number(part || 0) * 25, Number(part || 0) * 25 + 25);
+  const keep = (license.get(id)?.systems || []).filter(k => !inMenu.includes(k));
+  const systems = [...keep, ...interaction.values];
+  if (!systems.length) return interaction.reply({ flags: E, content: 'Pick at least one system. To remove the server, use **Remove server**.' });
+  return apply(interaction, id, systems, true);
 }
 
-async function apply(interaction, id, systems) {
+async function apply(interaction, id, systems, keepMenu = false) {
   const client = interaction.client;
   const p = pending.get(interaction.user.id);
   const extra = p && p.id === id ? p : {};
@@ -174,6 +184,10 @@ async function apply(interaction, id, systems) {
   const l = license.set(id, systems, { days: extra.days, note: extra.note, by: interaction.user.id });
   const n = await registry.syncGuildById(client, id);
   await refresh(client);
+  if (keepMenu) { // several menus: keep them open so the other menu can be changed too
+    const m = systemsMenu(client, id);
+    return interaction.update({ content: `✅ Saved: **${l.systems.length}** systems, ${n === null ? 'the bot is not in that server yet' : `${n} commands live`}.\n\n${m.content}`, components: m.components });
+  }
   return interaction.update({
     content: '', components: [],
     embeds: [new EmbedBuilder().setColor(0x2ecc71).setTitle('✅ Server updated').setDescription(line(client, id, l)
@@ -182,4 +196,4 @@ async function apply(interaction, id, systems) {
   });
 }
 
-module.exports = { create, refresh, handleButton, handleModal, handleSelect };
+module.exports = { systemsMenu, create, refresh, handleButton, handleModal, handleSelect };

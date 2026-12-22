@@ -339,6 +339,7 @@ async function buildServer(interaction, opts) {
       if (chDef.orders) created.orders = ch;
       if (chDef.faq) created.faq = ch;
       if (chDef.earn) created.earn = ch;
+      for (const k of ['erlcStatus', 'erlcSessions', 'erlcLogs', 'staffShifts', 'staffInfractions', 'staffPromotions', 'staffLoa']) if (chDef[k]) created[k] = ch;
       if (chDef.name.includes('suggestions')) created.suggest = ch;
       if (chDef.giveaways || (opts.giveaways && chDef.name.includes('giveaways'))) created.giveaways = ch;
       if (chDef.name.includes('rules')) created.rules = ch;
@@ -423,6 +424,34 @@ async function buildServer(interaction, opts) {
     forms.createForm(guild.id, 'staff', def);
     await post(created.formPanel, forms.panelMessage('staff', def, 'Want to join the staff? Fill out the form and we will get back to you.'));
     log.push(`📝 Staff application in ${created.formPanel}, submissions go to ${created.formReview}. More forms with /form create.`);
+  }
+  // ---- ER:LC + staff management (only when the server has those systems) ----
+  if (has('erlc') && (created.erlcStatus || created.erlcSessions || created.erlcLogs)) {
+    const ec = require('./plugins/erlc').cfg(guild.id);
+    const keep = (k, ch) => { if (ch && !(opts.sync && alive(ec[k]))) ec[k] = ch.id; };
+    keep('statusChannelId', created.erlcStatus); keep('sessionsChannelId', created.erlcSessions); keep('logsChannelId', created.erlcLogs);
+    if (!ec.sessionRoleId && roles.erlc_session) ec.sessionRoleId = roles.erlc_session.id;
+    if (!ec.commandRoleId && roles.mod) ec.commandRoleId = roles.mod.id;
+    if (created.erlcStatus && !(opts.sync && ec.statusMessageId)) ec.statusMessageId = null;
+    store.save();
+    if (created.erlcStatus && !ec.key) {
+      await post(created.erlcStatus, { embeds: [new EmbedBuilder().setColor(color).setTitle('🚓 Server Status').setDescription('The live ER:LC server status shows here once the server is connected.\n\nAdmins: run `/erlc connect` with the server key from ER:LC (Settings → ER:LC API).')] });
+    }
+    if (created.erlcSessions) {
+      await post(created.erlcSessions, { embeds: [new EmbedBuilder().setColor(color).setTitle('📅 Sessions').setDescription(`Server start ups (SSU), shut downs and session votes are posted here.${roles.erlc_session ? `\nGet ${roles.erlc_session} to be pinged.` : ''}`)] });
+    }
+    log.push(`🚓 ER:LC: status in ${created.erlcStatus || '-'}, sessions in ${created.erlcSessions || '-'}, game logs in ${created.erlcLogs || '-'}. ${ec.key ? 'Connected.' : 'Connect it with /erlc connect.'}`);
+  }
+  if (has('staff') && (created.staffShifts || created.staffInfractions || created.staffPromotions || created.staffLoa)) {
+    const plug = require('./plugins/staff');
+    const sc = plug.cfg(guild.id);
+    const keep = (k, ch) => { if (ch && !(opts.sync && alive(sc[k]))) sc[k] = ch.id; };
+    keep('shiftChannelId', created.staffShifts); keep('infractionsChannelId', created.staffInfractions);
+    keep('promotionsChannelId', created.staffPromotions); keep('loaChannelId', created.staffLoa);
+    if (!sc.staffRoleId && roles.mod) sc.staffRoleId = roles.mod.id;
+    store.save();
+    if (created.staffShifts) await post(created.staffShifts, { embeds: [plug.panelEmbed()], components: [plug.shiftButtons()] });
+    log.push(`👮 Staff: shift panel in ${created.staffShifts || '-'}, infractions, promotions and leave requests channels are set.`);
   }
   if (created.giveaways) log.push(`🎉 Start giveaways with /giveaway start in ${created.giveaways}.`);
 

@@ -157,6 +157,51 @@ const TEMPLATES = {
       staffCategory([{ name: '📦・orders', type: 'text', orders: true }]),
     ],
   },
+  erlc: {
+    label: 'ER:LC Roleplay',
+    extraRoles: [
+      { key: 'erlc_session', name: '🔔 Session Ping', color: 0x2ecc71 },
+      { key: 'erlc_police', name: '🚓 Police', color: 0x1e3799 },
+      { key: 'erlc_sheriff', name: '⭐ Sheriff', color: 0x8d6e63 },
+      { key: 'erlc_fire', name: '🚒 Fire & EMS', color: 0xe55039 },
+      { key: 'erlc_dot', name: '🚧 DOT', color: 0xf6b93b },
+      { key: 'erlc_civ', name: '🧑 Civilian', color: 0x78e08f },
+    ],
+    categories: [
+      info([{ name: '🎮・server-status', type: 'text', readOnly: true, erlcStatus: true }]),
+      { name: '🚓 Sessions', channels: [
+        { name: '📅・sessions', type: 'text', readOnly: true, erlcSessions: true },
+        { name: '📸・roleplay-media', type: 'text' },
+        { name: '🎁・giveaways', type: 'text', readOnly: true },
+      ] },
+      { name: '🚔 Departments', channels: [
+        { name: '🚓・police', type: 'text' },
+        { name: '⭐・sheriff', type: 'text' },
+        { name: '🚒・fire-ems', type: 'text' },
+        { name: '🚧・dot', type: 'text' },
+        { name: '🧑・civilian', type: 'text' },
+      ] },
+      { name: '💬 Community', channels: [
+        { name: '💬・general', type: 'text' },
+        { name: '💡・suggestions', type: 'text', readOnly: true },
+        { name: '🤖・bot-commands', type: 'text' },
+      ] },
+      { name: '🔊 Voice', channels: [
+        { name: '🔊 Lobby', type: 'voice' },
+        { name: '📻 Dispatch', type: 'voice' },
+        { name: '🚓 Patrol 1', type: 'voice' },
+        { name: '🚓 Patrol 2', type: 'voice' },
+        { name: '🚒 Fire & EMS', type: 'voice' },
+      ] },
+      staffCategory([
+        { name: '⏱️・shifts', type: 'text', staffShifts: true },
+        { name: '🎮・game-logs', type: 'text', erlcLogs: true },
+        { name: '⚠️・infractions', type: 'text', staffInfractions: true },
+        { name: '📈・promotions', type: 'text', staffPromotions: true },
+        { name: '🏖️・leave-requests', type: 'text', staffLoa: true },
+      ]),
+    ],
+  },
   basic: {
     label: 'Basic',
     extraRoles: [],

@@ -12,4 +12,6 @@ module.exports = [
   require('./sticky'),
   require('./confessions'),
   require('./embeds'),
+  require('./erlc'),
+  require('./staff'),
 ];

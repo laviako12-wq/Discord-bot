@@ -33,7 +33,7 @@ All bot text is in English.
 ## Systems (keys for `/owner add`)
 | Key | System | Default price | Commands |
 |---|---|---|---|
-| `builder` | Server Builder | $10 | `/setup` (templates: Gaming, Community, Study, Store, Basic) · `/update-server` (re-sync to the template, keeps all data) |
+| `builder` | Server Builder | $10 | `/setup` (templates: Gaming, Community, Study, Store, ER:LC Roleplay, Basic) · `/update-server` (re-sync to the template, keeps all data) |
 | `tickets` | Tickets | $5 | `/ticket-setup` `/ticket` |
 | `giveaways` | Giveaways | $3 | `/giveaway` |
 | `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |
@@ -58,6 +58,8 @@ All bot text is in English.
 | `sticky` | Sticky Messages | $2 | `/sticky` |
 | `confessions` | Confessions | $2 | `/confess` `/confessions` |
 | `embeds` | Embed Builder | $2 | `/embed` `/say` |
+| `erlc` | ER:LC Integration | $8 | `/erlc connect/setup/status/players/staff/logs/vehicles/command` `/session start/shutdown/vote/boost` · live status message and game log feed every minute |
+| `staff` | Staff Management | $5 | `/shift` (panel with buttons, weekly leaderboard) `/staff config` `/infract` `/infractions` `/promote` `/loa` |
 
 Every licensed server also gets `/help` and `/settings`. Games give coins when the server also has Economy.
 
@@ -69,3 +71,11 @@ Every licensed server also gets `/help` and `/settings`. Games give coins when t
 ## Adding a new system
 
 Put a file in `src/plugins/` that exports `key`, `system` (name, emoji, price, desc, commands, buttons), `commands` and `handleCommand`, plus any of `handleButton`, `handleModal`, `onMessage`, `onReactionAdd`, `onReactionRemove`, `onVoice`, `onMemberAdd`, `onMemberRemove`, `onInviteCreate`, `onInviteDelete`, `start(client, enabled)`. Then add it to `src/plugins/index.js`. Licensing, the price list, the shop and `/help` pick it up automatically.
+
+## ER:LC
+
+1. In ER:LC open your private server → Settings → ER:LC API and copy the server key.
+2. In Discord: `/erlc connect key:<server key>` (the key is stored privately and never shown again).
+3. `/setup template:ER:LC Roleplay` builds the whole server and sets the status, sessions, game log, shifts, infractions, promotions and leave channels automatically. Or set them by hand with `/erlc setup` and `/staff config`.
+
+The bot calls the official PRC API (`https://api.erlc.gg/v2`) once a minute per server and respects its rate limits.
