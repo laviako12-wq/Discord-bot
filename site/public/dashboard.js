@@ -8,8 +8,8 @@
   };
 
   const TEXT = {
-    out: 'Sign out', title: 'Dashboard', welcome: 'Manage the bot from your browser', intro: 'Sign in with Discord, pick a server and change its settings. You only see servers where you have Manage Server.', login: 'Sign in with Discord', privacy: 'Discord only shares your name, picture and server list.',
-    servers: 'Your servers', pick: 'Pick a server to manage', manage: 'Manage', add: 'Add the bot', without: 'Servers without the bot', noServers: 'You are not in any server', noServersText: 'We only show servers where you have Manage Server. Create a server in Discord or ask for that permission, then refresh the list.', noBot: 'The bot is not in any of your servers yet. Add it below.', botServers: 'Servers with the bot', botCount: (n, m) => `${n} ${n === 1 ? 'server' : 'servers'}, ${m} members in total`, refresh: 'Refresh the list', all: 'All servers',
+    out: 'Sign out', title: 'Dashboard', welcome: 'Manage the bot from your browser', intro: 'Sign in with Discord, pick a server and change its settings. You only see servers where you have Manage Server.', login: 'Sign in with Discord', privacy: 'Discord only shares your name, picture and server list. The bot owner can see who signed in and when.',
+    servers: 'Your servers', pick: 'Pick a server to manage', manage: 'Manage', add: 'Add the bot', without: 'Servers without the bot', noServers: 'You are not in any server', noServersText: 'We only show servers where you have Manage Server. Create a server in Discord or ask for that permission, then refresh the list.', noBot: 'The bot is not in any of your servers yet. Add it below.', botServers: 'Servers with the bot', visitors: 'Visitors', visitorsText: 'Only people who sign in to the dashboard have a name here. Everyone else is just counted.', today: 'Visits today', month: 'Visits in 30 days', people: 'People who signed in', perDay: 'Visits per day', signedIn: 'Signed in to the dashboard', nobody: 'Nobody has signed in yet.', times: n => n === 1 ? 'signed in once' : `signed in ${n} times`, botCount: (n, m) => `${n} ${n === 1 ? 'server' : 'servers'}, ${m} members in total`, refresh: 'Refresh the list', all: 'All servers',
     home: 'Overview', members: 'Members', tickets: 'Open tickets', giveaways: 'Active giveaways', active: 'Systems on', search: 'Search systems', none: 'No system matches that.', recent: 'Recent changes', noLog: 'Nothing was changed here yet.',
     settings: 'Settings', actions: 'Actions', back: 'All systems', noPanel: 'This system has nothing to set up. It works by itself in Discord.', offNote: 'This system is off in this server. Turn it on to change its settings.', builder: 'You build the server inside Discord: type /setup and answer the questions.',
     setupFirst: 'Set the system up with the action below first, then its settings show here.', 'erlc-on': 'Your game server is connected.', 'erlc-off': 'Your game server is not connected yet. Use the Connect action.',
@@ -92,6 +92,7 @@
   // ---------- State ----------
   let me = null;      // who is signed in
   let guild = null;   // the server being managed
+  let visitors = null;   // visits and who signed in, for the bot owner only
   let botServers = null; // every server with the bot, for the bot owner only
   let sys = null;     // the open system
   let failure = null;
@@ -115,6 +116,10 @@
         const r = await api('owner');
         if (mine !== loads) return;
         botServers = r.servers;
+      } else if (page === 'visitors' && me.visitors) {
+        const r = await api('visitors');
+        if (mine !== loads) return;
+        visitors = r;
       }
     } catch (e) {
       if (mine !== loads) return;
@@ -130,9 +135,9 @@
     $('#brand').textContent = SITE.name;
     $('#user').replaceChildren(...(me ? [picture('avatars', me), h('b', {}, me.name), h('button', { type: 'button', class: 'link', onclick: signOut }, t('out'))] : []));
     const { page, key } = route();
-    app.replaceChildren(...(!ready ? [h('p', { class: 'dim' }, t('loading'))] : failure ? failed() : !me ? hello() : page === 'server' && guild ? shell(key && sys?.key === key && find(key) ? systemPage() : overview()) : page === 'owner' && botServers ? ownerPage() : servers()));
+    app.replaceChildren(...(!ready ? [h('p', { class: 'dim' }, t('loading'))] : failure ? failed() : !me ? hello() : page === 'server' && guild ? shell(key && sys?.key === key && find(key) ? systemPage() : overview()) : page === 'owner' && botServers ? ownerPage() : page === 'visitors' && visitors ? visitorsPage() : servers()));
   }
-  async function signOut() { try { await api('logout', {}); } catch { /* already signed out */ } me = null; guild = null; botServers = null; location.hash = ''; draw(); }
+  async function signOut() { try { await api('logout', {}); } catch { /* already signed out */ } me = null; guild = null; botServers = null; visitors = null; location.hash = ''; draw(); }
 
   const failed = () => [h('div', { class: 'hello' }, mascot(), h('h1', {}, errorText(failure)), h('a', { class: 'btn', href: '#/', onclick: () => { if (!location.hash || location.hash === '#/') load(); } }, me ? t('all') : t('refresh')))];
   const hello = () => [h('div', { class: 'hello' }, mascot(), h('h1', {}, t('welcome')), h('p', {}, t('intro')), h('button', { type: 'button', class: 'btn', onclick: signIn }, t('login')), h('p', {}, t('privacy')))];
@@ -140,7 +145,7 @@
   function servers() {
     const has = me.guilds.filter(g => g.bot), no = me.guilds.filter(g => !g.bot);
     const invite = g => `${SITE.botInvite}&guild_id=${g.id}&disable_guild_select=true`;
-    const buttons = [me.owner && h('a', { class: 'btn quiet', href: '#/owner' }, t('botServers')), h('button', { type: 'button', class: 'btn quiet', onclick: signIn }, t('refresh'))].filter(Boolean);
+    const buttons = [me.owner && h('a', { class: 'btn quiet', href: '#/owner' }, t('botServers')), me.visitors && h('a', { class: 'btn quiet', href: '#/visitors' }, t('visitors')), h('button', { type: 'button', class: 'btn quiet', onclick: signIn }, t('refresh'))].filter(Boolean);
     if (!me.guilds.length) return [h('div', { class: 'hello' }, mascot(), h('h1', {}, t('noServers')), h('p', {}, t('noServersText')), buttons)];
     return [
       h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('servers')), h('p', {}, has.length ? t('pick') : t('noBot'))), h('div', { class: 'buttons' }, buttons)),
@@ -155,6 +160,21 @@
     return [
       h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('botServers')), h('p', {}, t('botCount')(botServers.length, members))), h('a', { class: 'btn quiet', href: '#/' }, t('servers'))),
       h('div', { class: 'servers' }, botServers.map(g => h(mine.has(g.id) ? 'a' : 'div', { class: 'server', href: mine.has(g.id) ? link(g.id) : null }, picture('icons', g, 'sq'), h('b', {}, h('bdi', {}, g.name), h('small', {}, `${g.members} ${t('members').toLowerCase()}`)), mine.has(g.id) ? h('span', { class: 'go' }, t('manage')) : null))),
+    ];
+  }
+
+  const number = (n, label, id) => h('div', {}, h('b', { id }, String(n)), h('span', {}, label));
+  const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short' });
+  function visitorsPage() {
+    const { days, month, people, total } = visitors, most = Math.max(1, ...days.map(d => d.visits));
+    const date = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return [
+      h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('visitors')), h('p', {}, t('visitorsText'))), h('a', { class: 'btn quiet', href: '#/' }, t('servers'))),
+      h('div', { class: 'nums' }, number(days[0].visits, t('today')), number(month, t('month')), number(total, t('people'))),
+      h('h2', {}, t('perDay')),
+      h('ol', { class: 'days' }, [...days].reverse().map(d => h('li', {}, h('b', {}, String(d.visits)), h('i', { style: `height:${Math.round(d.visits / most * 120)}px` }), h('span', {}, date(d.day))))),
+      h('h2', {}, t('signedIn')),
+      people.length ? h('ul', { class: 'log' }, people.map(p => h('li', { class: 'person' }, picture('avatars', p), h('div', {}, h('bdi', {}, p.name), h('small', {}, t('times')(p.signIns))), h('time', {}, when.format(p.last))))) : h('p', { class: 'dim' }, t('nobody')),
     ];
   }
 
@@ -186,8 +206,6 @@
       cards.replaceChildren(...(groups.length ? groups.flatMap(([name, l]) => [h('h2', { class: 'group' }, name), h('div', { class: 'cards' }, l.map(card))]) : [h('p', { role: 'status' }, t('none'))]));
     };
     fill('');
-    const number = (n, label, id) => h('div', {}, h('b', { id }, String(n)), h('span', {}, label));
-    const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short' });
     return [
       h('div', { class: 'top' }, picture('icons', guild, 'sq'), h('div', {}, h('h1', {}, h('bdi', {}, guild.name))), h('a', { class: 'btn quiet', href: '#/' }, t('all'))),
       h('div', { class: 'nums' }, number(guild.stats.members, t('members')), number(guild.stats.tickets, t('tickets')), number(guild.stats.giveaways, t('giveaways')), number(guild.systems.filter(s => s.on && find(s.key)).length, t('active'), 'active')),

@@ -10,6 +10,7 @@ const maintenance = require('../maintenance');
 const { SYSTEMS } = require('../systems');
 const panels = require('./panels');
 const actions = require('./actions');
+const visits = require('./visits');
 const { bad, Bad } = panels;
 
 const DISCORD = 'https://discord.com/api/v10';
@@ -64,8 +65,10 @@ async function login(client, body) {
   const info = await discord('/oauth2/@me', body.token);
   if (info.application?.id !== client.application.id || !info.user?.id) bad('login-failed');
   const guilds = await discord('/users/@me/guilds', body.token);
+  const user = { userId: info.user.id, name: info.user.global_name || info.user.username, avatar: info.user.avatar || null };
+  visits.seen(user, true);
   return newSession({
-    userId: info.user.id, name: info.user.global_name || info.user.username, avatar: info.user.avatar || null,
+    ...user,
     guilds: guilds.filter(manages).slice(0, 200).map(g => ({ id: g.id, name: g.name, icon: g.icon || null })),
   });
 }
@@ -194,6 +197,8 @@ async function route(req, res, { client, commands, handlers }) {
     res.setHeader('Set-Cookie', cookie(await login(client, body), WEEK / 1000));
     return { ok: true };
   }
+  // Only the website's own server sends x-site-visit: it never passes that header on from a visitor
+  if (method === 'POST' && parts[0] === 'visit' && req.headers['x-site-visit'] === '1') { visits.visit(req.headers['x-client-ip'] || ''); return { ok: true }; }
   const session = sessionOf(req);
   if (!session) bad('signed-out');
   limit(`user:${session.userId}`, 120, 6e4);
@@ -205,7 +210,12 @@ async function route(req, res, { client, commands, handlers }) {
     return { ok: true };
   }
   if (method === 'GET' && parts[0] === 'me') {
-    return { id: session.userId, name: session.name, avatar: session.avatar, owner, guilds: session.guilds.map(g => ({ ...g, bot: client.guilds.cache.has(g.id) })) };
+    visits.seen(session, false);
+    return { id: session.userId, name: session.name, avatar: session.avatar, owner, visitors: owner, guilds: session.guilds.map(g => ({ ...g, bot: client.guilds.cache.has(g.id) })) };
+  }
+  if (method === 'GET' && parts[0] === 'visitors') {
+    if (!owner) bad('no-access');
+    return visits.view();
   }
   if (method === 'GET' && parts[0] === 'owner') {
     if (!owner) bad('no-access');

@@ -25,7 +25,7 @@ main .btn:disabled{opacity:.55;cursor:default}
 .server{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;background:var(--panel);text-decoration:none}
 .server b{flex:1;overflow-wrap:anywhere}
 .server small{display:block;color:var(--dim);font-size:15px;font-weight:400}
-.top>.buttons{flex:none}
+.top>.buttons{flex:0 1 auto}
 .buttons{display:flex;flex-wrap:wrap;gap:10px}
 .server .go{color:#ffa294;font-weight:500;white-space:nowrap}
 a.server:hover{background:var(--raise)}
@@ -88,6 +88,10 @@ a.server:hover{background:var(--raise)}
 .out h4{margin:4px 0}.out p+p,.out div+div{margin-top:8px}.out code{font:inherit;color:#ffa294}
 .msgbar{background:var(--raise);border-radius:12px;padding:14px 18px;margin:0 0 20px}
 .log{list-style:none;margin:10px 0 0}.log li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px}.log time{color:var(--dim);font-size:15px}
+ol.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:8px;align-items:end;list-style:none;margin:14px 0 36px;padding:0}
+.days li{display:grid;justify-items:center;gap:6px;padding:0;border:0;text-align:center}.days i{width:100%;max-width:44px;min-height:3px;border-radius:6px 6px 0 0;background:var(--coral)}.days span{color:var(--dim);font-size:14px;white-space:nowrap}
+.log .person{flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:14px}.person div{flex:1;min-width:0;overflow-wrap:anywhere}.person small{display:block;color:var(--dim);font-size:15px}.person time{text-align:end}
+@media(max-width:640px){.days span{font-size:13px}ol.days{gap:6px;grid-template-columns:repeat(7,minmax(0,1fr))}.days li:nth-child(-n+7){display:none}}
 #toast{position:fixed;inset-inline:0;bottom:22px;z-index:9;display:grid;justify-items:center;pointer-events:none}
 #toast span{background:#f1f0ee;color:#20151a;font-weight:500;border-radius:10px;padding:12px 20px;max-width:min(92vw,460px)}
 #toast span.bad{background:#b8303a;color:#fff}

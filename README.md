@@ -131,6 +131,7 @@ Every system has one slash command that opens a menu (for example `/giveaway` â†
 - In the Discord Developer Portal, OAuth2, Redirects, add `https://<website address>/dashboard.html`. No client secret is needed.
 - Discord permissions are checked on every request. New commands show up by themselves when they have a default permission; the lists in `src/web/actions.js` add, hide or mark others. Settings are in `src/web/panels.js`, plus every plugin that exports `settings`.
 - A new system also needs its key in a group under `DASH_GROUPS` in `site/public/groups.js`.
+- The bot owner's Visitors page (`src/web/visits.js`) shows visits per day and who signed in, kept for 90 days. The website reports each opened page to the bot. Addresses are never saved.
 - A system turned off in the dashboard is stored in the server's `off` list, which `license.enabledSystems()` leaves out.
 
 ## Free and Premium
