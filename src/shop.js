@@ -75,16 +75,23 @@ function addBotProducts(guild) {
 }
 
 function panelMessage(guild) {
-  const products = Object.entries(shop(guild.id).products).slice(0, 25);
+  const products = Object.entries(shop(guild.id).products).slice(0, 125);
+  const long = products.length <= 10; // many products: one short line each so everything fits
   const embed = new EmbedBuilder().setColor(0x00b894).setTitle(`🛒 ${guild.name} Store`)
     .setDescription(products.length
-      ? products.map(([, p]) => `${p.emoji || '📦'} **${p.name}** · ${priceText(guild, p)}${p.description ? `\n${p.description}` : ''}`).join('\n\n').slice(0, 4000)
+      ? products.map(([, p]) => `${p.emoji || '📦'} **${p.name}** · ${priceText(guild, p)}${long && p.description ? `\n${p.description}` : ''}`).join(long ? '\n\n' : '\n').slice(0, 4000)
       : 'No products yet.')
     .setFooter({ text: 'Pick a product from the menu to order. A private order channel will open. Earn coins with /earn' });
   if (!products.length) return { embeds: [embed] };
-  const menu = new StringSelectMenuBuilder().setCustomId('shop:select').setPlaceholder('🛒 Choose a product to buy')
-    .addOptions(products.map(([id, p]) => ({ label: `${p.name} · ${priceText(guild, p)}`.slice(0, 100), value: id, description: (p.description || '').slice(0, 100) || undefined, emoji: p.emoji || '📦' })));
-  return { embeds: [embed], components: [new ActionRowBuilder().addComponents(menu)] };
+  const rows = [];
+  for (let i = 0; i < products.length; i += 25) {
+    const part = products.slice(i, i + 25);
+    const menu = new StringSelectMenuBuilder().setCustomId(`shop:select:${i / 25}`)
+      .setPlaceholder(products.length > 25 ? `🛒 Choose a product (${i + 1}-${i + part.length})` : '🛒 Choose a product to buy')
+      .addOptions(part.map(([id, p]) => ({ label: `${p.name} · ${priceText(guild, p)}`.slice(0, 100), value: id, description: (p.description || '').slice(0, 100) || undefined, emoji: p.emoji || '📦' })));
+    rows.push(new ActionRowBuilder().addComponents(menu));
+  }
+  return { embeds: [embed], components: rows };
 }
 
 async function handleCommand(interaction) {

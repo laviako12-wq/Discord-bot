@@ -107,15 +107,15 @@ function idModal(customId, title, withExtra) {
 function systemsMenu(client, id) {
   const cur = license.get(id)?.systems || [];
   const menu = new StringSelectMenuBuilder().setCustomId(`lic:sys:${id}`).setPlaceholder('Choose the systems for this server')
-    .setMinValues(1).setMaxValues(KEYS.length + 1)
+    .setMinValues(1).setMaxValues(Math.min(25, KEYS.length))
     .addOptions(
-      { label: 'All systems', value: 'all', emoji: '📦', description: 'Everything, including future systems' },
-      ...KEYS.map(k => ({ label: SYSTEMS[k].name, value: k, emoji: SYSTEMS[k].emoji, description: SYSTEMS[k].desc.slice(0, 100), default: cur.includes(k) })),
+      ...KEYS.slice(0, 25).map(k => ({ label: SYSTEMS[k].name, value: k, emoji: SYSTEMS[k].emoji, description: SYSTEMS[k].desc.slice(0, 100), default: cur.includes(k) })),
     );
   return {
     flags: E,
-    content: `🧩 Choose the systems for **${serverName(client, id)}** \`${id}\`.\nSelect everything it should have (the current ones are already selected), then click outside the menu.`,
-    components: [new ActionRowBuilder().addComponents(menu)],
+    content: `🧩 Choose the systems for **${serverName(client, id)}** \`${id}\`.\nSelect everything it should have (the current ones are already selected), then click outside the menu. Or press **Give all systems**.`,
+    components: [new ActionRowBuilder().addComponents(menu), new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId(`lic:all:${id}`).setLabel(`Give all ${KEYS.length} systems`).setEmoji('📦').setStyle(ButtonStyle.Success))],
   };
 }
 
@@ -125,6 +125,7 @@ async function handleButton(interaction) {
   if (action === 'add') return interaction.showModal(idModal('lic:addm', 'Add server', true));
   if (action === 'edit') return interaction.showModal(idModal('lic:editm', 'Edit server systems', true));
   if (action === 'remove') return interaction.showModal(idModal('lic:removem', 'Remove server', false));
+  if (action === 'all') return apply(interaction, interaction.customId.split(':')[2], KEYS);
   if (action === 'refresh') { await interaction.update(panelMessage(interaction.client)); return; }
   if (action === 'invite') {
     const url = interaction.client.generateInvite({ scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands], permissions: [P.Administrator] });
@@ -162,11 +163,14 @@ async function handleSelect(interaction) {
     await interaction.message.edit(panelMessage(client)).catch(() => {});
     return;
   }
-  const id = interaction.customId.split(':')[2];
+  return apply(interaction, interaction.customId.split(':')[2], interaction.values);
+}
+
+async function apply(interaction, id, systems) {
+  const client = interaction.client;
   const p = pending.get(interaction.user.id);
   const extra = p && p.id === id ? p : {};
   pending.delete(interaction.user.id);
-  const systems = interaction.values.includes('all') ? KEYS : interaction.values;
   const l = license.set(id, systems, { days: extra.days, note: extra.note, by: interaction.user.id });
   const n = await registry.syncGuildById(client, id);
   await refresh(client);

@@ -37,12 +37,10 @@ const fmt = n => `${license.currency()}${Number(n).toLocaleString('en-US')}`;
 
 function priceListEmbed() {
   const total = KEYS.reduce((a, k) => a + license.price(k), 0);
+  const lines = KEYS.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${fmt(license.price(k))}\n${SYSTEMS[k].desc}`);
   return new EmbedBuilder().setColor(0xf1c40f).setTitle('💰 Price List')
-    .setDescription('Buy only the systems you need. Every system includes setup help and updates.\n\u200b')
-    .addFields(...KEYS.map(k => ({
-      name: `${SYSTEMS[k].emoji} ${SYSTEMS[k].name} · ${fmt(license.price(k))}`,
-      value: SYSTEMS[k].desc,
-    })), { name: '\u200b', value: `📦 **All systems bundle:** ~~${fmt(total)}~~ **${fmt(license.price('bundle') || Math.round(total * 0.6))}**` })
+    .setDescription(`Buy only the systems you need. Every system includes setup help and updates.\n\n${lines.join('\n\n')}`.slice(0, 3900)
+      + `\n\n📦 **All ${KEYS.length} systems bundle:** ~~${fmt(total)}~~ **${fmt(license.price('bundle') || Math.round(total * 0.6))}**`)
     .setFooter({ text: 'To buy, open an order in the shop channel or open a ticket.' });
 }
 

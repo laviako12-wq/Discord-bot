@@ -16,6 +16,7 @@ const SYSTEMS = {
   reminders:    { name: 'Reminders',       emoji: '⏰', price: 2,  desc: 'Personal reminders: /remind 2h do homework.', commands: ['remind', 'reminders'], buttons: [] },
   shop:         { name: 'Store & Orders',  emoji: '🛒', price: 8,  desc: 'Sell products: product panel, buy button, private order channel, payment instructions and paid/cancel buttons.', commands: ['shop'], buttons: ['shop'] },
 };
+for (const p of require('./plugins')) SYSTEMS[p.key] = p.system;
 
 const KEYS = Object.keys(SYSTEMS);
 const CORE_COMMANDS = ['help', 'settings']; // every licensed server gets these

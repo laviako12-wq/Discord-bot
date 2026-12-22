@@ -53,4 +53,5 @@ module.exports = [
   ...require('./autoresponder').commands,
   ...require('./reminders').commands,
   ...require('./shop').commands,
+  ...require('./plugins').flatMap(p => p.commands),
 ];

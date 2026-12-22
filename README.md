@@ -48,6 +48,16 @@ All bot text is in English.
 | `autoresponder` | Auto Responder | $3 | `/autoresponse` |
 | `reminders` | Reminders | $2 | `/remind` `/reminders` |
 | `shop` | Store & Orders | $8 | `/shop` |
+| `starboard` | Starboard | $2 | `/starboard` |
+| `tempvoice` | Temp Voice (Join to Create) | $4 | `/tempvoice` `/voice` |
+| `counting` | Counting | $2 | `/counting` |
+| `birthdays` | Birthdays | $2 | `/birthday` |
+| `invites` | Invite Tracker | $4 | `/invites` |
+| `serverstats` | Server Stats | $3 | `/stats` |
+| `afk` | AFK | $1 | `/afk` |
+| `sticky` | Sticky Messages | $2 | `/sticky` |
+| `confessions` | Confessions | $2 | `/confess` `/confessions` |
+| `embeds` | Embed Builder | $2 | `/embed` `/say` |
 
 Every licensed server also gets `/help` and `/settings`. Games give coins when the server also has Economy.
 
@@ -55,3 +65,7 @@ Every licensed server also gets `/help` and `/settings`. Games give coins when t
 - Discord developer portal → Bot: turn on **Server Members Intent** and **Message Content Intent**
 - Railway variables: `DISCORD_TOKEN`, `DATA_DIR=/data` (volume mounted at `/data`)
 - Optional: `OWNER_IDS` (comma separated user IDs) if the bot owner is not detected automatically
+
+## Adding a new system
+
+Put a file in `src/plugins/` that exports `key`, `system` (name, emoji, price, desc, commands, buttons), `commands` and `handleCommand`, plus any of `handleButton`, `handleModal`, `onMessage`, `onReactionAdd`, `onReactionRemove`, `onVoice`, `onMemberAdd`, `onMemberRemove`, `onInviteCreate`, `onInviteDelete`, `start(client, enabled)`. Then add it to `src/plugins/index.js`. Licensing, the price list, the shop and `/help` pick it up automatically.
