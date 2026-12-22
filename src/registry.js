@@ -42,4 +42,4 @@ function check() {
   return missing;
 }
 
-module.exports = { commandsFor, syncGuild, syncGuildById, check, SYSTEMS };
+module.exports = { allCommands: all, commandsFor, syncGuild, syncGuildById, check, SYSTEMS };

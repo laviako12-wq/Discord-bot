@@ -79,7 +79,8 @@ const commands = [
       .addChannelOption(o => o.setName('sessions_channel').setDescription('SSU / SSD / vote messages').addChannelTypes(ChannelType.GuildText))
       .addRoleOption(o => o.setName('command_role').setDescription('Role that can run in-game commands'))
       .addRoleOption(o => o.setName('session_role').setDescription('Role pinged for sessions'))
-      .addIntegerOption(o => o.setName('votes').setDescription('Votes needed to start a session (default 5)').setMinValue(1).setMaxValue(50)))
+      .addIntegerOption(o => o.setName('votes').setDescription('Votes needed to start a session (default 5)').setMinValue(1).setMaxValue(50))
+      .addBooleanOption(o => o.setName('ping_modcalls').setDescription('Ping the command role when someone calls a mod in game (default yes)')))
     .addSubcommand(s => s.setName('status').setDescription('Server status'))
     .addSubcommand(s => s.setName('players').setDescription('Players in the server'))
     .addSubcommand(s => s.setName('staff').setDescription('Staff in the game right now'))
@@ -88,6 +89,18 @@ const commands = [
         { name: 'Joins / leaves', value: 'JoinLogs' }, { name: 'Kills', value: 'KillLogs' },
         { name: 'Commands', value: 'CommandLogs' }, { name: 'Mod calls', value: 'ModCalls' })))
     .addSubcommand(s => s.setName('vehicles').setDescription('Spawned vehicles'))
+    .addSubcommand(s => s.setName('kick').setDescription('Kick a player from the game')
+      .addStringOption(o => o.setName('player').setDescription('Roblox username').setRequired(true).setMaxLength(50))
+      .addStringOption(o => o.setName('reason').setDescription('Reason').setMaxLength(200)))
+    .addSubcommand(s => s.setName('ban').setDescription('Ban a player from the server')
+      .addStringOption(o => o.setName('player').setDescription('Roblox username').setRequired(true).setMaxLength(50))
+      .addStringOption(o => o.setName('reason').setDescription('Reason').setMaxLength(200)))
+    .addSubcommand(s => s.setName('pm').setDescription('Private message a player in game')
+      .addStringOption(o => o.setName('player').setDescription('Roblox username').setRequired(true).setMaxLength(50))
+      .addStringOption(o => o.setName('message').setDescription('Message').setRequired(true).setMaxLength(200)))
+    .addSubcommand(s => s.setName('announce').setDescription('Announcement to everyone in game')
+      .addStringOption(o => o.setName('message').setDescription('Message').setRequired(true).setMaxLength(200))
+      .addBooleanOption(o => o.setName('big').setDescription('Big message on screen (:m) instead of hint (:h)')))
     .addSubcommand(s => s.setName('command').setDescription('Run an in-game command, e.g. :h Hello')
       .addStringOption(o => o.setName('command').setDescription('The command, e.g. :h Server restart in 5 minutes').setRequired(true).setMaxLength(300))),
   new SlashCommandBuilder().setName('session').setDescription('ER:LC sessions')
@@ -180,17 +193,18 @@ async function handleCommand(interaction) {
     if (o.getRole('command_role')) c.commandRoleId = o.getRole('command_role').id;
     if (o.getRole('session_role')) c.sessionRoleId = o.getRole('session_role').id;
     if (o.getInteger('votes')) c.votesNeeded = o.getInteger('votes');
+    if (o.getBoolean('ping_modcalls') !== null) c.pingModCalls = o.getBoolean('ping_modcalls');
     if (o.getChannel('status_channel')) { c.statusChannelId = o.getChannel('status_channel').id; c.statusMessageId = null; }
     store.save();
     if (c.statusChannelId && c.key) await updateStatus(guild).catch(() => {});
     return interaction.reply({ flags: E, content: [
       `📊 Status: ${c.statusChannelId ? `<#${c.statusChannelId}>` : 'not set'}`, `📋 Logs: ${c.logsChannelId ? `<#${c.logsChannelId}>` : 'not set'}`,
       `📅 Sessions: ${c.sessionsChannelId ? `<#${c.sessionsChannelId}>` : 'not set'}`, `🎮 Command role: ${c.commandRoleId ? `<@&${c.commandRoleId}>` : 'admins only'}`,
-      `🔔 Session ping: ${c.sessionRoleId ? `<@&${c.sessionRoleId}>` : 'none'}`, `🗳️ Votes needed: ${c.votesNeeded}`,
+      `🔔 Session ping: ${c.sessionRoleId ? `<@&${c.sessionRoleId}>` : 'none'}`, `🗳️ Votes needed: ${c.votesNeeded}`, `🚨 Ping on mod calls: ${c.pingModCalls === false ? 'off' : 'on'}`,
       c.key ? '🔗 Connected to ER:LC' : '⚠️ Not connected yet: `/erlc connect`'].join('\n') });
   }
 
-  await interaction.deferReply({ flags: sub === 'command' ? E : undefined });
+  await interaction.deferReply({ flags: ['command', 'kick', 'ban', 'pm', 'announce'].includes(sub) ? E : undefined });
   try {
     if (sub === 'status') return interaction.editReply({ embeds: [statusEmbed(await serverInfo(guild.id, 'Players=true&Queue=true&Staff=true'), guild)] });
     if (sub === 'players') {
@@ -221,9 +235,18 @@ async function handleCommand(interaction) {
       return interaction.editReply({ embeds: [new EmbedBuilder().setColor(0x34495e).setTitle(`🚗 Vehicles (${v.length})`)
         .setDescription(v.slice(0, 40).map(x => `**${x.Name}** · ${name(x.Owner)}${x.Plate ? ` · \`${x.Plate}\`` : ''}${x.ColorName ? ` · ${x.ColorName}` : ''}`).join('\n') || 'No vehicles spawned.')] });
     }
-    if (sub === 'command') {
+    if (['kick', 'ban', 'pm', 'announce', 'command'].includes(sub)) {
       if (!canCommand(interaction)) return interaction.editReply('You need the command role for that.');
-      const cmd = interaction.options.getString('command').trim();
+      const o = interaction.options;
+      const clean = t => String(t || '').replace(/[\r\n]+/g, ' ').trim();
+      const player = clean(o.getString('player')).replace(/\s+/g, '');
+      const cmd = {
+        kick: () => `:kick ${player}${o.getString('reason') ? ` ${clean(o.getString('reason'))}` : ''}`,
+        ban: () => `:ban ${player}${o.getString('reason') ? ` ${clean(o.getString('reason'))}` : ''}`,
+        pm: () => `:pm ${player} ${clean(o.getString('message'))}`,
+        announce: () => `${o.getBoolean('big') ? ':m' : ':h'} ${clean(o.getString('message'))}`,
+        command: () => clean(o.getString('command')),
+      }[sub]();
       if (!cmd.startsWith(':')) return interaction.editReply('Commands start with `:`, for example `:h Hello everyone`.');
       await runCommand(guild.id, cmd);
       await sendLog(guild, new EmbedBuilder().setColor(0xe67e22).setTitle('🎮 Command from Discord').setDescription(`\`${cmd}\``).setFooter({ text: interaction.user.username }).setTimestamp());
@@ -289,6 +312,13 @@ async function tick(guild) {
     const fresh = (s[type] || []).filter(x => x.Timestamp > since).sort((a, b) => a.Timestamp - b.Timestamp);
     if (!fresh.length) continue;
     c.last[type] = fresh[fresh.length - 1].Timestamp;
+    // Someone needs a mod in game and nobody answered yet: ping the staff
+    const open = type === 'ModCalls' ? fresh.filter(x => !x.Moderator) : [];
+    if (open.length && c.pingModCalls !== false && c.commandRoleId) {
+      const ch = guild.channels.cache.get(c.logsChannelId);
+      await ch?.send({ content: `<@&${c.commandRoleId}> 🚨 **${open.length}** mod call${open.length > 1 ? 's' : ''} in game: ${open.map(x => name(x.Caller)).join(', ')}`,
+        allowedMentions: { roles: [c.commandRoleId] } }).catch(() => {});
+    }
     for (let i = 0; i < fresh.length; i += 15) {
       const e = new EmbedBuilder().setColor(colors[type]).setDescription(fresh.slice(i, i + 15).map(x => logLine(type, x)).join('\n').slice(0, 4000));
       await sendLog(guild, e);

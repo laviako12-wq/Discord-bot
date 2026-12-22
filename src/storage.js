@@ -29,6 +29,17 @@ function save() {
   }, 200);
 }
 
+// Write right now (used before the bot shuts down so nothing is lost)
+function flush() {
+  clearTimeout(saveTimer);
+  try {
+    fs.writeFileSync(FILE + '.tmp', JSON.stringify(db, null, 2));
+    fs.renameSync(FILE + '.tmp', FILE);
+  } catch (e) {
+    console.error('Failed to save db:', e);
+  }
+}
+
 function guild(id) {
   if (!db.guilds[id]) db.guilds[id] = { tickets: { counter: 0, open: {} } };
   return db.guilds[id];
@@ -41,4 +52,4 @@ function settings(id) {
   return g.settings;
 }
 
-module.exports = { load, save, guild, settings, get db() { return db; } };
+module.exports = { load, save, flush, guild, settings, get db() { return db; } };

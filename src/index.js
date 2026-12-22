@@ -1,4 +1,4 @@
-const { Client, GatewayIntentBits, Events, EmbedBuilder, Partials, MessageFlags } = require('discord.js');
+const { Client, GatewayIntentBits, Events, EmbedBuilder, Partials, MessageFlags, ActivityType, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
 const store = require('./storage');
 const license = require('./license');
 const registry = require('./registry');
@@ -52,6 +52,9 @@ client.once(Events.ClientReady, async c => {
     console.log(`Server ${guild.name} (${guild.id}): ${license.isOwnerGuild(guild) ? 'owner server, ' : ''}systems: ${license.enabledSystems(guild).join(', ') || 'none'}, ${n} commands`);
   }
   console.log(`Logged in as ${c.user.tag} in ${c.guilds.cache.size} servers`);
+  const presence = () => c.user.setPresence({ activities: [{ name: `${c.guilds.cache.size} servers | /help`, type: ActivityType.Watching }], status: 'online' });
+  presence();
+  setInterval(presence, 10 * 6e4);
   giveaways.startTimer(c);
   reminders.startTimer(c);
   panel.refresh(c).catch(() => {});
@@ -105,14 +108,39 @@ client.on(Events.MessageUpdate, safe((a, b) => on(b.guild, 'automod') && setting
 // ---------- Help ----------
 function helpEmbed(guild) {
   const enabled = license.enabledSystems(guild);
-  const lines = enabled.map(k => {
-    const s = SYSTEMS[k];
-    const cmds = s.commands.length ? s.commands.map(c => `\`/${c}\``).join(' ') : 'Works automatically · set it up with `/settings`';
-    return `${s.emoji} **${s.name}**\n${cmds}`;
+  const lines = enabled.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${SYSTEMS[k].commands.length ? SYSTEMS[k].commands.map(c => `\`/${c}\``).join(' ') : 'automatic'}`);
+  lines.push('⚙️ **Settings** · `/settings` `/help`');
+  if (license.isOwnerGuild(guild)) lines.push('👑 **Owner** · `/owner panel` `/owner add` `/owner remove` `/owner list` `/owner info` `/owner systems` `/owner price` `/owner currency` `/owner invite` `/pricing`');
+  return new EmbedBuilder().setColor(0x5865f2).setTitle(`📖 Bot Commands · ${enabled.length} systems`)
+    .setDescription(lines.join('\n').slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
+}
+
+function helpMenus(guild) {
+  const enabled = license.enabledSystems(guild);
+  const rows = [];
+  for (let i = 0; i < enabled.length && rows.length < 5; i += 25) {
+    const part = enabled.slice(i, i + 25);
+    rows.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`help:sys:${i / 25}`)
+      .setPlaceholder(enabled.length > 25 ? `📖 Systems ${i + 1}-${i + part.length}` : '📖 Choose a system')
+      .addOptions(part.map(k => ({ label: SYSTEMS[k].name, value: k, emoji: SYSTEMS[k].emoji, description: SYSTEMS[k].desc.slice(0, 100) })))));
+  }
+  return rows;
+}
+
+// Details for one system: every command with its description and subcommands
+function systemHelp(key) {
+  const s = SYSTEMS[key];
+  const all = registry.allCommands();
+  const lines = s.commands.map(n => {
+    const c = all.find(x => x.name === n);
+    if (!c) return `\`/${n}\``;
+    const subs = (c.options || []).filter(o => o.type === 1);
+    return subs.length
+      ? `**/${n}**\n${subs.map(o => `\u2003\`${o.name}\` · ${o.description}`).join('\n')}`
+      : `**/${n}** · ${c.description}`;
   });
-  lines.push('⚙️ **Settings**\n`/settings` · `/help`');
-  if (license.isOwnerGuild(guild)) lines.push('👑 **Owner**\n`/owner panel` `/owner add` `/owner remove` `/owner list` `/owner info` `/owner systems` `/owner price` `/owner currency` `/owner invite` · `/pricing`');
-  return new EmbedBuilder().setColor(0x5865f2).setTitle('📖 Bot Commands').setDescription(lines.join('\n\n').slice(0, 4096));
+  return new EmbedBuilder().setColor(0x5865f2).setTitle(`${s.emoji} ${s.name}`)
+    .setDescription(`${s.desc}\n\n${lines.join('\n\n') || 'This system works automatically. Set it up with `/settings`.'}`.slice(0, 4096));
 }
 
 // ---------- Interactions ----------
@@ -154,6 +182,7 @@ function allowed(interaction) {
   }
   const prefix = interaction.customId.split(':')[0];
   if (prefix === 'lic') return license.isOwnerGuild(guild);
+  if (prefix === 'help') return true;
   const sys = BUTTON_TO_SYSTEM[prefix];
   return !!sys && license.has(guild, sys);
 }
@@ -173,7 +202,7 @@ client.on(Events.InteractionCreate, async interaction => {
     if (interaction.isChatInputCommand()) console.log(`${what} in ${interaction.guild.name} by ${interaction.user.tag}`);
 
     if (interaction.isChatInputCommand()) {
-      if (interaction.commandName === 'help') return await interaction.reply({ embeds: [helpEmbed(interaction.guild)], flags: MessageFlags.Ephemeral });
+      if (interaction.commandName === 'help') return await interaction.reply({ embeds: [helpEmbed(interaction.guild)], components: helpMenus(interaction.guild), flags: MessageFlags.Ephemeral });
       const fn = COMMANDS[interaction.commandName];
       if (fn) return await fn(interaction);
     } else if (interaction.isAutocomplete()) {
@@ -181,6 +210,11 @@ client.on(Events.InteractionCreate, async interaction => {
       if (fn) return await fn(interaction);
     } else if (interaction.isStringSelectMenu()) {
       if (interaction.customId.startsWith('lic:')) return await panel.handleSelect(interaction);
+      if (interaction.customId.startsWith('help:')) {
+        const k = interaction.values[0];
+        if (!license.has(interaction.guild, k)) return await interaction.reply({ content: 'That system is not active here.', flags: MessageFlags.Ephemeral });
+        return await interaction.update({ embeds: [systemHelp(k)], components: helpMenus(interaction.guild) });
+      }
       if (interaction.customId.startsWith('shop:select')) return await shop.handleSelect(interaction);
     } else if (interaction.isModalSubmit()) {
       if (interaction.customId.startsWith('lic:')) return await panel.handleModal(interaction);
@@ -202,5 +236,19 @@ client.on(Events.InteractionCreate, async interaction => {
 });
 
 process.on('unhandledRejection', e => console.error('Unhandled rejection:', e));
+// Never crash on one bad event: log it and keep running
+process.on('uncaughtException', e => console.error('Uncaught exception:', e));
+client.on(Events.Error, e => console.error('Discord client error:', e.message));
+client.on(Events.ShardDisconnect, (e, id) => console.warn(`Disconnected from Discord (shard ${id}, code ${e?.code}). Reconnecting...`));
+client.on(Events.ShardResume, id => console.log(`Reconnected to Discord (shard ${id}).`));
+// Railway stops the old container on every deploy: save everything first
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.once(sig, () => {
+    console.log(`${sig} received, saving data and shutting down`);
+    store.flush();
+    client.destroy().finally(() => process.exit(0));
+    setTimeout(() => process.exit(0), 3000).unref();
+  });
+}
 
 client.login(token);
