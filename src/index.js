@@ -150,7 +150,7 @@ function helpEmbed(guild) {
   lines.push('⚙️ **Settings** · `/settings` `/help`');
   if (license.isOwnerGuild(guild)) lines.push('👑 **Owner** · `/owner panel` `/owner add` `/owner remove` `/owner list` `/owner info` `/owner systems` `/owner price` `/owner currency` `/owner invite` `/pricing`');
   return new EmbedBuilder().setColor(0x5865f2).setTitle(`🤖 PixelBot Commands · ${enabled.length} systems`)
-    .setDescription(lines.join(enabled.length > 30 ? ' · ' : '\n').slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
+    .setDescription(`${lines.join(enabled.length > 30 ? ' · ' : '\n')}${(t => (t.length ? `\n\n🙏 **Thanks to:** ${t.join(', ')}` : ''))(require('./plus').thanksList())}`.slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
 }
 
 function helpMenus(guild) {

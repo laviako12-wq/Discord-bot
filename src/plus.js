@@ -22,17 +22,23 @@ let client = null;
 // Creator missions. A video can finish view missions; "once" missions count one time per creator.
 // reward: days of Plus (0 = forever), creator role, and/or codes the creator hands out to viewers.
 const MISSIONS = [
-  { id: 'first', emoji: '🎬', name: 'First video', goal: 'Post a video that shows PixelBot', views: 0, once: true, reward: { codes: ['p7', 3] } },
-  { id: 'v500', emoji: '👀', name: '500 views', goal: 'A video with 500+ views', views: 500, once: true, reward: { days: 30 } },
-  { id: 'pack', emoji: '🎁', name: 'Giveaway pack', goal: 'Every video with 1,000+ views', views: 1000, once: false, reward: { codes: ['p30', 3] } },
-  { id: 'three', emoji: '📅', name: '3 videos', goal: 'Get 3 videos approved', count: 3, once: true, reward: { days: 30, codes: ['p7', 5] } },
-  { id: 'v5k', emoji: '🔥', name: '5,000 views', goal: 'A video with 5,000+ views', views: 5000, once: true, reward: { days: 90, creator: true, codes: ['p30', 5] } },
-  { id: 'v25k', emoji: '🏆', name: '25,000 views', goal: 'A video with 25,000+ views', views: 25000, once: true, reward: { days: 0, creator: true, codes: ['p90', 10] } },
+  { id: 'first', emoji: '🎬', name: 'First video', goal: 'Post a video that shows PixelBot', views: 0, once: true, reward: { thanks: true, codes: [['p7', 3], ['coins1k', 3]] } },
+  { id: 'v500', emoji: '👀', name: '500 views', goal: 'A video with 500+ views', views: 500, once: true, reward: { days: 30, badge: 'rising' } },
+  { id: 'pack', emoji: '🎁', name: 'Giveaway pack', goal: 'Every video with 1,000+ views', views: 1000, once: false, reward: { codes: [['p30', 2], ['coins5k', 2], ['xp7', 2]] } },
+  { id: 'three', emoji: '📅', name: '3 videos', goal: 'Get 3 videos approved', count: 3, once: true, reward: { days: 30, role: true, codes: [['p7', 5]] } },
+  { id: 'v5k', emoji: '🔥', name: '5,000 views', goal: 'A video with 5,000+ views', views: 5000, once: true, reward: { days: 90, creator: true, feature: true, codes: [['p30', 5], ['coins5k', 5]] } },
+  { id: 'v25k', emoji: '🏆', name: '25,000 views', goal: 'A video with 25,000+ views', views: 25000, once: true, reward: { days: 0, creator: true, badge: 'og', feature: true, codes: [['p90', 10], ['xp7', 5]] } },
 ];
 const rewardText = r => [
   r.days !== undefined && (r.days === 0 ? 'Plus forever' : `${r.days} days of Plus`),
   r.creator && '🎬 Creator role',
-  r.codes && `${r.codes[1]} codes for ${REWARDS[r.codes[0]].name.replace('⭐ ', '')} to give away`,
+  r.coins && `💰 ${r.coins.toLocaleString('en-US')} coins`,
+  r.xp && `⚡ 2x XP for ${r.xp} days`,
+  r.role && '🎨 your own role',
+  r.badge && `🏅 ${BADGES[r.badge]} badge`,
+  r.feature && '📣 your server featured',
+  r.thanks && '🙏 your name in /help',
+  r.codes && r.codes.map(([t, n]) => `${n} ${REWARDS[t].short} codes`).join(', ') + ' to give away',
 ].filter(Boolean).join(' + ');
 
 const data = () => (store.db.plus ||= { users: {}, subs: {}, next: 1, channels: {} });
@@ -171,13 +177,60 @@ async function restore(guild) {
 // ---------- Gift codes ----------
 // What a code can give. days 0 = forever.
 const REWARDS = {
-  p7: { name: '⭐ Plus for 7 days', days: 7 },
-  p30: { name: '⭐ Plus for 1 month', days: 30 },
-  p90: { name: '⭐ Plus for 3 months', days: 90 },
-  p365: { name: '⭐ Plus for 1 year', days: 365 },
-  pinf: { name: '⭐ Plus forever', days: 0 },
-  creator: { name: '🎬 Creator role + 1 month of Plus', days: 30, creator: true },
+  p7: { name: '⭐ Plus for 7 days', short: 'Plus 7 days', days: 7 },
+  p30: { name: '⭐ Plus for 1 month', short: 'Plus 1 month', days: 30 },
+  p90: { name: '⭐ Plus for 3 months', short: 'Plus 3 months', days: 90 },
+  p365: { name: '⭐ Plus for 1 year', short: 'Plus 1 year', days: 365 },
+  pinf: { name: '⭐ Plus forever', short: 'Plus forever', days: 0 },
+  creator: { name: '🎬 Creator role + 1 month of Plus', short: 'Creator', days: 30, creator: true },
+  coins1k: { name: '💰 1,000 coins', short: '1,000 coins', coins: 1000 },
+  coins5k: { name: '💰 5,000 coins', short: '5,000 coins', coins: 5000 },
+  coins25k: { name: '💰 25,000 coins', short: '25,000 coins', coins: 25000 },
+  xp7: { name: '⚡ 2x XP for 7 days (in the server)', short: '2x XP', xp: 7 },
+  xp30: { name: '⚡ 2x XP for 30 days (in the server)', short: '2x XP 30 days', xp: 30 },
+  role: { name: '🎨 Your own role (name + color)', short: 'own role', role: true },
+  og: { name: '🏅 💎 OG badge', short: 'OG badge', badge: 'og' },
+  champ: { name: '🏅 🏆 Champion badge', short: 'Champion badge', badge: 'champ' },
+  feature: { name: '📣 Your server featured', short: 'featured server', feature: true },
+  thanks: { name: '🙏 Your name in /help', short: 'thanks', thanks: true },
 };
+const BADGES = { og: '💎 OG', champ: '🏆 Champion', rising: '🌱 Rising Creator' };
+
+// Give a reward to a user. guild = where coins and XP go. Returns text lines.
+async function give(user, r, guild) {
+  const lines = [];
+  const u = () => (users()[user.id] ||= { until: Date.now(), guildId: null });
+  if (r.days !== undefined) { const x = grant(user.id, r.days); lines.push(`⭐ Plus ${until(x)}${x.guildId ? '' : '. Run `/plus activate` in your server'}`); }
+  if (r.creator) { u().creator = true; lines.push('🎬 The Creator role'); }
+  if (r.coins) {
+    if (guild) { require('./economy').addCoins(guild.id, user.id, r.coins); lines.push(`💰 ${r.coins.toLocaleString('en-US')} coins in **${guild.name}**`); }
+    else { u().coins = (u().coins || 0) + r.coins; lines.push(`💰 ${r.coins.toLocaleString('en-US')} coins (use \`/plus claim\` in a server to get them)`); }
+  }
+  if (r.xp) {
+    if (guild) { const b = (data().xpboost ||= {}); b[guild.id] = Math.max(b[guild.id] || 0, Date.now()) + r.xp * DAY; lines.push(`⚡ 2x XP for everyone in **${guild.name}** until <t:${Math.floor(b[guild.id] / 1000)}:D>`); }
+    else { u().xpTokens = (u().xpTokens || 0) + r.xp; lines.push(`⚡ ${r.xp} days of 2x XP (use \`/plus claim\` in a server to start it)`); }
+  }
+  if (r.role) { u().roleToken = true; lines.push('🎨 Your own role: make it with `/plus myrole` (name + color)'); }
+  if (r.badge) { const b = (u().badges ||= []); if (!b.includes(r.badge)) b.push(r.badge); lines.push(`🏅 The ${BADGES[r.badge]} badge (shows in \`/rank\`)`); }
+  if (r.feature) { u().featureTokens = (u().featureTokens || 0) + 1; lines.push('📣 A server shout-out: run `/plus feature` in your server'); }
+  if (r.thanks) { const t = (data().thanks ||= []); if (!t.some(x => x.id === user.id)) t.push({ id: user.id, name: user.username }); lines.push('🙏 Your name in the "Thanks to" list in `/help`'); }
+  store.save();
+  await syncRoles(user.id);
+  return lines;
+}
+
+// Badges a user has: won ones, plus automatic ones
+function badgesOf(userId) {
+  const u = users()[userId];
+  const list = [...(u?.badges || []).map(b => BADGES[b])];
+  if (u?.creator) list.unshift('🎬 Creator');
+  if (active(u)) list.unshift('⭐ Plus');
+  if (license.isOwner(userId)) list.unshift('👑 PixelBot Owner');
+  return list;
+}
+const xpBoosted = guildId => (data().xpboost?.[guildId] || 0) > Date.now();
+const thanksList = () => (data().thanks || []).map(x => x.name);
+
 const codes = () => (data().codes ||= {}); // CODE -> { reward, uses, used: [userIds], at, owner? }
 const newCode = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', p = () => Array.from({ length: 4 }, () => a[require('crypto').randomInt(a.length)]).join(''); return `PIXEL-${p()}-${p()}`; };
 
@@ -189,7 +242,7 @@ function makeCodes(reward, n, uses, owner) {
 }
 
 // Use a code. Returns the text to show.
-async function redeem(user, raw) {
+async function redeem(user, raw, guild) {
   const code = String(raw || '').trim().toUpperCase(), c = codes()[code];
   if (!c) return '❌ That code does not exist. Check the spelling.';
   if (c.used.includes(user.id)) return 'You already used this code.';
@@ -197,13 +250,11 @@ async function redeem(user, raw) {
   if (c.used.length >= c.uses) return '❌ This code was already used up.';
   const r = REWARDS[c.reward];
   c.used.push(user.id);
-  const u = grant(user.id, r.days);
-  if (r.creator) u.creator = true;
   store.save();
-  await syncRoles(user.id);
+  const lines = await give(user, r, guild);
   console.log(`Code ${code} used by ${user.tag}: ${r.name}`);
   if (c.owner && c.owner !== user.id) client.users.fetch(c.owner).then(o => o.send(`🎁 **${user.username}** used your code \`${code}\`!`)).catch(() => {});
-  return `🎁 Code used! You got **${r.name}** (Plus ${until(u)}).\n${u.guildId ? 'Your Plus is already on in your server.' : 'Now run `/plus activate` in your server to use it.'}`;
+  return `🎁 Code used! You got:\n${lines.map(l => `• ${l}`).join('\n')}`;
 }
 
 const CODES_CH = '🎁・codes';
@@ -217,7 +268,8 @@ const codesIntro = () => ({
       '• Giveaways in this server',
       '• Creators who make videos about PixelBot give them to their viewers',
       '',
-      'Codes give **⭐ PixelBot Plus**. See what it does with `/plus status`.',
+      '**What can a code give?** ⭐ Plus, 💰 coins, ⚡ 2x XP, 🎨 your own role, 🏅 badges, 📣 a server shout-out and more.',
+      '💡 Coins and 2x XP go to the server where you use the code, so use `/plus redeem` in your own server for those.',
     ].join('\n'))],
   components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('creator:redeem').setLabel('Use a code').setEmoji('🎁').setStyle(ButtonStyle.Success))],
 });
@@ -235,6 +287,11 @@ const commands = [
     .addSubcommand(s => s.setName('backup').setDescription('Daily backup of roles and channels (Plus)')
       .addStringOption(o => o.setName('action').setDescription('What to do').setRequired(true).addChoices(
         { name: 'Save a backup now', value: 'now' }, { name: 'Get the backup file', value: 'file' }, { name: 'Bring back missing roles and channels', value: 'restore' })))
+    .addSubcommand(s => s.setName('claim').setDescription('Use your saved coins or 2x XP in this server'))
+    .addSubcommand(s => s.setName('myrole').setDescription('Make or change your own role in the support server')
+      .addStringOption(o => o.setName('name').setDescription('Role name').setRequired(true).setMaxLength(40))
+      .addStringOption(o => o.setName('color').setDescription('Color, like #ff5c8a').setRequired(true).setMaxLength(7)))
+    .addSubcommand(s => s.setName('feature').setDescription('Get this server featured in the PixelBot support server'))
     .addSubcommand(s => s.setName('redeem').setDescription('Use a gift code')
       .addStringOption(o => o.setName('code').setDescription('The code, like PIXEL-AB12-CD34').setRequired(true).setMaxLength(40)))
     .addSubcommand(s => s.setName('codes').setDescription('Owner: make, list or delete gift codes')
@@ -286,7 +343,49 @@ async function handleCommand(i) {
     return i.reply({ flags: E, content: `⭐ Plus is on in **${i.guild.name}** ${until(me)}!${old ? ` (moved from **${old.name}**)` : ''}\nTry \`/plus branding\` to give the bot its own look here.` });
   }
 
-  if (sub === 'redeem') return i.reply({ flags: E, content: await redeem(i.user, i.options.getString('code')) });
+  if (sub === 'claim') {
+    const u = users()[i.user.id];
+    if (!u?.coins && !u?.xpTokens) return i.reply({ flags: E, content: 'You have no saved coins or 2x XP. Win them in creator missions or with codes.' });
+    const lines = await give(i.user, { ...(u.coins ? { coins: u.coins } : {}), ...(u.xpTokens ? { xp: u.xpTokens } : {}) }, i.guild);
+    u.coins = 0; u.xpTokens = 0; store.save();
+    return i.reply({ flags: E, content: `✅ Used here:\n${lines.map(l => `• ${l}`).join('\n')}` });
+  }
+
+  if (sub === 'myrole') {
+    const u = users()[i.user.id];
+    if (!u?.roleToken) return i.reply({ flags: E, content: 'You did not win your own role yet. It is a reward in creator missions and codes.' });
+    const g = support();
+    const member = g && await g.members.fetch(i.user.id).catch(() => null);
+    if (!member) return i.reply({ flags: E, content: 'Join the PixelBot support server first: https://discord.gg/' + INVITE });
+    const color = i.options.getString('color').trim();
+    if (!/^#?[0-9a-f]{6}$/i.test(color)) return i.reply({ flags: E, content: 'Color must look like #ff5c8a.' });
+    const name = i.options.getString('name').trim();
+    if (/@everyone|@here|admin|mod|staff|owner|pixelbot/i.test(name)) return i.reply({ flags: E, content: 'Pick another name for the role.' });
+    let r = u.roleId && g.roles.cache.get(u.roleId);
+    const hex = parseInt(color.replace('#', ''), 16);
+    if (r) await r.edit({ name, color: hex }).catch(() => {});
+    else { r = await g.roles.create({ name, color: hex, reason: `Own role reward for ${i.user.tag}` }).catch(() => null); if (r) { u.roleId = r.id; store.save(); } }
+    if (!r) return i.reply({ flags: E, content: 'Could not make the role. Try again later.' });
+    await member.roles.add(r).catch(() => {});
+    return i.reply({ flags: E, content: `🎨 Your role **${name}** is ready in the support server! Run this again any time to change it.` });
+  }
+
+  if (sub === 'feature') {
+    const u = users()[i.user.id];
+    if (!u?.featureTokens) return i.reply({ flags: E, content: 'You did not win a server shout-out yet. It is a reward in creator missions and codes.' });
+    if (!i.memberPermissions.has(P.ManageGuild)) return i.reply({ flags: E, content: 'You need Manage Server to feature this server.' });
+    const ch = await room('featured', '🌟・featured', false);
+    if (!ch) return i.reply({ flags: E, content: 'The featured room is not ready right now. Try again later.' });
+    const target = i.guild.systemChannel || i.guild.channels.cache.find(c => c.type === ChannelType.GuildText && c.permissionsFor(i.guild.members.me)?.has(P.CreateInstantInvite));
+    const inv = target && await i.guild.invites.create(target, { maxAge: 0, reason: 'PixelBot featured server' }).catch(() => null);
+    if (!inv) return i.reply({ flags: E, content: 'I could not make an invite for this server. Give me the Create Invite permission and try again.' });
+    u.featureTokens--; store.save();
+    await ch.send({ embeds: [new EmbedBuilder().setColor(GOLD).setTitle(`🌟 Featured: ${i.guild.name}`).setThumbnail(i.guild.iconURL())
+      .setDescription(`${i.guild.description || 'A great server that uses PixelBot!'}\n\n👥 **${i.guild.memberCount}** members\n🔗 ${inv.url}\n\nFeatured by ${i.user}`)], allowedMentions: { parse: [] } });
+    return i.reply({ flags: E, content: `📣 **${i.guild.name}** is now featured in ${ch}!` });
+  }
+
+  if (sub === 'redeem') return i.reply({ flags: E, content: await redeem(i.user, i.options.getString('code'), i.guild) });
 
   if (sub === 'codes') {
     if (!license.isOwner(i.user.id)) return i.reply({ flags: E, content: 'Only the bot owner can manage codes.' });
@@ -465,23 +564,21 @@ async function approve(id, views, why) {
   const p = prog(s.userId);
   p.approved++;
   const won = MISSIONS.filter(m => !(m.once && p.done.includes(m.id)) && (m.count ? p.approved >= m.count : (views ?? 0) >= m.views));
-  let u = users()[s.userId];
-  const gotCodes = [];
+  const user = await client.users.fetch(s.userId).catch(() => null);
+  const gotCodes = [], gotLines = [];
   for (const m of won) {
     p.done.push(m.id);
-    if (m.reward.days !== undefined) u = grant(s.userId, m.reward.days);
-    if (m.reward.creator) { u = users()[s.userId] ||= { until: Date.now(), guildId: null }; u.creator = true; }
-    if (m.reward.codes) gotCodes.push(...makeCodes(m.reward.codes[0], m.reward.codes[1], 1, s.userId).map(c => [c, m.reward.codes[0]]));
+    if (user) gotLines.push(...await give(user, m.reward, null));
+    for (const [t, n] of m.reward.codes || []) gotCodes.push(...makeCodes(t, n, 1, s.userId).map(c => [c, t]));
   }
   s.status = `approved${views != null ? ` (${views} views)` : ''}`; store.save();
   await syncRoles(s.userId);
-  const user = await client.users.fetch(s.userId).catch(() => null);
   const ch = await room('creators', CREATORS_CH, false, creatorsIntro);
   if (ch) await ch.send({ content: `🎬 New video from <@${s.userId}>!${won.length ? ` Missions done: ${won.map(m => `${m.emoji} ${m.name}`).join(', ')}` : ''} ⭐\n${s.link}`, allowedMentions: { users: [s.userId] } }).catch(() => {});
   if (user) {
     const lines = won.length ? won.map(m => `${m.emoji} **${m.name}** → ${rewardText(m.reward)}`).join('\n') : 'No new missions this time, but it counts toward the 📅 3 videos mission!';
-    const codeText = gotCodes.length ? `\n\n🎁 **Your codes to give to viewers or use in giveaways:**\n\`\`\`\n${gotCodes.map(([c, r]) => `${c}  (${REWARDS[r].name.replace('⭐ ', '')})`).join('\n')}\n\`\`\`See them any time with \`/creator codes\`.` : '';
-    const plusText = won.some(m => m.reward.days !== undefined) ? `\n\nYou have Plus ${until(users()[s.userId])}. Run \`/plus activate\` in your server.` : '';
+    const codeText = gotCodes.length ? `\n\n🎁 **Your codes to give to viewers or use in giveaways:**\n\`\`\`\n${gotCodes.map(([c, r]) => `${c}  (${REWARDS[r].short})`).join('\n')}\n\`\`\`See them any time with \`/creator codes\`.` : '';
+    const plusText = gotLines.length ? `\n\n**What you got:**\n${gotLines.map(l => `• ${l}`).join('\n')}` : '';
     user.send(`🎉 Your video about PixelBot was approved!\n${lines}${codeText}${plusText}`.slice(0, 2000)).catch(() => {});
   }
   console.log(`Creator video #${id} approved by ${why}: ${views ?? '?'} views, missions ${won.map(m => m.id).join(',') || 'none'}`);
@@ -518,7 +615,7 @@ async function handleButton(i) {
 }
 
 async function handleModal(i) {
-  if (i.customId === 'creator:redeemmodal') return i.reply({ flags: E, content: await redeem(i.user, i.fields.getTextInputValue('code')) });
+  if (i.customId === 'creator:redeemmodal') return i.reply({ flags: E, content: await redeem(i.user, i.fields.getTextInputValue('code'), i.guild) });
 }
 
 // After WAIT_DAYS the bot reads the views and gives the mission rewards by itself.
@@ -555,4 +652,4 @@ async function start(c) {
 
 const onMemberAdd = m => (m.guild.id === supportId && users()[m.id] ? syncRoles(m.id) : null);
 
-module.exports = { videoInfo, commands, handleCommand, handleButton, handleModal, start, onMemberAdd, isPlus, limit, PERKS };
+module.exports = { badgesOf, xpBoosted, thanksList, videoInfo, commands, handleCommand, handleButton, handleModal, start, onMemberAdd, isPlus, limit, PERKS };
