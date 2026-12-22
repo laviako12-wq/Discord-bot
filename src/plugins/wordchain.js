@@ -44,5 +44,5 @@ async function onMessage(msg) {
 module.exports = {
   key: 'wordchain',
   system: { name: 'Word Chain', emoji: '🔤', price: 2, desc: 'A channel game: each word starts with the last letter of the previous one. Records and no repeats.', commands: ['wordchain'], buttons: [] },
-  commands, handleCommand, onMessage,
+  commands, handleCommand, cfg, onMessage,
 };

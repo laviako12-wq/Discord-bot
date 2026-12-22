@@ -88,5 +88,5 @@ async function onMessageDelete(msg) {
 module.exports = {
   key: 'antiraid',
   system: { name: 'Anti-Raid', emoji: '🛡️', price: 4, desc: 'Detects join floods and auto locks the server, kicks very new accounts, one command lockdown and ghost ping alerts.', commands: ['antiraid'], buttons: [] },
-  commands, handleCommand, onMemberAdd, onMessageDelete,
+  commands, handleCommand, cfg, onMemberAdd, onMessageDelete,
 };

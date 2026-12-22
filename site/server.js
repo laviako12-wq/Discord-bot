@@ -1,10 +1,15 @@
-// Small static file server for public/. No dependencies.
+// Serves public/ and forwards /api/ to the bot. No dependencies.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const BOT_API = process.env.BOT_API; // the bot's private address, for example http://discord-bot.railway.internal:8081
+const SAFE = {
+  'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https://cdn.discordapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+};
 
 // Only the files that exist at startup can be served, so no request path ever reaches the disk.
 const files = new Map(fs.readdirSync(ROOT).map(name => [`/${name}`, {
@@ -12,11 +17,39 @@ const files = new Map(fs.readdirSync(ROOT).map(name => [`/${name}`, {
   type: `${TYPES[path.extname(name)] || 'application/octet-stream'}; charset=utf-8`,
 }]));
 files.set('/', files.get('/index.html'));
+files.set('/dashboard', files.get('/dashboard.html'));
+
+function fail(res, status, error) {
+  if (res.headersSent) return res.destroy();
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SAFE });
+  return res.end(JSON.stringify({ error }));
+}
+
+function forward(req, res) {
+  if (!BOT_API) return fail(res, 503, 'offline');
+  const { origin, host, cookie } = req.headers;
+  if (origin && origin.replace(/^https?:\/\//, '') !== host) return fail(res, 403, 'no-access');
+  // Railway puts the visitor's real address in x-real-ip; the bot uses it only to limit repeated requests
+  const headers = { 'x-client-ip': req.headers['x-real-ip'] || req.socket.remoteAddress };
+  if (cookie) headers.cookie = cookie;
+  for (const h of ['content-type', 'content-length', 'x-dashboard']) if (req.headers[h]) headers[h] = req.headers[h];
+  const up = http.request(new URL(req.url, BOT_API), { method: req.method, headers, timeout: 25000 }, r => {
+    const out = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SAFE };
+    if (r.headers['set-cookie']) out['Set-Cookie'] = r.headers['set-cookie'];
+    res.writeHead(r.statusCode, out);
+    r.pipe(res);
+  });
+  up.on('timeout', () => up.destroy(new Error('timeout')));
+  up.on('error', () => fail(res, 502, 'offline'));
+  res.on('close', () => up.destroy());
+  return req.pipe(up);
+}
 
 http.createServer((req, res) => {
+  if (/^\/api\/[\w/?=&%.+-]*$/.test(req.url)) return forward(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
   const file = files.get(req.url.split('?')[0]);
   if (!file) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
-  res.writeHead(200, { 'Content-Type': file.type, 'Content-Length': file.body.length, 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' });
-  res.end(req.method === 'HEAD' ? undefined : file.body);
+  res.writeHead(200, { 'Content-Type': file.type, 'Content-Length': file.body.length, 'Cache-Control': 'public, max-age=300', ...SAFE });
+  return res.end(req.method === 'HEAD' ? undefined : file.body);
 }).listen(process.env.PORT || 3000, () => console.log('Website is up'));

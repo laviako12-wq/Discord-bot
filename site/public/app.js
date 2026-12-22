@@ -1,19 +1,18 @@
 {
-  const { systems, templates, bundle } = window.BOT_DATA;
+  const { systems, templates } = window.BOT_DATA;
   const { SITE, GROUPS, HE, TEMPLATE_HE } = window;
   const $ = s => document.querySelector(s);
   const all = s => document.querySelectorAll(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const premium = systems.filter(s => s.premium);
   const free = systems.filter(s => !s.premium);
-  const low = Math.min(...premium.map(s => s.price));
   let lang = 'he';
   let template = templates[0];
   let filter = 'all';
 
   const TEXT = {
-    he: { title: 'בוט דיסקורד', count: (c, r) => `${c} חדרים ו-${r} רולים`, search: 'חיפוש מערכת', all: 'הכל', none: 'לא נמצאה מערכת כזאת.', every: 'כל מה שבחינם', price: `$${bundle} לכל מערכות ה-Premium, או מערכת אחת החל מ-$${low}`, other: 'English' },
-    en: { title: 'Discord bot', count: (c, r) => `${c} channels and ${r} roles`, search: 'Search systems', all: 'All', none: 'No system matches that.', every: 'Everything in Free', price: `$${bundle} for every Premium system, or single systems from $${low}`, other: 'עברית' },
+    he: { title: 'בוט דיסקורד', count: (c, r) => `${c} חדרים ו-${r} רולים`, search: 'חיפוש מערכת', all: 'הכל', none: 'לא נמצאה מערכת כזאת.', every: 'כל מה שבחינם', other: 'English' },
+    en: { title: 'Discord bot', count: (c, r) => `${c} channels and ${r} roles`, search: 'Search systems', all: 'All', none: 'No system matches that.', every: 'Everything in Free', other: 'עברית' },
   };
   const desc = s => (lang === 'he' ? HE[s.key] : s.en);
 
@@ -38,24 +37,24 @@
   }
 
   function drawFilters() {
-    const items = [['all', TEXT[lang].all], ...GROUPS.map((g, i) => [String(i), g[lang]]), ...(premium.length ? [['premium', 'Premium']] : [])];
+    const items = [['all', TEXT[lang].all], ...GROUPS.map((g, i) => [String(i), g[lang]])];
     $('#filters').innerHTML = items.map(([k, label]) => `<button type="button" data-k="${k}" aria-pressed="${k === filter}">${esc(label)}</button>`).join('');
   }
 
   function drawList() {
     const q = $('#q').value.trim().toLowerCase();
-    const shown = systems.filter(s => (filter === 'all' || (filter === 'premium' ? s.premium : GROUPS[filter].keys.includes(s.key)))
+    const shown = systems.filter(s => (filter === 'all' || GROUPS[filter].keys.includes(s.key))
       && `/${s.command} ${s.name} ${s.en} ${HE[s.key]}`.toLowerCase().includes(q));
-    $('#list').innerHTML = shown.map(s => `<article class="sys"><svg viewBox="0 0 24 24" aria-hidden="true">${window.ICONS[s.key] || '<circle cx="12" cy="12" r="4"/>'}</svg><div><h3><bdi>${esc(s.name)}</bdi><code>/${esc(s.command)}</code>${s.premium ? `<span class="tag">Premium $${s.price}</span>` : ''}</h3><p>${esc(desc(s))}</p></div></article>`).join('');
+    $('#list').innerHTML = shown.map(s => `<article class="sys"><svg viewBox="0 0 24 24" aria-hidden="true">${window.ICONS[s.key] || '<circle cx="12" cy="12" r="4"/>'}</svg><div><h3><bdi>${esc(s.name)}</bdi><code>/${esc(s.command)}</code>${s.premium ? `<span class="tag">$${s.price}</span>` : ''}</h3><p>${esc(desc(s))}</p></div></article>`).join('');
     $('#none').textContent = shown.length ? '' : TEXT[lang].none;
   }
 
   function drawPlans() {
     $('#premium').hidden = !premium.length;
     all('a[href="#premium"]').forEach(a => { a.hidden = !premium.length; });
-    $('#free').innerHTML = free.map(s => `<li>${esc(s.name)}</li>`).join('');
-    $('#pro').innerHTML = `<li><b>${TEXT[lang].every}</b></li>${premium.map(s => `<li><b><bdi>${esc(s.name)}</bdi></b>${esc(desc(s))}</li>`).join('')}`;
-    $('#price').textContent = TEXT[lang].price;
+    $('#free').innerHTML = free.map(s => `<li><bdi>${esc(s.name)}</bdi></li>`).join('');
+    $('#pro').innerHTML = `<li><b>${TEXT[lang].every}</b></li>${premium.map(s => `<li>${esc(desc(s))}</li>`).join('')}`;
+    all('[data-price]').forEach(el => { el.textContent = premium.map(s => `$${s.price}`).join(' + '); });
   }
 
   function setLang(next) {

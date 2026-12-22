@@ -46,7 +46,7 @@ window.BOT_DATA = {
    "name": "Server Stats",
    "en": "Live counter channels at the top of the server: members, humans, bots, boosts, channels and roles.",
    "command": "stats",
-   "premium": true,
+   "premium": false,
    "price": 3
   },
   {
@@ -78,7 +78,7 @@ window.BOT_DATA = {
    "name": "Forms",
    "en": "Application forms with up to 5 questions, staff review with accept/deny and DM results.",
    "command": "form",
-   "premium": true,
+   "premium": false,
    "price": 4
   },
   {
@@ -86,7 +86,7 @@ window.BOT_DATA = {
    "name": "Staff Management",
    "en": "Staff shifts with on duty / break buttons and weekly leaderboard, infractions, promotions and leave of absence requests.",
    "command": "staff",
-   "premium": true,
+   "premium": false,
    "price": 5
   },
   {
@@ -102,7 +102,7 @@ window.BOT_DATA = {
    "name": "Economy",
    "en": "Server coins earned by chatting, voice, daily, work and games. Pay, leaderboard, item shop with roles, and paying store orders with coins.",
    "command": "economy",
-   "premium": true,
+   "premium": false,
    "price": 6
   },
   {
@@ -158,7 +158,7 @@ window.BOT_DATA = {
    "name": "Confessions",
    "en": "Anonymous confessions with a button, numbering, cooldown, bans and a private staff log.",
    "command": "confess",
-   "premium": true,
+   "premium": false,
    "price": 2
   },
   {
@@ -166,7 +166,7 @@ window.BOT_DATA = {
    "name": "Store & Orders",
    "en": "Sell products: product panel, buy button, private order channel, payment instructions and paid/cancel buttons.",
    "command": "shop",
-   "premium": true,
+   "premium": false,
    "price": 8
   },
   {
@@ -174,7 +174,7 @@ window.BOT_DATA = {
    "name": "ER:LC Integration",
    "en": "Connect your ER:LC server with its API key: live status, players, staff, logs feed, mod calls, in-game commands, SSU/SSD and session votes.",
    "command": "erlc",
-   "premium": true,
+   "premium": false,
    "price": 8
   },
   {
@@ -182,7 +182,7 @@ window.BOT_DATA = {
    "name": "Temp Voice",
    "en": "Join to Create: members get their own voice channel and can rename, lock, hide, limit and kick. Deleted when empty.",
    "command": "voice",
-   "premium": true,
+   "premium": false,
    "price": 4
   },
   {
@@ -190,7 +190,7 @@ window.BOT_DATA = {
    "name": "Invite Tracker",
    "en": "Tracks who invited each member, counts real, left and fake invites, leaderboard and join messages.",
    "command": "invites",
-   "premium": true,
+   "premium": false,
    "price": 4
   },
   {
@@ -934,6 +934,5 @@ window.BOT_DATA = {
     }
    ]
   }
- ],
- "bundle": 68
+ ]
 };

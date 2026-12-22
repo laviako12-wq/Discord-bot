@@ -60,5 +60,5 @@ async function handleButton(i) {
 module.exports = {
   key: 'reports',
   system: { name: 'Reports', emoji: '🚩', price: 2, desc: 'Members report users with a reason and screenshot. Staff handle it with buttons and the reporter gets a DM.', commands: ['report'], buttons: ['report'] },
-  commands, handleCommand, handleButton,
+  commands, handleCommand, cfg, handleButton,
 };

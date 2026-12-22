@@ -29,10 +29,11 @@ function get(guildId) {
   return l;
 }
 
-// Free systems for everyone, plus the Premium systems this server bought
+// Free systems for everyone, plus the Premium systems this server bought, minus what its managers turned off in the dashboard
 function enabledSystems(guild) {
   const bought = get(guild.id)?.systems || [];
-  return [...new Set([...sysmod().FREE, ...bought])];
+  const off = store.db.guilds[guild.id]?.off || [];
+  return [...new Set([...sysmod().FREE, ...bought])].filter(k => !off.includes(k));
 }
 
 const has = (guild, system) => enabledSystems(guild).includes(system);

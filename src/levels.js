@@ -84,4 +84,4 @@ async function handleCommand(interaction) {
   }
 }
 
-module.exports = { commands, handleCommand, onMessage };
+module.exports = { commands, handleCommand, onMessage, data };

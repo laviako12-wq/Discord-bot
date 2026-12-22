@@ -49,5 +49,5 @@ function start(client, enabled) {
 module.exports = {
   key: 'bump',
   system: { name: 'Bump Reminder', emoji: '🔼', price: 1, desc: 'Reminds the server to bump on Disboard every 2 hours, thanks bumpers and keeps a leaderboard.', commands: ['bumpreminder'], buttons: [] },
-  commands, handleCommand, onBotMessage, start,
+  commands, handleCommand, cfg, onBotMessage, start,
 };

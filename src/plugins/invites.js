@@ -112,5 +112,5 @@ async function start(client, enabled) {
 module.exports = {
   key: 'invites',
   system: { name: 'Invite Tracker', emoji: '📨', price: 4, desc: 'Tracks who invited each member, counts real, left and fake invites, leaderboard and join messages.', commands: ['invites'], buttons: [] },
-  commands, handleCommand, onMemberAdd, onMemberRemove, onInviteCreate: onInviteChange, onInviteDelete: onInviteChange, start,
+  commands, handleCommand, cfg, onMemberAdd, onMemberRemove, onInviteCreate: onInviteChange, onInviteDelete: onInviteChange, start,
 };
