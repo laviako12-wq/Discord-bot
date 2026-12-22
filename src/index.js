@@ -71,6 +71,7 @@ client.once(Events.ClientReady, async c => {
   reminders.startTimer(c);
   panel.refresh(c).catch(() => {});
   require('./backup').start(c);
+  require('./plus').start(c).catch(e => console.error('Plus error:', e));
   require('./partner').start(c).catch(e => console.error('Partner reward error:', e));
   for (const p of plugins) if (p.start) Promise.resolve(p.start(c, g => license.has(g, p.key))).catch(e => console.error(`${p.key} start error:`, e));
   economy.startVoiceTimer(c, g => license.has(g, 'economy'));
@@ -80,6 +81,7 @@ client.once(Events.ClientReady, async c => {
 
 client.on(Events.GuildCreate, guild => { registry.syncGuild(guild); require('./partner').onGuildCreate(guild).catch(e => console.error('Partner reward error:', e)); });
 client.on(Events.GuildDelete, guild => require('./partner').onGuildDelete(guild).catch(e => console.error('Partner reward error:', e)));
+client.on(Events.GuildMemberAdd, m => Promise.resolve(require('./plus').onMemberAdd(m)).catch(() => {}));
 client.on(Events.GuildMemberAdd, m => require('./partner').onMemberAdd(m).catch(e => console.error('Partner reward error:', e)));
 
 // ---------- Events (each one only runs when the server has that system) ----------
@@ -187,6 +189,7 @@ const COMMANDS = {
   config: require('./configcmd').handleCommand, setup: builder.handleInteraction, 'update-server': builder.handleInteraction, form: forms.handleCommand, settings: settings.handleCommand,
   owner: owner.handleCommand, pricing: owner.handleCommand, rolepanel: buttonroles.handleCommand,
   autoresponse: autoresponder.handleCommand, remind: reminders.handleCommand, reminders: reminders.handleCommand,
+  plus: require('./plus').handleCommand, creator: require('./plus').handleCommand,
   shop: shop.handleCommand, rank: levels.handleCommand, levels: levels.handleCommand, levelrole: levels.handleCommand,
 };
 for (const n of SYSTEMS.moderation.commands) COMMANDS[n] = moderation.handleCommand;
@@ -207,7 +210,7 @@ const AUTOCOMPLETE = { form: forms.autocomplete, owner: owner.autocomplete, eco:
 const BUTTONS = {
   ticket: tickets.handleButton, giveaway: giveaways.join, setup: builder.handleInteraction, verify: builder.handleInteraction,
   selfrole: builder.handleInteraction, form: forms.handleButton, vote: extras.handleButton, game: games.handleButton,
-  rr: buttonroles.handleButton, shop: shop.handleButton, lic: panel.handleButton,
+  rr: buttonroles.handleButton, shop: shop.handleButton, lic: panel.handleButton, creator: require('./plus').handleButton,
 };
 for (const p of plugins) if (p.handleButton) for (const b of p.system.buttons) BUTTONS[b] = p.handleButton;
 
@@ -223,6 +226,7 @@ function allowed(interaction) {
   }
   const prefix = interaction.customId.split(':')[0];
   if (prefix === 'lic') return license.isOwnerGuild(guild);
+  if (prefix === 'creator') return true; // review buttons check for the owner themselves
   if (prefix === 'help' || prefix === 'cfg' || prefix === 'menu') return true;
   const sys = BUTTON_TO_SYSTEM[prefix];
   return !!sys && license.has(guild, sys);

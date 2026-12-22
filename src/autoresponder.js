@@ -28,7 +28,8 @@ async function handleCommand(interaction) {
   const sub = interaction.options.getSubcommand();
   const all = list(interaction.guildId);
   if (sub === 'add') {
-    if (Object.keys(all).length >= 50) return interaction.reply({ flags: E, content: 'Maximum 50 auto responses.' });
+    const max = require('./plus').limit(interaction.guild, 50, 150);
+    if (Object.keys(all).length >= max) return interaction.reply({ flags: E, content: `Maximum ${max} auto responses.${max === 50 ? ' ⭐ Plus servers get 150.' : ''}` });
     const t = interaction.options.getString('trigger').toLowerCase();
     all[t] = { response: interaction.options.getString('response'), match: interaction.options.getString('match') || 'contains' };
     store.save();

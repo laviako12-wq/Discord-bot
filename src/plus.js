@@ -1,0 +1,318 @@
+// PixelBot Plus and the creator program. Plus only adds extras; everything free stays free.
+// Plus belongs to a user and is switched on for one server with /plus activate.
+// Creators send a video with /creator submit; the owner rewards it with buttons in the support server.
+const {
+  SlashCommandBuilder, PermissionFlagsBits: P, EmbedBuilder, MessageFlags, ChannelType, AttachmentBuilder,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle,
+} = require('discord.js');
+const store = require('./storage');
+const license = require('./license');
+
+const E = MessageFlags.Ephemeral;
+const GOLD = 0xffc83d, PINK = 0xff5c8a;
+const DAY = 864e5;
+const PLUS_ROLE = '⭐ Plus', CREATOR_ROLE = '🎬 Creator';
+const REVIEW_CH = '🔒・creator-review', CREATORS_CH = '🎬・creators';
+const SITE = process.env.SITE_URL || 'https://website-production-d05c1984.up.railway.app/';
+const INVITE = process.env.SUPPORT_INVITE || 'Xbbe2rG8Yp';
+let supportId = process.env.SUPPORT_GUILD_ID || null;
+let client = null;
+
+// Rewards by views. days 0 = forever.
+const TIERS = {
+  t1: { label: '500+ views', days: 30, creator: false, text: '1 month of Plus' },
+  t2: { label: '5,000+ views', days: 90, creator: true, text: '3 months of Plus + 🎬 Creator role' },
+  t3: { label: '25,000+ views', days: 0, creator: true, text: 'Plus forever + 🎬 Creator role' },
+};
+
+const data = () => (store.db.plus ||= { users: {}, subs: {}, next: 1, channels: {} });
+const users = () => data().users; // userId -> { until (0 = forever), guildId }
+const active = u => !!u && (u.until === 0 || u.until > Date.now());
+
+function isPlus(guild) {
+  if (!guild) return false;
+  if (license.isOwnerGuild(guild)) return true;
+  return Object.values(users()).some(u => u.guildId === guild.id && active(u));
+}
+// Higher limits for Plus servers
+const limit = (guildOrId, free, plus) => {
+  const g = typeof guildOrId === 'string' ? client?.guilds.cache.get(guildOrId) : guildOrId;
+  return isPlus(g) ? plus : free;
+};
+
+const until = u => (u.until === 0 ? 'forever' : `until <t:${Math.floor(u.until / 1000)}:D>`);
+
+// Add days of Plus to a user (0 = forever). Returns the user's entry.
+function grant(userId, days) {
+  const u = users()[userId] ||= { until: Date.now(), guildId: null };
+  if (days === 0) u.until = 0;
+  else if (u.until !== 0) u.until = Math.max(u.until, Date.now()) + days * DAY;
+  store.save();
+  return u;
+}
+
+// ---------- Support server helpers ----------
+const support = () => supportId && client?.guilds.cache.get(supportId);
+
+async function role(g, name, color) {
+  let r = g.roles.cache.find(x => x.name === name);
+  if (!r) r = await g.roles.create({ name, color, hoist: true, reason: 'PixelBot Plus / creator program' }).catch(e => (console.error(`Role ${name} create failed:`, e.message), null));
+  return r;
+}
+
+// Make (once) a channel in the support server. Hidden = only admins see it. Else read-only for everyone.
+async function room(key, name, hidden, intro) {
+  const g = support();
+  if (!g) return null;
+  let ch = g.channels.cache.get(data().channels[key]) || g.channels.cache.find(c => c.name === name && c.type === ChannelType.GuildText);
+  if (!ch) {
+    ch = await g.channels.create({
+      name, type: ChannelType.GuildText,
+      permissionOverwrites: [
+        { id: g.roles.everyone.id, deny: hidden ? [P.ViewChannel] : [P.SendMessages, P.CreatePublicThreads, P.CreatePrivateThreads] },
+        { id: client.user.id, allow: [P.ViewChannel, P.SendMessages, P.EmbedLinks] },
+      ],
+      reason: 'Creator program room',
+    }).catch(e => (console.error(`Room ${name} create failed:`, e.message), null));
+    if (!ch) return null;
+    if (intro) await ch.send(intro()).catch(() => {});
+  }
+  data().channels[key] = ch.id; store.save();
+  return ch;
+}
+
+const creatorsIntro = () => ({
+  embeds: [new EmbedBuilder().setColor(PINK).setTitle('🎬 PixelBot Creator Program')
+    .setDescription([
+      'Make a video about **PixelBot** (YouTube, TikTok, Shorts, Reels...) and win **PixelBot Plus**!',
+      '',
+      '**How to join**',
+      '1️⃣ Make a video that shows PixelBot',
+      '2️⃣ Send it with `/creator submit`',
+      '3️⃣ We check the views and send your reward',
+      '',
+      '**Rewards**',
+      ...Object.values(TIERS).map(t => `• **${t.label}** → ${t.text}`),
+      '',
+      'Approved videos are shared here. ⭐',
+    ].join('\n'))],
+  components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Add PixelBot').setEmoji('➕').setURL(SITE))],
+});
+
+// Give or take the Plus and Creator roles in the support server
+async function syncRoles(userId) {
+  const g = support();
+  if (!g) return;
+  const m = await g.members.fetch(userId).catch(() => null);
+  if (!m || m.user.bot) return;
+  const u = users()[userId];
+  const plusR = await role(g, PLUS_ROLE, GOLD);
+  if (plusR) {
+    if (active(u) && !m.roles.cache.has(plusR.id)) await m.roles.add(plusR).catch(() => {});
+    if (!active(u) && m.roles.cache.has(plusR.id)) await m.roles.remove(plusR).catch(() => {});
+  }
+  if (u?.creator) { const cr = await role(g, CREATOR_ROLE, PINK); if (cr && !m.roles.cache.has(cr.id)) await m.roles.add(cr).catch(() => {}); }
+}
+
+// ---------- Server backup (Plus) ----------
+function snapshot(guild) {
+  return {
+    at: Date.now(),
+    roles: guild.roles.cache.filter(r => !r.managed && r.id !== guild.id).sort((a, b) => b.position - a.position)
+      .map(r => ({ name: r.name, color: r.color, hoist: r.hoist, mentionable: r.mentionable, permissions: r.permissions.bitfield.toString() })),
+    channels: guild.channels.cache.filter(c => [ChannelType.GuildCategory, ChannelType.GuildText, ChannelType.GuildVoice, ChannelType.GuildAnnouncement, ChannelType.GuildForum].includes(c.type))
+      .sort((a, b) => a.rawPosition - b.rawPosition)
+      .map(c => ({ name: c.name, type: c.type, parent: c.parent?.name || null, topic: c.topic || null })),
+  };
+}
+
+async function backupAll() {
+  for (const g of client.guilds.cache.values()) {
+    if (!isPlus(g)) continue;
+    store.guild(g.id).plusBackup = snapshot(g);
+  }
+  store.save();
+}
+
+// Re-create roles and channels from the backup that are missing now (matched by name). Nothing is deleted.
+async function restore(guild) {
+  const b = store.guild(guild.id).plusBackup;
+  if (!b) return null;
+  let roles = 0, chans = 0;
+  for (const r of b.roles) {
+    if (guild.roles.cache.some(x => x.name === r.name)) continue;
+    if (await guild.roles.create({ name: r.name, color: r.color, hoist: r.hoist, mentionable: r.mentionable, permissions: BigInt(r.permissions), reason: 'Plus backup restore' }).catch(() => null)) roles++;
+  }
+  const find = (name, type) => guild.channels.cache.find(c => c.name === name && c.type === type);
+  for (const c of b.channels.filter(x => x.type === ChannelType.GuildCategory)) {
+    if (find(c.name, c.type)) continue;
+    if (await guild.channels.create({ name: c.name, type: c.type, reason: 'Plus backup restore' }).catch(() => null)) chans++;
+  }
+  for (const c of b.channels.filter(x => x.type !== ChannelType.GuildCategory)) {
+    if (find(c.name, c.type)) continue;
+    const parent = c.parent ? find(c.parent, ChannelType.GuildCategory) : null;
+    if (await guild.channels.create({ name: c.name, type: c.type, parent: parent?.id, topic: c.topic || undefined, reason: 'Plus backup restore' }).catch(() => null)) chans++;
+  }
+  return { roles, chans, at: b.at };
+}
+
+// ---------- Commands ----------
+const commands = [
+  new SlashCommandBuilder().setName('plus').setDescription('⭐ PixelBot Plus')
+    .addSubcommand(s => s.setName('status').setDescription('What Plus gives and who has it here'))
+    .addSubcommand(s => s.setName('activate').setDescription('Use your Plus in this server'))
+    .addSubcommand(s => s.setName('branding').setDescription('Give the bot its own name and picture in this server (Plus)')
+      .addStringOption(o => o.setName('name').setDescription('Bot name in this server').setMaxLength(32))
+      .addAttachmentOption(o => o.setName('avatar').setDescription('Bot picture in this server'))
+      .addAttachmentOption(o => o.setName('banner').setDescription('Bot banner in this server'))
+      .addBooleanOption(o => o.setName('reset').setDescription('Back to the normal PixelBot look')))
+    .addSubcommand(s => s.setName('backup').setDescription('Daily backup of roles and channels (Plus)')
+      .addStringOption(o => o.setName('action').setDescription('What to do').setRequired(true).addChoices(
+        { name: 'Save a backup now', value: 'now' }, { name: 'Get the backup file', value: 'file' }, { name: 'Bring back missing roles and channels', value: 'restore' })))
+    .addSubcommand(s => s.setName('give').setDescription('Owner: give or remove Plus')
+      .addUserOption(o => o.setName('user').setDescription('User').setRequired(true))
+      .addStringOption(o => o.setName('time').setDescription('How long').setRequired(true).addChoices(
+        { name: '1 month', value: '30' }, { name: '3 months', value: '90' }, { name: '1 year', value: '365' }, { name: 'Forever', value: '0' }, { name: 'Remove', value: 'remove' }))),
+  new SlashCommandBuilder().setName('creator').setDescription('🎬 Creator program: make a video, win Plus')
+    .addSubcommand(s => s.setName('info').setDescription('How the creator program works'))
+    .addSubcommand(s => s.setName('submit').setDescription('Send your video about PixelBot')
+      .addStringOption(o => o.setName('link').setDescription('Link to your video').setRequired(true).setMaxLength(300))
+      .addStringOption(o => o.setName('note').setDescription('Anything to add (optional)').setMaxLength(300))),
+].map(c => c.toJSON());
+
+const PERKS = [
+  '🎨 **Your own bot look**: a name, picture and banner for the bot in your server (`/plus branding`)',
+  '📈 **Higher limits**: 25 YouTube channels, 150 auto responses, 500 tags',
+  '💾 **Daily backup** of roles and channels, and bring back what was deleted (`/plus backup`)',
+  '🚀 **New systems first** and faster support',
+  `⭐ **The ${PLUS_ROLE} role** in the support server`,
+].join('\n');
+
+async function handleCommand(i) {
+  const sub = i.options.getSubcommand();
+  if (i.commandName === 'creator') return creator(i, sub);
+  const me = users()[i.user.id];
+
+  if (sub === 'status') {
+    const holder = Object.entries(users()).find(([, u]) => u.guildId === i.guildId && active(u));
+    const here = license.isOwnerGuild(i.guild) ? '✅ This server has Plus (owner server).' : holder ? `✅ This server has Plus from <@${holder[0]}>, ${until(holder[1])}.` : '❌ This server does not have Plus.';
+    const mine = active(me) ? `You have Plus ${until(me)}${me.guildId ? `, used in **${client.guilds.cache.get(me.guildId)?.name || 'a server'}**` : ', not used yet. Run `/plus activate` in your server.'}` : 'You do not have Plus. Get it free with the creator program: `/creator info`';
+    return i.reply({ flags: E, embeds: [new EmbedBuilder().setColor(GOLD).setTitle('⭐ PixelBot Plus').setDescription(`Everything in PixelBot stays free. Plus adds extras:\n\n${PERKS}\n\n${here}\n${mine}`)], allowedMentions: { parse: [] } });
+  }
+
+  if (sub === 'activate') {
+    if (!active(me)) return i.reply({ flags: E, content: 'You do not have Plus yet. Get it with the creator program: `/creator info`' });
+    if (!i.memberPermissions.has(P.ManageGuild)) return i.reply({ flags: E, content: 'You need Manage Server here to use your Plus in this server.' });
+    const old = me.guildId && me.guildId !== i.guildId ? client.guilds.cache.get(me.guildId) : null;
+    me.guildId = i.guildId; store.save();
+    store.guild(i.guildId).plusBackup = snapshot(i.guild); store.save();
+    return i.reply({ flags: E, content: `⭐ Plus is on in **${i.guild.name}** ${until(me)}!${old ? ` (moved from **${old.name}**)` : ''}\nTry \`/plus branding\` to give the bot its own look here.` });
+  }
+
+  if (sub === 'give') {
+    if (!license.isOwner(i.user.id)) return i.reply({ flags: E, content: 'Only the bot owner can give Plus.' });
+    const user = i.options.getUser('user'), t = i.options.getString('time');
+    if (t === 'remove') { if (users()[user.id]) users()[user.id].until = 1; store.save(); await syncRoles(user.id); return i.reply({ flags: E, content: `Removed Plus from ${user}.`, allowedMentions: { parse: [] } }); }
+    const u = grant(user.id, Number(t));
+    await syncRoles(user.id);
+    user.send(`⭐ You got **PixelBot Plus** ${until(u)}! Run \`/plus activate\` in your server to use it.`).catch(() => {});
+    return i.reply({ flags: E, content: `⭐ ${user} has Plus ${until(u)}.`, allowedMentions: { parse: [] } });
+  }
+
+  // Plus-only from here
+  if (!isPlus(i.guild)) return i.reply({ flags: E, content: '⭐ This is a Plus feature. See `/plus status`.' });
+  if (!i.memberPermissions.has(P.ManageGuild)) return i.reply({ flags: E, content: 'You need Manage Server.' });
+
+  if (sub === 'branding') {
+    const reset = i.options.getBoolean('reset');
+    const name = i.options.getString('name'), av = i.options.getAttachment('avatar'), bn = i.options.getAttachment('banner');
+    const img = a => a && /^image\//.test(a.contentType || '') ? a.url : null;
+    if (!reset && !name && !av && !bn) return i.reply({ flags: E, content: 'Give a name, an avatar or a banner (or reset).' });
+    if ((av && !img(av)) || (bn && !img(bn))) return i.reply({ flags: E, content: 'Avatar and banner must be pictures.' });
+    await i.deferReply({ flags: E });
+    const opts = reset ? { nick: null, avatar: null, banner: null } : { ...(name ? { nick: name } : {}), ...(av ? { avatar: img(av) } : {}), ...(bn ? { banner: img(bn) } : {}) };
+    try {
+      await i.guild.members.editMe({ ...opts, reason: `Plus branding by ${i.user.tag}` });
+      return i.editReply(reset ? '✅ Back to the normal PixelBot look.' : '🎨 Done! The bot has its new look in this server. (Discord can take a minute to show it.)');
+    } catch (e) {
+      return i.editReply(`Could not change it: ${e.message}`);
+    }
+  }
+
+  if (sub === 'backup') {
+    const a = i.options.getString('action');
+    if (a === 'now') { store.guild(i.guildId).plusBackup = snapshot(i.guild); store.save(); const b = store.guild(i.guildId).plusBackup; return i.reply({ flags: E, content: `💾 Saved: ${b.roles.length} roles and ${b.channels.length} channels. A new backup is also saved every day.` }); }
+    const b = store.guild(i.guildId).plusBackup;
+    if (!b) return i.reply({ flags: E, content: 'No backup yet. Use **Save a backup now**.' });
+    if (a === 'file') return i.reply({ flags: E, content: `💾 Backup from <t:${Math.floor(b.at / 1000)}:f>`, files: [new AttachmentBuilder(Buffer.from(JSON.stringify(b, null, 1)), { name: `server-backup_${i.guild.name.replace(/[^\w-]+/g, '_')}.json` })] });
+    await i.deferReply({ flags: E });
+    const r = await restore(i.guild);
+    return i.editReply(`♻️ Brought back ${r.roles} roles and ${r.chans} channels from the backup of <t:${Math.floor(r.at / 1000)}:f>. Nothing was deleted.`);
+  }
+}
+
+// ---------- Creator program ----------
+async function creator(i, sub) {
+  if (sub === 'info') return i.reply({ flags: E, ...creatorsIntro() });
+  const link = i.options.getString('link').trim(), note = i.options.getString('note') || '';
+  if (!/^https?:\/\/\S+$/i.test(link)) return i.reply({ flags: E, content: 'That does not look like a link. Paste the full video link (https://...).' });
+  const subs = data().subs;
+  if (Object.values(subs).some(s => s.userId === i.user.id && s.status === 'pending')) return i.reply({ flags: E, content: '⏳ You already have a video waiting for review. You can send another one after it is checked.' });
+  if (Object.values(subs).some(s => s.link === link && s.status !== 'denied')) return i.reply({ flags: E, content: 'This video was already sent.' });
+  const ch = await room('review', REVIEW_CH, true);
+  if (!ch) return i.reply({ flags: E, content: 'The creator program is not ready right now. Try again later.' });
+  const id = String(data().next++);
+  subs[id] = { userId: i.user.id, link, note, status: 'pending', at: Date.now(), guildId: i.guildId };
+  store.save();
+  await ch.send({
+    content: link,
+    embeds: [new EmbedBuilder().setColor(PINK).setTitle(`🎬 New creator video #${id}`)
+      .setDescription(`**From:** ${i.user} (${i.user.tag})\n**Server:** ${i.guild.name}\n**Link:** ${link}${note ? `\n**Note:** ${note}` : ''}\n\nCheck the views, then pick a reward:`)
+      .setTimestamp()],
+    components: [new ActionRowBuilder().addComponents(
+      ...Object.entries(TIERS).map(([k, t]) => new ButtonBuilder().setCustomId(`creator:${k}:${id}`).setLabel(t.label).setStyle(ButtonStyle.Success)),
+      new ButtonBuilder().setCustomId(`creator:deny:${id}`).setLabel('Deny').setStyle(ButtonStyle.Danger))],
+    allowedMentions: { parse: [] },
+  });
+  return i.reply({ flags: E, content: '✅ Thanks! Your video was sent for review. You will get a DM when it is checked.' });
+}
+
+async function handleButton(i) {
+  const [, tier, id] = i.customId.split(':');
+  if (!license.isOwner(i.user.id)) return i.reply({ flags: E, content: 'Only the bot owner can review videos.' });
+  const s = data().subs[id];
+  if (!s) return i.reply({ flags: E, content: 'This video is not in the list anymore.' });
+  if (s.status !== 'pending') return i.reply({ flags: E, content: `Already checked (${s.status}).` });
+  const user = await client.users.fetch(s.userId).catch(() => null);
+  const old = i.message.embeds[0];
+  if (tier === 'deny') {
+    s.status = 'denied'; store.save();
+    user?.send(`🎬 Thanks for your video about PixelBot! This time it did not get a reward (${s.link}). Keep going, you can send another one with \`/creator submit\`.`).catch(() => {});
+    return i.update({ embeds: [EmbedBuilder.from(old).setColor(0x777777).setFooter({ text: `Denied by ${i.user.tag}` })], components: [] });
+  }
+  const t = TIERS[tier];
+  const u = grant(s.userId, t.days);
+  if (t.creator) u.creator = true;
+  s.status = `approved: ${t.label}`; store.save();
+  await syncRoles(s.userId);
+  const ch = await room('creators', CREATORS_CH, false, creatorsIntro);
+  if (ch) await ch.send({ content: `🎬 New video from <@${s.userId}>! Reward: **${t.text}** ⭐\n${s.link}`, allowedMentions: { users: [s.userId] } }).catch(() => {});
+  user?.send(`🎉 Your video about PixelBot was approved! You got **${t.text}** (${until(u)}).\nRun \`/plus activate\` in your server to use Plus. Thank you! ⭐`).catch(() => {});
+  return i.update({ embeds: [EmbedBuilder.from(old).setColor(0x2ecc71).setFooter({ text: `Approved: ${t.label} by ${i.user.tag}` })], components: [] });
+}
+
+// ---------- Start ----------
+async function start(c) {
+  client = c;
+  if (!supportId) supportId = (await c.fetchInvite(INVITE).catch(() => null))?.guild?.id || null;
+  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); }
+  console.log(`Plus on: ${Object.values(users()).filter(active).length} users with Plus`);
+  await backupAll().catch(e => console.error('Plus backup error:', e));
+  setInterval(() => backupAll().catch(e => console.error('Plus backup error:', e)), DAY);
+  // Expired Plus loses its support role
+  setInterval(async () => { for (const id of Object.keys(users())) await syncRoles(id).catch(() => {}); }, 6 * 36e5);
+}
+
+const onMemberAdd = m => (m.guild.id === supportId && users()[m.id] ? syncRoles(m.id) : null);
+
+module.exports = { commands, handleCommand, handleButton, start, onMemberAdd, isPlus, limit, PERKS };
