@@ -87,5 +87,5 @@ function start(client, enabled) {
 module.exports = {
   key: 'birthdays',
   system: { name: 'Birthdays', emoji: '🎂', price: 2, desc: 'Members save their birthday. The bot wishes them in a channel and gives a birthday role for the day.', commands: ['birthday'], buttons: [] },
-  commands, handleCommand, start,
+  commands, handleCommand, cfg, start,
 };

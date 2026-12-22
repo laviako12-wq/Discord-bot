@@ -116,5 +116,21 @@ The bot calls the official PRC API (`https://api.erlc.gg/v2`) once a minute per 
 ## One command per system
 Every system has one slash command that opens a menu (for example `/giveaway` → Start, End, Reroll, List). Picking an action runs it, or opens a form with member, channel and role pickers for what it needs. Members only see the actions they have permission for. Under the hood each action calls the old command handler (`src/menus.js`), so the old subcommand definitions are still the source of every action. This keeps the bot at about 55 commands per server instead of 99.
 
+## Website
+
+`site/` is the bot's website (Hebrew and English, no dependencies). Run it with `npm start --prefix site`.
+- `site/public/config.js`: the site's name, the bot invite link, and the support server link.
+- System names, texts, commands, templates, prices and which systems are Premium come from the bot's code. After changing them run `npm run site:data`. Prices changed with `/owner price` are not read by the site.
+- Only the systems listed in `site/public/he.js` are shown. To show another one, add its key to a group there with its Hebrew text.
+- To host it on Railway, add a separate service from this repository with root directory `/site`.
+
+### Dashboard
+`/dashboard.html` lets anyone with Manage Server change the bot's settings and run its actions.
+- The bot answers the dashboard's requests itself (`src/web/`, port `DASHBOARD_PORT`, default 8081). It needs no public address: the website forwards `/api/` to it. Set `BOT_API` on the website service to `http://${{discord-bot.RAILWAY_PRIVATE_DOMAIN}}:8081`.
+- In the Discord Developer Portal, OAuth2, Redirects, add `https://<website address>/dashboard.html`. No client secret is needed.
+- Discord permissions are checked on every request. New commands show up by themselves when they have a default permission; the lists in `src/web/actions.js` add, hide or mark others. Settings are in `src/web/panels.js`, plus every plugin that exports `settings`.
+- Hebrew names are in `site/public/dash-he.js`. Anything missing there is shown in English.
+- A system turned off in the dashboard is stored in the server's `off` list, which `license.enabledSystems()` leaves out.
+
 ## Free and Premium
 Every server that adds the bot gets every system right away except the ones in `PAID` in `src/systems.js` (now only Server Builder). Those have `premium: true` and needs a license from `/owner panel`. `license.enabledSystems()` returns the free systems plus the bought ones.

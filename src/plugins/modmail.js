@@ -79,5 +79,5 @@ async function onMessage(msg) {
 module.exports = {
   key: 'modmail',
   system: { name: 'ModMail', emoji: '📬', price: 4, desc: 'Members DM the bot and staff answer in a private thread. Two way messages, pings and staff notes.', commands: ['modmail'], buttons: [] },
-  commands, handleCommand, onMessage, onDirectMessage,
+  commands, handleCommand, cfg, onMessage, onDirectMessage,
 };

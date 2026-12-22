@@ -70,5 +70,5 @@ const handleModal = interaction => post(interaction, interaction.fields.getTextI
 module.exports = {
   key: 'confessions',
   system: { name: 'Confessions', emoji: '🤫', price: 2, desc: 'Anonymous confessions with a button, numbering, cooldown, bans and a private staff log.', commands: ['confess', 'confessions'], buttons: ['confess'] },
-  commands, handleCommand, handleButton, handleModal,
+  commands, handleCommand, cfg, handleButton, handleModal,
 };

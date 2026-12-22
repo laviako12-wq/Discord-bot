@@ -50,5 +50,5 @@ async function handleCommand(i) {
 module.exports = {
   key: 'colorroles',
   system: { name: 'Color Roles', emoji: '🎨', price: 2, desc: 'Members pick their name color from a list, or any hex color if staff allow it.', commands: ['color'], buttons: [] },
-  commands, handleCommand,
+  commands, handleCommand, cfg,
 };

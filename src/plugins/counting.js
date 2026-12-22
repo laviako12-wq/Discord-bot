@@ -59,5 +59,5 @@ async function onMessage(msg) {
 module.exports = {
   key: 'counting',
   system: { name: 'Counting', emoji: '🔢', price: 2, desc: 'A counting channel game with records, mistake resets and a top counters list.', commands: ['counting'], buttons: [] },
-  commands, handleCommand, onMessage,
+  commands, handleCommand, cfg, onMessage,
 };

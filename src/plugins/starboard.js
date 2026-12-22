@@ -64,5 +64,5 @@ async function onReaction(reaction) {
 module.exports = {
   key: 'starboard',
   system: { name: 'Starboard', emoji: '⭐', price: 2, desc: 'Messages that get enough ⭐ reactions are reposted to a hall of fame channel.', commands: ['starboard'], buttons: [] },
-  commands, handleCommand, onReactionAdd: onReaction, onReactionRemove: onReaction,
+  commands, handleCommand, cfg, onReactionAdd: onReaction, onReactionRemove: onReaction,
 };

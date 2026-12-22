@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discord bot site</title>
+<meta name="description" content="בוט דיסקורד בחינם: טיקטים, הגרלות, רמות, כלכלה, ER:LC וניהול, עם דשבורד בדפדפן. רק בניית שרת בתשלום.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <symbol id="bot" viewBox="0 0 240 210">
+    <path d="M120 44V20" stroke="#8f5a00" stroke-width="8" stroke-linecap="round"/><circle cx="120" cy="16" r="13" fill="#fff"/><path d="M120 29a13 13 0 0 0 11-20 13 13 0 0 1-19 17 13 13 0 0 0 8 3z" fill="#e3d6c4"/>
+    <rect x="6" y="92" width="34" height="58" rx="15" fill="#e09a00"/><rect x="200" y="92" width="34" height="58" rx="15" fill="#c98500"/>
+    <rect x="24" y="42" width="192" height="158" rx="58" fill="#ffce2e"/>
+    <path d="M216 100v42a58 58 0 0 1-58 58H82a58 58 0 0 1-50-28c12 8 26 11 40 11h72c40 0 60-24 60-60V72c8 8 12 17 12 28z" fill="#eeaa0c"/>
+    <path d="M44 84c5-17 19-28 38-29h34" stroke="#fff3c0" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <rect x="46" y="78" width="148" height="84" rx="38" fill="#241a2c"/><path d="M58 104c4-10 13-15 24-15h30L78 146c-14-5-22-24-20-42z" fill="#3b2d47"/>
+    <g class="eyes" fill="#fff"><rect x="82" y="98" width="20" height="32" rx="10"/><rect x="138" y="98" width="20" height="32" rx="10"/></g>
+    <path d="M108 138c7 8 17 8 24 0" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="full" viewBox="0 0 370 380">
+    <g stroke="#201014" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M92 262c-26 6-44 24-50 50" fill="none" stroke-width="40"/><path d="M92 262c-26 6-44 24-50 50" fill="none" stroke="#e09a00" stroke-width="23"/>
+      <circle cx="40" cy="322" r="21" fill="#fff"/>
+      <g class="wave"><path d="M246 268c44 4 74-20 82-66" fill="none" stroke-width="40"/><path d="M246 268c44 4 74-20 82-66" fill="none" stroke="#ffce2e" stroke-width="23"/><circle cx="332" cy="182" r="25" fill="#fff"/></g>
+      <rect x="112" y="330" width="42" height="40" rx="14" fill="#c98500"/><rect x="186" y="330" width="42" height="40" rx="14" fill="#c98500"/>
+      <rect x="88" y="222" width="164" height="124" rx="46" fill="#ffce2e"/>
+      <path d="M170 52V30" fill="none"/><circle cx="170" cy="21" r="15" fill="#fff"/>
+      <rect x="36" y="104" width="38" height="64" rx="16" fill="#e09a00"/><rect x="266" y="104" width="38" height="64" rx="16" fill="#c98500"/>
+      <rect x="58" y="50" width="224" height="180" rx="66" fill="#ffce2e"/>
+    </g>
+    <path d="M277 116v46a62 62 0 0 1-62 63h-90c-22 0-42-12-52-30 14 8 30 12 46 12h78c42 0 66-24 66-64V86c9 8 14 18 14 30z" fill="#eeaa0c"/>
+    <path d="M78 98c6-20 22-32 44-33h36" stroke="#fff3c0" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <rect x="82" y="92" width="176" height="96" rx="43" fill="#201014"/><path d="M96 122c4-12 14-18 28-18h34l-38 66c-17-6-26-28-24-48z" fill="#402a30"/>
+    <g class="eyes" fill="#fff"><rect x="122" y="116" width="24" height="36" rx="12"/><rect x="194" y="116" width="24" height="36" rx="12"/></g>
+    <path d="M157 160c8 9 18 9 26 0" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <rect x="130" y="256" width="80" height="48" rx="16" fill="#201014"/><path d="M146 280h12l8-12 10 24 8-12h12" stroke="#ff6a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </symbol>
+</defs></svg>
+
+<nav>
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#bot"/></svg><bdi dir="ltr" data-name></bdi></a>
+  <a class="nl" href="#commands" data-en="Systems">מערכות</a>
+  <a class="nl" href="#features" data-en="Examples">דוגמאות</a>
+  <a class="nl" href="#premium" data-en="Pricing">מחירים</a>
+  <a class="nl" href="#faq" data-en="Questions">שאלות</a>
+  <a class="nl" href="dashboard.html" data-en="Dashboard">דשבורד</a>
+  <button id="lang" type="button"></button>
+  <a class="btn small" data-link="botInvite" hidden data-en="Add to Discord">הוספה לדיסקורד</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap split">
+    <div class="pitch">
+      <h1 data-en="One bot for your whole server">בוט אחד לכל השרת שלך</h1>
+      <p data-en="Tickets, giveaways, levels, an economy, ER:LC and moderation, all free and managed from your browser. Only the server builder is paid.">טיקטים, הגרלות, רמות, כלכלה, ER:LC וניהול, הכל בחינם ומנוהל מהדפדפן. רק בניית שרת שלם בתשלום.</p>
+      <p class="acts"><a class="btn" data-link="botInvite" hidden data-en="Add to Discord">הוספה לדיסקורד</a><a class="btn alt" href="dashboard.html" data-en="Open the dashboard">לדשבורד</a></p>
+      <dl><div><dt data-en="To start">כדי להתחיל</dt><dd dir="ltr">$0</dd></div><div><dt data-en="Command per system">פקודה לכל מערכת</dt><dd>1</dd></div><div><dt data-en="Server templates">תבניות שרת</dt><dd id="ntpl"></dd></div></dl>
+    </div>
+    <svg class="mascot" role="img" aria-label="Robot mascot"><use href="#full"/></svg>
+  </div>
+</header>
+
+<main>
+<section id="commands"><div class="wrap">
+  <h2 data-en="What the bot does">מה הבוט יודע לעשות</h2>
+  <p class="lead" data-en="Each system has one command. Type it and pick what you want from a menu.">לכל מערכת יש פקודה אחת. כותבים אותה ובוחרים מתפריט.</p>
+  <div class="tools"><input id="q" type="search" autocomplete="off"><div class="chips" id="filters"></div></div>
+  <div class="grid" id="list"></div><p id="none" role="status"></p>
+</div></section>
+
+<div id="features" class="wrap">
+  <section class="row flip">
+    <div><h2 data-en="Everything from your browser">הכל מהדפדפן</h2>
+      <p data-en="Sign in with Discord, pick a server, and turn systems on or off, choose channels and roles, start giveaways and warn members. It works on a phone too.">נכנסים עם דיסקורד, בוחרים שרת, ומשם מפעילים ומכבים מערכות, בוחרים חדרים ורולים, פותחים הגרלות ומזהירים חברים. עובד גם מהטלפון.</p>
+      <p class="acts"><a class="btn small coral" href="dashboard.html" data-en="Open the dashboard">לדשבורד</a></p></div>
+    <div class="win panel" aria-hidden="true"><div class="bar" data-en="Welcome">Welcome</div><div>
+      <p><span data-en="Welcome message">הודעת כניסה</span><i class="sw on"></i></p><p><span data-en="Welcome channel">חדר כניסה</span><b dir="ltr"># welcome</b></p><p><span data-en="Role for every new member">רול לכל חבר חדש</span><b dir="ltr">@Member</b></p><p><span data-en="Delete invites to other servers">מחיקת הזמנות לשרתים אחרים</span><i class="sw on"></i></p><p><span data-en="Delete all links">מחיקת כל הקישורים</span><i class="sw"></i></p>
+    </div></div>
+  </section>
+  <section class="row">
+    <div><h2 data-en="Support without the mess">תמיכה בלי בלגן</h2>
+      <p data-en="Every request gets a private channel. Staff claim it with a button, and a transcript is saved when it closes.">כל פנייה מקבלת חדר פרטי. איש צוות לוקח אותה בכפתור, ובסגירה נשמר תמליל.</p></div>
+    <div class="win" dir="ltr"><div class="bar"># ticket-0042</div><div class="chat">
+      <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p>
+        <div class="embed coral"><h3>Ticket #42</h3><p>Hi <mark>@Noa</mark>, tell us how we can help. Staff will be here soon.</p></div>
+        <span class="dbtn green">🙋 Claim</span><span class="dbtn red">🔒 Close</span></div></div>
+      <div class="msg"><span class="av">N</span><div><p class="who"><b>Noa</b></p><p>I can't see the event channels</p></div></div>
+    </div></div>
+  </section>
+
+  <section class="row flip">
+    <div><h2 data-en="Reasons to keep chatting">סיבה להמשיך לדבר</h2>
+      <p data-en="Members earn XP by chatting, climb the leaderboard and unlock roles at the levels you choose.">חברים צוברים ניסיון על כתיבה, מטפסים בטבלה ומקבלים רולים ברמות שאתם בוחרים.</p></div>
+    <div class="win" dir="ltr"><div class="bar"># general</div><div class="chat">
+      <div class="rank"><span class="av big">D</span><div><p><b>Dan</b> <span>Level 12</span></p><div class="xp"><i style="width:68%"></i></div><p class="dim">1,360 / 2,000 XP</p></div></div>
+      <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p><p>🎉 <mark>@Dan</mark> reached <b>level 12</b>! You got <mark>@Active</mark>!</p></div></div>
+    </div></div>
+  </section>
+
+  <section class="row">
+    <div><span class="tag" data-price></span><h2 data-en="A finished server in minutes">שרת מוכן בכמה דקות</h2>
+      <p data-en="Type /setup, answer a few questions, and the bot creates the roles, channels and permissions. Pick a template to see what you get.">כותבים <bdi dir="ltr">/setup</bdi>, עונים על כמה שאלות, והבוט יוצר את הרולים, החדרים וההרשאות. בחרו תבנית כדי לראות מה מקבלים.</p>
+      <div class="chips" id="tabs"></div><p class="count" id="count" aria-live="polite"></p></div>
+    <div class="win tall" dir="ltr"><div class="bar">/setup</div><div class="cols"><div id="channels" tabindex="0" role="region" aria-label="Channels"></div><div id="roles" tabindex="0" role="region" aria-label="Roles"></div></div></div>
+  </section>
+
+  <section class="row flip">
+    <div><h2 data-en="Your ER:LC server, live in Discord">שרת ה-ER:LC שלך, חי בדיסקורד</h2>
+      <p data-en="Connect with your server key to get a live status, game logs, session votes and staff shifts. You can run in-game commands from Discord too.">מתחברים עם מפתח השרת ומקבלים סטטוס חי, לוגים מהמשחק, הצבעות לסשן ומשמרות לצוות. אפשר גם להריץ פקודות במשחק מתוך דיסקורד.</p></div>
+    <div class="win" dir="ltr"><div class="bar"># server-status</div><div class="chat">
+      <div class="msg"><svg aria-hidden="true"><use href="#bot"/></svg><div><p class="who"><b data-name></b><i>APP</i></p>
+        <div class="embed sky"><h3>🚓 River City Roleplay</h3><div class="stats"><p>Players<b>31/40</b></p><p>Queue<b>4</b></p><p>Staff<b>5</b></p></div></div>
+        <div class="embed"><h3>🗳️ Session Vote</h3><p>Vote to start a session.</p></div><span class="dbtn green">✅ Vote (4)</span></div></div>
+    </div></div>
+  </section>
+  <p class="dim note" data-en="The names and numbers in the pictures are examples.">השמות והמספרים בתמונות הם דוגמאות.</p>
+</div>
+
+<section id="premium" class="wrap">
+  <h2 data-en="Free, except one system">הכל בחינם, חוץ ממערכת אחת</h2>
+  <div class="plans">
+    <div class="plan"><h3 data-en="Free">חינם</h3><p data-en="Works right after you add the bot">עובד מיד אחרי שמוסיפים את הבוט</p><ul id="free"></ul></div>
+    <div class="plan pro"><h3>Server Builder</h3><p data-price></p><ul id="pro"></ul><a class="btn" data-link="discordInvite" hidden data-en="Get Server Builder">לקבלת Server Builder</a></div>
+  </div>
+</section>
+
+<section class="wrap" id="faq">
+  <h2 data-en="Questions">שאלות</h2>
+  <details open><summary data-en="Does it work on a server I already have?">זה עובד גם על שרת קיים?</summary><p data-en="Yes. Add the bot and the free systems work right away. Then set them up in the dashboard or in Discord.">כן. מוסיפים את הבוט, והמערכות החינמיות עובדות מיד. אחר כך מגדירים אותן בדשבורד או בתוך דיסקורד.</p></details>
+  <details><summary data-en="What do I need for ER:LC?">מה צריך בשביל ER:LC?</summary><p data-en="A private ER:LC server with the API Pack. Type /erlc, choose Connect and paste your server key.">שרת פרטי ב-ER:LC עם API Pack. כותבים <bdi dir="ltr">/erlc</bdi>, בוחרים Connect ומדביקים את מפתח השרת.</p></details>
+  <details><summary data-en="Which language does the bot speak?">באיזו שפה הבוט?</summary><p data-en="The bot's menus and messages are in English. You can write your own welcome messages, rules and forms in any language.">התפריטים וההודעות של הבוט באנגלית. הודעות כניסה, חוקים וטפסים אפשר לכתוב בכל שפה.</p></details>
+</section>
+<section class="wrap"><div class="cta">
+  <svg class="mascot" aria-hidden="true"><use href="#full"/></svg>
+  <div><h2 data-en="Add the bot to your server">מוסיפים את הבוט לשרת</h2><p data-en="The free systems work right away.">המערכות החינמיות עובדות מיד.</p></div>
+  <a class="btn" data-link="botInvite" hidden data-en="Add to Discord">הוספה לדיסקורד</a>
+</div></section>
+</main>
+
+<footer class="wrap"><span class="brand"><svg aria-hidden="true"><use href="#bot"/></svg><bdi dir="ltr" data-name></bdi></span><a data-link="discordInvite" hidden data-en="Support server">שרת התמיכה</a><a href="#top" data-en="Back to top">חזרה למעלה</a></footer>
+<script src="config.js"></script><script src="data.js"></script><script src="he.js"></script><script src="icons.js"></script><script src="app.js"></script>
+</body>
+</html>
