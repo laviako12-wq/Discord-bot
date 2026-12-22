@@ -6,6 +6,7 @@ const { PermissionFlagsBits: P } = require('discord.js');
 const store = require('../storage');
 const license = require('../license');
 const registry = require('../registry');
+const maintenance = require('../maintenance');
 const { SYSTEMS, PREMIUM_KEYS } = require('../systems');
 const panels = require('./panels');
 const actions = require('./actions');
@@ -194,7 +195,7 @@ function readBody(req) {
   });
 }
 
-const STATUS = { 'not-found': 404, 'no-access': 403, 'no-permission': 403, 'signed-out': 401, 'login-failed': 401, 'too-many': 429, starting: 503 };
+const STATUS = { 'not-found': 404, 'no-access': 403, 'no-permission': 403, 'signed-out': 401, 'login-failed': 401, 'too-many': 429, starting: 503, updating: 503 };
 
 async function route(req, res, { client, commands, handlers }) {
   const url = new URL(req.url, 'http://bot'), parts = url.pathname.split('/').slice(2).map(decodeURIComponent);
@@ -229,6 +230,7 @@ async function route(req, res, { client, commands, handlers }) {
     return method === 'GET' ? ownerView(client) : ownerSet(client, session, body);
   }
   if (parts[0] === 'guild') {
+    if (maintenance.isOn() && !owner) bad('updating', maintenance.state().message); // same rule as in Discord
     const ctx = await access(client, session, parts[1]);
     if (method === 'POST') limit(`write:${session.userId}`, 60, 6e4);
     return guildRoute({ ...ctx, commands, handlers }, method, parts.slice(2), body, url);
