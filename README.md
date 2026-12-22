@@ -33,7 +33,7 @@ All bot text is in English.
 ## Systems (keys for `/owner add`)
 | Key | System | Default price | Commands |
 |---|---|---|---|
-| `builder` | Server Builder | $10 | `/setup` (a wizard with up to 20 questions: server type, size, extras, color, name, welcome, rules, safety, level ups, start coins, fun channels, Join to Create, AFK, notifications, slowmode, swear filter, raids, scam links, chat revive and existing channels, then it builds the server. Types: Gaming, Community, Study, Store, ER:LC Roleplay, Basic, and 🧪 Test Lab for the bot owner only: one channel per system with a guide and a checklist) · `/update-server` (re-sync to the template, keeps all data) |
+| `builder` | Server Builder | $10 | `/setup` (a wizard with up to 20 questions: server type, size, extras, color, name, welcome, rules, safety, level ups, start coins, fun channels, Join to Create, AFK, notifications, slowmode, swear filter, raids, scam links, chat revive and existing channels, then it builds the server. Types: Gaming, Community, Study, Store, ER:LC Roleplay, Basic, and, for the bot owner only, 🧪 Test Lab and 🛟 Bot Support Server (updates, status, help, bug reports, Premium pricing and store, tickets, staff): one channel per system with a guide and a checklist) · `/update-server` (re-sync to the template, keeps all data) |
 | `tickets` | Tickets | $5 | `/ticket-setup` `/ticket` |
 | `giveaways` | Giveaways | $3 | `/giveaway` |
 | `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |

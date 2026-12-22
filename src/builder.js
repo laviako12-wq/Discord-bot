@@ -346,7 +346,7 @@ async function buildServer(interaction, opts) {
     if (created.orders && !(opts.sync && sc.ordersChannelId && guild.channels.cache.get(sc.ordersChannelId))) sc.ordersChannelId = created.orders.id;
     if (!Object.keys(sc.products).length) {
       if (isOwnerGuild) shop.addBotProducts(guild);
-      else sc.products.example = { name: 'Example Product', price: 5, description: 'Change me with /shop add and /shop remove.', emoji: '📦', systems: null };
+      else sc.products.example = { name: 'Example Product', price: 5, description: 'Change me with /shop → Add and /shop → Remove.', emoji: '📦', systems: null };
     }
     store.save();
     if (created.pricing) {
@@ -355,7 +355,7 @@ async function buildServer(interaction, opts) {
     }
     if (created.shop && has('shop')) {
       await post(created.shop, shop.panelMessage(guild));
-      log.push(`🛒 Store panel in ${created.shop}${created.orders ? `, new orders go to ${created.orders}` : ''}. Set payment info with /shop payment.`);
+      log.push(`🛒 Store panel in ${created.shop}${created.orders ? `, new orders go to ${created.orders}` : ''}. Set payment info with /shop → Payment.`);
     }
     if (created.earn && has('economy')) {
       await post(created.earn, { embeds: [require('./economy').earnEmbed(guild)] });
@@ -392,7 +392,7 @@ async function buildServer(interaction, opts) {
   }
   store.save();
   await applyAnswers(guild, opts, created, log).catch(e => log.push(`⚠️ Some wizard answers could not be applied: ${e.message}`));
-  if (created.suggest) log.push(`💡 /suggest posts go to ${created.suggest}.`);
+  if (created.suggest) log.push(`💡 Suggestions (/utility → Suggest) go to ${created.suggest}.`);
   if (opts.automod && !opts.sync) log.push('🤖 AutoMod is on for invites and spam. Change it with /settings automod.');
   if (created.formPanel && created.formReview) {
     const existingForm = store.guild(guild.id).forms?.staff;
@@ -455,7 +455,7 @@ async function buildServer(interaction, opts) {
     if (created.testChecklist) await post(created.testChecklist, { embeds: lab.checklist(Object.fromEntries(Object.entries(created.tests).map(([k, c]) => [k, c.id])), has) });
     log.push(`🧪 Test Lab: ${Object.keys(created.tests).length} test channels with guides. Start in ${created.testChecklist || 'the checklist channel'}.`);
   }
-  if (created.giveaways) log.push(`🎉 Start giveaways with /giveaway start in ${created.giveaways}.`);
+  if (created.giveaways) log.push(`🎉 Start giveaways with /giveaway → Start in ${created.giveaways}.`);
 
   // ---- Server settings ----
   try {
@@ -605,8 +605,8 @@ async function applyAnswers(guild, opts, created, log) {
   if (fun.counting) { (g.counting ||= { channelId: null, current: 0, lastUser: null, best: 0, counts: {} }).channelId = fun.counting.id; wired.push(`${fun.counting}`); }
   if (fun.wordchain) { (g.wordchain ||= { channelId: null, last: null, lastUser: null, used: [], chain: 0, best: 0 }).channelId = fun.wordchain.id; wired.push(`${fun.wordchain}`); }
   if (fun.starboard) { const c = (g.starboard ||= { channelId: null, threshold: 3, emoji: '⭐', posts: {} }); c.channelId = fun.starboard.id; wired.push(`${fun.starboard}`); }
-  if (fun.confessions) { (g.confessions ||= { channelId: null, logId: null, count: 0, banned: [] }).channelId = fun.confessions.id; wired.push(`${fun.confessions} (use /confess)`); }
-  if (fun.birthdays) { (g.birthdays ||= { channelId: null, roleId: null, list: {}, wished: {} }).channelId = fun.birthdays.id; wired.push(`${fun.birthdays} (use /birthday set)`); }
+  if (fun.confessions) { (g.confessions ||= { channelId: null, logId: null, count: 0, banned: [] }).channelId = fun.confessions.id; wired.push(`${fun.confessions} (use /confess → Send a confession)`); }
+  if (fun.birthdays) { (g.birthdays ||= { channelId: null, roleId: null, list: {}, wished: {} }).channelId = fun.birthdays.id; wired.push(`${fun.birthdays} (use /birthday → Set)`); }
   if (fun.qotd) {
     const q = require('./plugins/qotd'); const c = q.cfg(guild.id);
     c.channelId = fun.qotd.id;
@@ -700,7 +700,7 @@ const COLORS = {
 };
 const TEMPLATE_INFO = {
   gaming: 'Game chats, clips, LFG, voice rooms', community: 'Chat, events, media, hangouts', study: 'Subjects, homework help, quiet rooms',
-  store: 'Sell products: pricing, shop, orders, reviews', erlc: 'ER:LC roleplay: sessions, departments, staff', basic: 'Simple: chat and voice', testlab: 'Test every bot system (only you)',
+  store: 'Sell products: pricing, shop, orders, reviews', erlc: 'ER:LC roleplay: sessions, departments, staff', basic: 'Simple: chat and voice', testlab: 'Test every bot system (only you)', support: 'Your bot support server: help, tickets, updates, Premium (only you)',
 };
 const FUN = [
   { value: 'counting', label: 'Counting', emoji: '🔢', desc: 'Count up together, one number each', name: '🔢・counting' },
@@ -831,7 +831,7 @@ function wizardPage(interaction) {
 function recommend(o, guild) {
   const big = o.size !== 'small';
   for (const f of featureList(guild)) o[f.value] = f.value === 'verification' || f.value === 'forms' ? big : true;
-  if (o.template === 'store') o.giveaways = true;
+  if (o.template === 'store' || o.template === 'support') o.giveaways = true;
   o.strictAutomod = o.size === 'large';
   o.safety = { small: 'low', medium: 'medium', large: 'high' }[o.size];
   o.fun = funList(guild).map(f => f.value).filter(v => (o.size === 'small' ? ['counting', 'qotd', 'birthdays'] : ['counting', 'starboard', 'qotd', 'birthdays', 'goals', 'wordchain']).includes(v));
