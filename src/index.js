@@ -235,10 +235,12 @@ client.on(Events.InteractionCreate, async interaction => {
         return await interaction.update({ embeds: [systemHelp(k)], components: helpMenus(interaction.guild) });
       }
       if (interaction.customId.startsWith('shop:select')) return await shop.handleSelect(interaction);
+      if (interaction.customId.startsWith('setup:w:')) return await builder.handleInteraction(interaction);
     } else if (interaction.isModalSubmit()) {
       if (interaction.customId.startsWith('lic:')) return await panel.handleModal(interaction);
       if (interaction.customId.startsWith('form:')) return await forms.handleModal(interaction);
       if (interaction.customId.startsWith('shop:')) return await shop.handleModal(interaction);
+      if (interaction.customId.startsWith('setup:w:')) return await builder.handleInteraction(interaction);
       const fn = MODALS[interaction.customId.split(':')[0]];
       if (fn) return await fn(interaction);
     } else if (interaction.isButton()) {

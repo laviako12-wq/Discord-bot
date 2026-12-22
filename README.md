@@ -5,7 +5,7 @@ All bot text is in English.
 
 ## How selling works
 1. **Your server** (any server you own) gets `/owner` and `/pricing`. Like every server, it only gets the systems you activate: `/owner add systems:all` (server_id defaults to the current server).
-2. A buyer orders in your store (`/setup template:Store` builds a full sales server, or `/shop panel`). They enter their server ID in the order form.
+2. A buyer orders in your store (`/setup` with the Store type builds a full sales server, or `/shop panel`). They enter their server ID in the order form.
 3. When they pay, press **Mark as paid** in the order channel. The bot activates their server with the systems in that product right away.
 4. You can also do it by hand: `/owner add server_id:123... systems:tickets, games days:30`
 
@@ -33,7 +33,7 @@ All bot text is in English.
 ## Systems (keys for `/owner add`)
 | Key | System | Default price | Commands |
 |---|---|---|---|
-| `builder` | Server Builder | $10 | `/setup` (templates: Gaming, Community, Study, Store, ER:LC Roleplay, Basic, and 🧪 Test Lab for the bot owner only: one channel per system with a guide and a checklist) · `/update-server` (re-sync to the template, keeps all data) |
+| `builder` | Server Builder | $10 | `/setup` (a step by step wizard: server type, size, extras, color, name and existing channels, then it builds the server. Types: Gaming, Community, Study, Store, ER:LC Roleplay, Basic, and 🧪 Test Lab for the bot owner only: one channel per system with a guide and a checklist) · `/update-server` (re-sync to the template, keeps all data) |
 | `tickets` | Tickets | $5 | `/ticket-setup` `/ticket` |
 | `giveaways` | Giveaways | $3 | `/giveaway` |
 | `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |
@@ -97,6 +97,6 @@ Put a file in `src/plugins/` that exports `key`, `system` (name, emoji, price, d
 
 1. In ER:LC open your private server → Settings → ER:LC API and copy the server key.
 2. In Discord: `/erlc connect key:<server key>` (the key is stored privately and never shown again).
-3. `/setup template:ER:LC Roleplay` builds the whole server and sets the status, sessions, game log, shifts, infractions, promotions and leave channels automatically. Or set them by hand with `/erlc setup` and `/staff config`.
+3. `/setup` and pick ER:LC Roleplay. It builds the whole server and sets the status, sessions, game log, shifts, infractions, promotions and leave channels automatically. Or set them by hand with `/erlc setup` and `/staff config`.
 
 The bot calls the official PRC API (`https://api.erlc.gg/v2`) once a minute per server and respects its rate limits.

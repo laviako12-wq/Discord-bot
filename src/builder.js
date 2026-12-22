@@ -10,6 +10,10 @@ const {
   SlashCommandBuilder,
   GuildSystemChannelFlags,
   MessageFlags,
+  StringSelectMenuBuilder,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
 } = require('discord.js');
 const { BASE_ROLES, TEMPLATES, DEFAULT_RULES } = require('./templates');
 const tickets = require('./tickets');
@@ -32,54 +36,9 @@ const pending = new Map();
 const commands = [
   new SlashCommandBuilder()
     .setName('setup')
-    .setDescription('Build the server: roles, categories and channels')
+    .setDescription('Build your server step by step: answer a few questions and the bot builds it')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-    .setDMPermission(false)
-    .addStringOption((o) =>
-      o
-        .setName('template')
-        .setDescription('What kind of server to build')
-        .setRequired(true)
-        .addChoices(
-          ...Object.entries(TEMPLATES).map(([value, t]) => ({ name: t.label, value })),
-        ),
-    )
-    .addStringOption((o) =>
-      o.setName('server_name').setDescription('New server name (optional)').setMaxLength(100),
-    )
-    .addBooleanOption((o) =>
-      o
-        .setName('verification')
-        .setDescription('Verification button: only verified members see the server (default: yes)'),
-    )
-    .addBooleanOption((o) =>
-      o
-        .setName('self_roles')
-        .setDescription('Channel where members pick roles with buttons (default: yes)'),
-    )
-    .addBooleanOption((o) =>
-      o
-        .setName('delete_old')
-        .setDescription('Delete ALL existing channels and roles first (default: no)'),
-    )
-    .addStringOption((o) =>
-      o
-        .setName('accent_color')
-        .setDescription('Accent color for bot messages, e.g. #5865F2 (optional)')
-        .setMaxLength(7),
-    )
-    .addBooleanOption((o) =>
-      o.setName('tickets').setDescription('Also set up a ready ticket system (default: yes)'),
-    )
-    .addBooleanOption((o) =>
-      o.setName('giveaways').setDescription('Create a giveaways channel (default: yes)'),
-    )
-    .addBooleanOption((o) =>
-      o.setName('forms').setDescription('Create a staff application form (default: yes)'),
-    )
-    .addBooleanOption((o) =>
-      o.setName('automod').setDescription('Turn on AutoMod for invites and spam (default: yes)'),
-    ),
+    .setDMPermission(false),
   new SlashCommandBuilder()
     .setName('update-server')
     .setDescription('Reset channels to the template and add what is missing. Keeps all settings, coins and data')
@@ -410,6 +369,7 @@ async function buildServer(interaction, opts) {
   if (!opts.sync) {
     settings.automod.invites = opts.automod;
     settings.automod.spam = opts.automod;
+    if (opts.automod && opts.strictAutomod) { settings.automod.caps = true; settings.automod.links = true; }
   }
   store.save();
   if (created.suggest) log.push(`💡 /suggest posts go to ${created.suggest}.`);
@@ -644,6 +604,146 @@ async function onMemberAdd(member) {
   }
 }
 
+// ---------- /setup wizard ----------
+const wizards = new Map(); // guild:user -> { step, opts }
+const SIZES = {
+  small: { label: 'Small (friends, under 50)', emoji: '🏠' },
+  medium: { label: 'Medium (50 - 500 members)', emoji: '🏘️' },
+  large: { label: 'Large (500+ members, public)', emoji: '🏙️' },
+};
+const COLORS = {
+  '5865f2': ['Blurple', '💙'], 'e74c3c': ['Red', '❤️'], '2ecc71': ['Green', '💚'], 'f1c40f': ['Gold', '💛'],
+  '9b59b6': ['Purple', '💜'], 'ff73fa': ['Pink', '🩷'], 'e67e22': ['Orange', '🧡'], '2b2d31': ['Dark', '🖤'],
+};
+const TEMPLATE_INFO = {
+  gaming: 'Game chats, clips, LFG, voice rooms', community: 'Chat, events, media, hangouts', study: 'Subjects, homework help, quiet rooms',
+  store: 'Sell products: pricing, shop, orders, reviews', erlc: 'ER:LC roleplay: sessions, departments, staff', basic: 'Simple: chat and voice', testlab: 'Test every bot system (only you)',
+};
+
+function featureList(guild) {
+  const has = k => license.has(guild, k);
+  return [
+    { value: 'verification', label: 'Verification', emoji: '✅', desc: 'New members press a button before they see the server', ok: has('builder') },
+    { value: 'selfRoles', label: 'Self roles', emoji: '🎭', desc: 'Members pick roles with buttons', ok: has('builder') },
+    { value: 'tickets', label: 'Ticket system', emoji: '🎫', desc: 'Support tickets with a button', ok: has('tickets') },
+    { value: 'giveaways', label: 'Giveaways channel', emoji: '🎉', desc: 'A channel for giveaways', ok: has('giveaways') },
+    { value: 'forms', label: 'Staff application form', emoji: '📝', desc: 'Apply for staff, accept or deny', ok: has('forms') },
+    { value: 'automod', label: 'AutoMod', emoji: '🤖', desc: 'Block invites and spam', ok: has('automod') },
+  ].filter(f => f.ok);
+}
+
+function wizardPage(interaction) {
+  const w = wizards.get(`${interaction.guildId}:${interaction.user.id}`);
+  const o = w.opts;
+  const total = 6;
+  const head = (n, title, text) => new EmbedBuilder().setColor(o.color).setTitle(`🏗️ Server setup · step ${n}/${total}`)
+    .setDescription(`**${title}**\n${text}`).setFooter({ text: 'Answer the question below. Nothing changes until you confirm at the end.' });
+  const row = c => new ActionRowBuilder().addComponents(c);
+  const back = new ButtonBuilder().setCustomId('setup:w:back').setLabel('Back').setEmoji('⬅️').setStyle(ButtonStyle.Secondary);
+  const cancel = new ButtonBuilder().setCustomId('setup:cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
+  const owner = license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild);
+
+  if (w.step === 1) {
+    return { embeds: [head(1, 'What is your server about?', 'Pick the kind of server. The bot creates the right categories, channels and roles for it.')],
+      components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:template').setPlaceholder('Choose a server type')
+        .addOptions(Object.entries(TEMPLATES).filter(([, t]) => !t.ownerOnly || owner).map(([value, t]) => ({ label: t.label.slice(0, 100), value, description: (TEMPLATE_INFO[value] || '').slice(0, 100) || undefined, default: o.template === value })))),
+      row(cancel)] };
+  }
+  if (w.step === 2) {
+    return { embeds: [head(2, 'How big is your community?', 'Bigger servers get stronger protection (verification, AutoMod for caps and links).')],
+      components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:size').setPlaceholder('Choose a size')
+        .addOptions(Object.entries(SIZES).map(([value, x]) => ({ label: x.label, value, emoji: x.emoji, default: o.size === value })))), row(back, cancel)] };
+  }
+  if (w.step === 3) {
+    const list = featureList(interaction.guild);
+    if (!list.length) { w.step = 4; return wizardPage(interaction); }
+    return { embeds: [head(3, 'Which extras do you want?', 'The recommended ones are already selected. Change them, then click outside the menu.')],
+      components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:features').setPlaceholder('Choose extras').setMinValues(0).setMaxValues(list.length)
+        .addOptions(list.map(f => ({ label: f.label, value: f.value, emoji: f.emoji, description: f.desc, default: !!o[f.value] })))),
+      row(back, new ButtonBuilder().setCustomId('setup:w:next').setLabel('Next').setEmoji('➡️').setStyle(ButtonStyle.Primary), cancel)] };
+  }
+  if (w.step === 4) {
+    return { embeds: [head(4, 'Pick a color', 'Used for the bot messages and panels in your server.')],
+      components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:color').setPlaceholder('Choose a color')
+        .addOptions(Object.entries(COLORS).map(([hex, [label, emoji]]) => ({ label, value: hex, emoji, default: o.color === parseInt(hex, 16) })))), row(back, cancel)] };
+  }
+  if (w.step === 5) {
+    return { embeds: [head(5, 'Server name', `Right now it is **${interaction.guild.name}**${o.serverName ? `, it will be **${o.serverName}**` : ''}.`)],
+      components: [row(
+        new ButtonBuilder().setCustomId('setup:w:keepname').setLabel(o.serverName ? `Use "${o.serverName.slice(0, 40)}"` : 'Keep the name').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId('setup:w:setname').setLabel('Choose a new name').setEmoji('✏️').setStyle(ButtonStyle.Primary), back, cancel)] };
+  }
+  return { embeds: [head(6, 'What about the channels you already have?', 'Keep them and add the new ones, or start clean.\n⚠️ Starting clean deletes **all** channels and roles and can\'t be undone.')],
+    components: [row(
+      new ButtonBuilder().setCustomId('setup:w:keep').setLabel('Keep my channels').setEmoji('📁').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId('setup:w:clean').setLabel('Delete everything first').setEmoji('🗑️').setStyle(ButtonStyle.Danger), back, cancel)] };
+}
+
+// Recommended extras for a template and size
+function recommend(o, guild) {
+  const big = o.size !== 'small';
+  for (const f of featureList(guild)) o[f.value] = f.value === 'verification' ? big : f.value === 'forms' ? o.size !== 'small' : true;
+  if (o.template === 'store') o.giveaways = true;
+}
+
+function confirmPayload(opts) {
+  const t = TEMPLATES[opts.template];
+  const yes = (b) => (b ? '✅' : '❌');
+  return {
+    content: '',
+    embeds: [new EmbedBuilder().setColor(opts.deleteOld ? 0xe74c3c : opts.color).setTitle('🏗️ Ready to build your server!')
+      .setDescription([
+        `**Type:** ${t.label}${opts.size ? ` · ${SIZES[opts.size].label}` : ''}`,
+        `**Name:** ${opts.serverName || 'No change'}`,
+        `${yes(opts.verification)} Verification · ${yes(opts.selfRoles && t.extraRoles.length > 0)} Self roles · ${yes(opts.tickets)} Tickets`,
+        `${yes(opts.giveaways)} Giveaways · ${yes(opts.forms)} Staff form · ${yes(opts.automod)} AutoMod${opts.strictAutomod ? ' (strict)' : ''}`,
+        `**Existing channels:** ${opts.deleteOld ? '🗑️ delete everything first' : '📁 keep them'}`,
+        '',
+        `This creates ${BASE_ROLES.length + t.extraRoles.length} roles and ${t.categories.length} categories.`,
+        opts.deleteOld ? '\n⚠️ **All existing channels and roles will be deleted and cannot be restored!**' : '',
+      ].join('\n'))],
+    components: [new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('setup:w:back').setLabel('Back').setEmoji('⬅️').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId('setup:confirm').setLabel('Build it!').setEmoji('🚀').setStyle(opts.deleteOld ? ButtonStyle.Danger : ButtonStyle.Success),
+      new ButtonBuilder().setCustomId('setup:cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary))],
+  };
+}
+
+async function handleWizard(interaction) {
+  const key = `${interaction.guildId}:${interaction.user.id}`;
+  const w = wizards.get(key);
+  if (!w || Date.now() - w.at > 30 * 6e4) return interaction.update({ content: 'This setup expired. Run `/setup` again.', embeds: [], components: [] });
+  w.at = Date.now();
+  const o = w.opts;
+  const action = interaction.customId.split(':')[2];
+  const next = () => { w.step++; };
+
+  if (action === 'template') {
+    o.template = interaction.values[0];
+    if (TEMPLATES[o.template]?.ownerOnly && !(license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild))) return interaction.reply({ flags: MessageFlags.Ephemeral, content: '🔒 Only the bot owner can use that one.' });
+    next();
+  } else if (action === 'size') { o.size = interaction.values[0]; o.strictAutomod = o.size === 'large'; recommend(o, interaction.guild); next(); }
+  else if (action === 'features') { for (const f of featureList(interaction.guild)) o[f.value] = interaction.values.includes(f.value); next(); }
+  else if (action === 'next') next();
+  else if (action === 'color') { o.color = parseInt(interaction.values[0], 16); next(); }
+  else if (action === 'keepname') next();
+  else if (action === 'setname') {
+    return interaction.showModal(new ModalBuilder().setCustomId('setup:w:namemodal').setTitle('Server name').addComponents(new ActionRowBuilder().addComponents(
+      new TextInputBuilder().setCustomId('name').setLabel('New server name').setStyle(TextInputStyle.Short).setRequired(true).setMinLength(2).setMaxLength(100).setValue(o.serverName || interaction.guild.name))));
+  } else if (action === 'namemodal') { o.serverName = interaction.fields.getTextInputValue('name').trim(); next(); }
+  else if (action === 'keep' || action === 'clean') { o.deleteOld = action === 'clean'; next(); }
+  else if (action === 'back') w.step = Math.max(1, w.step - 1 - (w.step === 4 && !featureList(interaction.guild).length ? 1 : 0));
+
+  // Done: hand over to the normal confirm step
+  if (w.step > 6) {
+    w.step = 6;
+    const opts = { verification: false, selfRoles: false, tickets: false, giveaways: false, forms: false, automod: false, ...o };
+    pending.set(key, { opts, at: Date.now() });
+    return interaction.update(confirmPayload(opts));
+  }
+  return interaction.update({ content: '', ...wizardPage(interaction) });
+}
+
 async function handleInteraction(interaction) {
   try {
     // ---- /update-server ----
@@ -685,68 +785,15 @@ async function handleInteraction(interaction) {
       });
     }
 
-    // ---- /setup ----
+    // ---- /setup: a step by step wizard ----
     if (interaction.isChatInputCommand() && interaction.commandName === 'setup') {
-      const me = interaction.guild.members.me;
-      if (!me.permissions.has(P.Administrator)) {
-        return interaction.reply({
-          flags: MessageFlags.Ephemeral,
-          content: '❌ The bot needs **Administrator** to build the server. Re-invite it with that permission.',
-        });
+      if (!interaction.guild.members.me.permissions.has(P.Administrator)) {
+        return interaction.reply({ flags: MessageFlags.Ephemeral, content: '❌ The bot needs **Administrator** to build the server. Re-invite it with that permission.' });
       }
-      const opts = {
-        template: interaction.options.getString('template', true),
-        serverName: interaction.options.getString('server_name'),
-        verification: interaction.options.getBoolean('verification') ?? true,
-        selfRoles: interaction.options.getBoolean('self_roles') ?? true,
-        deleteOld: interaction.options.getBoolean('delete_old') ?? false,
-        color: parseColor(interaction.options.getString('accent_color')),
-        tickets: interaction.options.getBoolean('tickets') ?? true,
-        giveaways: interaction.options.getBoolean('giveaways') ?? true,
-        forms: interaction.options.getBoolean('forms') ?? true,
-        automod: interaction.options.getBoolean('automod') ?? true,
-      };
-      if (TEMPLATES[opts.template]?.ownerOnly && !(license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild))) {
-        return interaction.reply({ flags: MessageFlags.Ephemeral, content: '🔒 The Test Lab template is only for the bot owner, in their own server.' });
-      }
-      const key = `${interaction.guildId}:${interaction.user.id}`;
-      pending.set(key, { opts, at: Date.now() });
-
-      const t = TEMPLATES[opts.template];
-      const yes = (b) => (b ? 'Yes' : 'No');
-      return interaction.reply({
-        flags: MessageFlags.Ephemeral,
-        embeds: [
-          new EmbedBuilder()
-            .setColor(opts.deleteOld ? 0xe74c3c : opts.color)
-            .setTitle('🏗️ Build the server?')
-            .setDescription(
-              [
-                `**Template:** ${t.label}`,
-                `**New name:** ${opts.serverName || 'No change'}`,
-                `**Verification:** ${yes(opts.verification)}`,
-                `**Self roles:** ${yes(opts.selfRoles && t.extraRoles.length > 0)}`,
-                `**Tickets:** ${yes(opts.tickets)}`,
-                `**Giveaways channel:** ${yes(opts.giveaways)}`,
-                `**Staff application form:** ${yes(opts.forms)}`,
-                `**AutoMod:** ${yes(opts.automod)}`,
-                `**Delete existing:** ${yes(opts.deleteOld)}`,
-                '',
-                `This creates ${BASE_ROLES.length + t.extraRoles.length} roles and ${t.categories.length} categories.`,
-                opts.deleteOld
-                  ? '\n⚠️ **All existing channels and roles will be deleted and cannot be restored!**'
-                  : '',
-              ].join('\n'),
-            ),
-        ],
-        components: [
-          new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId('setup:confirm').setLabel('Confirm, build it').setStyle(opts.deleteOld ? ButtonStyle.Danger : ButtonStyle.Success),
-            new ButtonBuilder().setCustomId('setup:cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary),
-          ),
-        ],
-      });
+      wizards.set(`${interaction.guildId}:${interaction.user.id}`, { step: 1, at: Date.now(), opts: { color: 0x5865f2, deleteOld: false, serverName: null } });
+      return interaction.reply({ flags: MessageFlags.Ephemeral, ...wizardPage(interaction) });
     }
+    if (interaction.customId?.startsWith('setup:w:')) return handleWizard(interaction);
 
     if (!interaction.isButton()) return;
 
