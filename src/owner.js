@@ -44,6 +44,10 @@ const fmt = n => `${license.currency()}${Number(n).toLocaleString('en-US')}`;
 // Price list as embeds. Many systems are split over several embeds (Discord: 4096 chars each, 6000 per message).
 function priceListEmbeds() {
   const PK = require('./systems').PREMIUM_KEYS;
+  if (!PK.length) {
+    return [new EmbedBuilder().setColor(0x2ecc71).setTitle('🆓 Everything is free')
+      .setDescription(`All ${require('./systems').FREE.length} systems are free for every server: tickets, giveaways, moderation, ER:LC, economy, levels, games and more.\nAdd the bot and manage it from the dashboard.`)];
+  }
   const total = PK.reduce((a, k) => a + license.price(k), 0);
   const short = PK.length > 25;
   const lines = PK.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${fmt(license.price(k))}${short ? `\n${SYSTEMS[k].desc.length > 70 ? `${SYSTEMS[k].desc.slice(0, 67)}...` : SYSTEMS[k].desc}` : `\n${SYSTEMS[k].desc}`}`);

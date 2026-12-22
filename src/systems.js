@@ -18,10 +18,13 @@ const SYSTEMS = {
 };
 for (const p of require('./plugins')) SYSTEMS[p.key] = p.system;
 
-// Everything is free for every server that adds the bot, except the Premium systems in PAID (license from /owner panel).
-const PAID = ['builder'];
-for (const [key, s] of Object.entries(SYSTEMS)) s.premium = PAID.includes(key);
-const FREE = Object.keys(SYSTEMS).filter(k => !PAID.includes(k));
+// Everything is free for every server that adds the bot.
+// OWNER_ONLY systems (the server builder, /setup) exist only in the bot owner's own servers and are hidden everywhere else.
+// PAID would list systems sold with a license from /owner panel. Nothing is sold right now.
+const OWNER_ONLY = ['builder'];
+const PAID = [];
+for (const [key, s] of Object.entries(SYSTEMS)) { s.premium = PAID.includes(key); s.ownerOnly = OWNER_ONLY.includes(key); }
+const FREE = Object.keys(SYSTEMS).filter(k => !PAID.includes(k) && !OWNER_ONLY.includes(k));
 
 const KEYS = Object.keys(SYSTEMS);
 const PREMIUM_KEYS = KEYS.filter(k => SYSTEMS[k].premium);
@@ -45,4 +48,4 @@ for (const [key, s] of Object.entries(SYSTEMS)) {
 // The one command per system that opens its menu
 for (const [key, s] of Object.entries(SYSTEMS)) if (s.commands.length) COMMAND_TO_SYSTEM[menuName(key)] = key;
 
-module.exports = { SYSTEMS, KEYS, FREE, PREMIUM_KEYS, CORE_COMMANDS, OWNER_COMMANDS, COMMAND_TO_SYSTEM, BUTTON_TO_SYSTEM, MENU_NAMES, menuName };
+module.exports = { SYSTEMS, KEYS, FREE, PREMIUM_KEYS, OWNER_ONLY, CORE_COMMANDS, OWNER_COMMANDS, COMMAND_TO_SYSTEM, BUTTON_TO_SYSTEM, MENU_NAMES, menuName };

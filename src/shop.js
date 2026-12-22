@@ -131,7 +131,7 @@ async function handleCommand(interaction) {
   if (sub === 'bot-products') {
     if (!license.isOwner(interaction.user.id) || !license.isOwnerGuild(guild)) return interaction.reply({ flags: E, content: 'Only the bot owner can do this in their own server.' });
     addBotProducts(guild);
-    return interaction.reply({ flags: E, content: `✅ Created ${require('./systems').PREMIUM_KEYS.length + 1} bot products (money or coins) and ${COIN_PACKS.length} Robux coin packs. Post them with \`/shop\` → **Panel**.` });
+    return interaction.reply({ flags: E, content: `✅ Created ${require('./systems').PREMIUM_KEYS.length + (require('./systems').PREMIUM_KEYS.length > 1 ? 1 : 0)} bot products (money or coins) and ${COIN_PACKS.length} Robux coin packs. Post them with \`/shop\` → **Panel**.` });
   }
   if (sub === 'coin-rate') { s.coinRate = o.getInteger('coins'); store.save(); return interaction.reply({ flags: E, content: `✅ 1 ${cur(guild)} = ${coins(s.coinRate)}. Run \`/shop\` → **Bot products** again to update the coin prices.` }); }
 }

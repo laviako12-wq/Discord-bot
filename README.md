@@ -133,7 +133,7 @@ Every system has one slash command that opens a menu (for example `/giveaway` â†
 - A system turned off in the dashboard is stored in the server's `off` list, which `license.enabledSystems()` leaves out.
 
 ## Free and Premium
-Every server that adds the bot gets every system right away except the ones in `PAID` in `src/systems.js` (now only Server Builder). Those have `premium: true` and needs a license from `/owner panel`. `license.enabledSystems()` returns the free systems plus the bought ones.
+Every server that adds the bot gets every system right away. `OWNER_ONLY` in `src/systems.js` (Server Builder, `/setup`) exists only in the bot owner's servers and is hidden everywhere else. `PAID` (empty now) would list systems with `premium: true` and needs a license from `/owner panel`. `license.enabledSystems()` returns the free systems plus the bought ones.
 
 ## Backups
 `/owner backup` sends the whole data file (`db.json`: settings, coins, levels, licenses) to your DMs. `/owner restore` with that file loads it back, and sends you the old data first. The bot also DMs every owner a backup once a day.
