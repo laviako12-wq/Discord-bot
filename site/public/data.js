@@ -4,283 +4,191 @@ window.BOT_DATA = {
   {
    "key": "builder",
    "name": "Server Builder",
-   "price": 10,
    "en": "Build a full server with one command: roles, categories, channels, permissions, verification and self roles. /update-server re-syncs it later and keeps all data.",
-   "commands": [
-    "setup",
-    "update-server"
-   ]
-  },
-  {
-   "key": "tickets",
-   "name": "Tickets",
-   "price": 5,
-   "en": "Support tickets with a panel, private channels, claim button and transcripts.",
-   "commands": [
-    "ticket-setup",
-    "ticket"
-   ]
-  },
-  {
-   "key": "giveaways",
-   "name": "Giveaways",
-   "price": 3,
-   "en": "Giveaways with a join button, timer, multiple winners, required role and reroll.",
-   "commands": [
-    "giveaway"
-   ]
-  },
-  {
-   "key": "moderation",
-   "name": "Moderation",
-   "price": 5,
-   "en": "Warn, timeout, kick, ban, purge, slowmode, lock, with a full mod log.",
-   "commands": [
-    "warn",
-    "warnings",
-    "clearwarns",
-    "timeout",
-    "untimeout",
-    "kick",
-    "ban",
-    "unban",
-    "clear",
-    "slowmode",
-    "lock",
-    "unlock"
-   ]
-  },
-  {
-   "key": "automod",
-   "name": "AutoMod & Logs",
-   "price": 4,
-   "en": "Blocks invites, links, caps, spam and bad words. Logs deleted/edited messages, joins and leaves.",
-   "commands": []
+   "command": "setup",
+   "premium": false
   },
   {
    "key": "welcome",
    "name": "Welcome",
-   "price": 2,
    "en": "Custom welcome and goodbye messages and an auto role for new members.",
-   "commands": []
-  },
-  {
-   "key": "forms",
-   "name": "Forms",
-   "price": 4,
-   "en": "Application forms with up to 5 questions, staff review with accept/deny and DM results.",
-   "commands": [
-    "form"
-   ]
-  },
-  {
-   "key": "utility",
-   "name": "Utility",
-   "price": 2,
-   "en": "Suggestions with voting, polls, announcements, server info and user info.",
-   "commands": [
-    "suggest",
-    "poll",
-    "announce",
-    "serverinfo",
-    "userinfo"
-   ]
-  },
-  {
-   "key": "games",
-   "name": "Games",
-   "price": 4,
-   "en": "Rock paper scissors, tic tac toe, trivia, guess the number, slots, 8ball, coinflip and dice.",
-   "commands": [
-    "rps",
-    "tictactoe",
-    "trivia",
-    "guess",
-    "slots",
-    "8ball",
-    "coinflip",
-    "dice"
-   ]
-  },
-  {
-   "key": "economy",
-   "name": "Economy",
-   "price": 6,
-   "en": "Server coins earned by chatting, voice, daily, work and games. Pay, leaderboard, item shop with roles, and paying store orders with coins.",
-   "commands": [
-    "balance",
-    "daily",
-    "work",
-    "pay",
-    "richest",
-    "earn",
-    "eco"
-   ]
-  },
-  {
-   "key": "levels",
-   "name": "Levels",
-   "price": 5,
-   "en": "XP for chatting, level up messages, rank, leaderboard and reward roles.",
-   "commands": [
-    "rank",
-    "levels",
-    "levelrole"
-   ]
+   "command": "welcome",
+   "premium": false
   },
   {
    "key": "buttonroles",
    "name": "Button Roles",
-   "price": 3,
    "en": "Panels where members pick their own roles with buttons.",
-   "commands": [
-    "rolepanel"
-   ]
-  },
-  {
-   "key": "autoresponder",
-   "name": "Auto Responder",
-   "price": 3,
-   "en": "The bot answers automatically when a message contains a trigger word.",
-   "commands": [
-    "autoresponse"
-   ]
-  },
-  {
-   "key": "reminders",
-   "name": "Reminders",
-   "price": 2,
-   "en": "Personal reminders: /remind 2h do homework.",
-   "commands": [
-    "remind",
-    "reminders"
-   ]
-  },
-  {
-   "key": "shop",
-   "name": "Store & Orders",
-   "price": 8,
-   "en": "Sell products: product panel, buy button, private order channel, payment instructions and paid/cancel buttons.",
-   "commands": [
-    "shop"
-   ]
-  },
-  {
-   "key": "starboard",
-   "name": "Starboard",
-   "price": 2,
-   "en": "Messages that get enough ⭐ reactions are reposted to a hall of fame channel.",
-   "commands": [
-    "starboard"
-   ]
-  },
-  {
-   "key": "tempvoice",
-   "name": "Temp Voice",
-   "price": 4,
-   "en": "Join to Create: members get their own voice channel and can rename, lock, hide, limit and kick. Deleted when empty.",
-   "commands": [
-    "tempvoice",
-    "voice"
-   ]
-  },
-  {
-   "key": "counting",
-   "name": "Counting",
-   "price": 2,
-   "en": "A counting channel game with records, mistake resets and a top counters list.",
-   "commands": [
-    "counting"
-   ]
-  },
-  {
-   "key": "birthdays",
-   "name": "Birthdays",
-   "price": 2,
-   "en": "Members save their birthday. The bot wishes them in a channel and gives a birthday role for the day.",
-   "commands": [
-    "birthday"
-   ]
-  },
-  {
-   "key": "invites",
-   "name": "Invite Tracker",
-   "price": 4,
-   "en": "Tracks who invited each member, counts real, left and fake invites, leaderboard and join messages.",
-   "commands": [
-    "invites"
-   ]
-  },
-  {
-   "key": "serverstats",
-   "name": "Server Stats",
-   "price": 3,
-   "en": "Live counter channels at the top of the server: members, humans, bots, boosts, channels and roles.",
-   "commands": [
-    "stats"
-   ]
-  },
-  {
-   "key": "afk",
-   "name": "AFK",
-   "price": 1,
-   "en": "Members set an AFK message. Mentions get an auto reply and it turns off when they come back.",
-   "commands": [
-    "afk"
-   ]
-  },
-  {
-   "key": "sticky",
-   "name": "Sticky Messages",
-   "price": 2,
-   "en": "A message that always stays at the bottom of a channel, great for rules or how to order.",
-   "commands": [
-    "sticky"
-   ]
-  },
-  {
-   "key": "confessions",
-   "name": "Confessions",
-   "price": 2,
-   "en": "Anonymous confessions with a button, numbering, cooldown, bans and a private staff log.",
-   "commands": [
-    "confess",
-    "confessions"
-   ]
+   "command": "rolepanel",
+   "premium": false
   },
   {
    "key": "embeds",
    "name": "Embed Builder",
-   "price": 2,
    "en": "Create and edit good looking embed messages with a form, ping a role, and /say.",
-   "commands": [
-    "embed",
-    "say"
-   ]
+   "command": "embed",
+   "premium": false
   },
   {
-   "key": "erlc",
-   "name": "ER:LC Integration",
-   "price": 8,
-   "en": "Connect your ER:LC server with its API key: live status, players, staff, logs feed, mod calls, in-game commands, SSU/SSD and session votes.",
-   "commands": [
-    "erlc",
-    "session"
-   ]
+   "key": "sticky",
+   "name": "Sticky Messages",
+   "en": "A message that always stays at the bottom of a channel, great for rules or how to order.",
+   "command": "sticky",
+   "premium": false
+  },
+  {
+   "key": "serverstats",
+   "name": "Server Stats",
+   "en": "Live counter channels at the top of the server: members, humans, bots, boosts, channels and roles.",
+   "command": "stats",
+   "premium": false
+  },
+  {
+   "key": "moderation",
+   "name": "Moderation",
+   "en": "Warn, timeout, kick, ban, purge, slowmode, lock, with a full mod log.",
+   "command": "mod",
+   "premium": false
+  },
+  {
+   "key": "automod",
+   "name": "AutoMod & Logs",
+   "en": "Blocks invites, links, caps, spam and bad words. Logs deleted/edited messages, joins and leaves.",
+   "command": "automod",
+   "premium": false
+  },
+  {
+   "key": "tickets",
+   "name": "Tickets",
+   "en": "Support tickets with a panel, private channels, claim button and transcripts.",
+   "command": "ticket",
+   "premium": false
+  },
+  {
+   "key": "forms",
+   "name": "Forms",
+   "en": "Application forms with up to 5 questions, staff review with accept/deny and DM results.",
+   "command": "form",
+   "premium": false
   },
   {
    "key": "staff",
    "name": "Staff Management",
-   "price": 5,
    "en": "Staff shifts with on duty / break buttons and weekly leaderboard, infractions, promotions and leave of absence requests.",
-   "commands": [
-    "shift",
-    "staff",
-    "infract",
-    "infractions",
-    "promote",
-    "loa"
-   ]
+   "command": "staff",
+   "premium": false
+  },
+  {
+   "key": "autoresponder",
+   "name": "Auto Responder",
+   "en": "The bot answers automatically when a message contains a trigger word.",
+   "command": "autoresponse",
+   "premium": false
+  },
+  {
+   "key": "economy",
+   "name": "Economy",
+   "en": "Server coins earned by chatting, voice, daily, work and games. Pay, leaderboard, item shop with roles, and paying store orders with coins.",
+   "command": "economy",
+   "premium": false
+  },
+  {
+   "key": "levels",
+   "name": "Levels",
+   "en": "XP for chatting, level up messages, rank, leaderboard and reward roles.",
+   "command": "levels",
+   "premium": false
+  },
+  {
+   "key": "games",
+   "name": "Games",
+   "en": "Rock paper scissors, tic tac toe, trivia, guess the number, slots, 8ball, coinflip and dice.",
+   "command": "games",
+   "premium": false
+  },
+  {
+   "key": "giveaways",
+   "name": "Giveaways",
+   "en": "Giveaways with a join button, timer, multiple winners, required role and reroll.",
+   "command": "giveaway",
+   "premium": false
+  },
+  {
+   "key": "counting",
+   "name": "Counting",
+   "en": "A counting channel game with records, mistake resets and a top counters list.",
+   "command": "counting",
+   "premium": false
+  },
+  {
+   "key": "starboard",
+   "name": "Starboard",
+   "en": "Messages that get enough ⭐ reactions are reposted to a hall of fame channel.",
+   "command": "starboard",
+   "premium": false
+  },
+  {
+   "key": "birthdays",
+   "name": "Birthdays",
+   "en": "Members save their birthday. The bot wishes them in a channel and gives a birthday role for the day.",
+   "command": "birthday",
+   "premium": false
+  },
+  {
+   "key": "confessions",
+   "name": "Confessions",
+   "en": "Anonymous confessions with a button, numbering, cooldown, bans and a private staff log.",
+   "command": "confess",
+   "premium": false
+  },
+  {
+   "key": "shop",
+   "name": "Store & Orders",
+   "en": "Sell products: product panel, buy button, private order channel, payment instructions and paid/cancel buttons.",
+   "command": "shop",
+   "premium": false
+  },
+  {
+   "key": "erlc",
+   "name": "ER:LC Integration",
+   "en": "Connect your ER:LC server with its API key: live status, players, staff, logs feed, mod calls, in-game commands, SSU/SSD and session votes.",
+   "command": "erlc",
+   "premium": false
+  },
+  {
+   "key": "tempvoice",
+   "name": "Temp Voice",
+   "en": "Join to Create: members get their own voice channel and can rename, lock, hide, limit and kick. Deleted when empty.",
+   "command": "voice",
+   "premium": false
+  },
+  {
+   "key": "invites",
+   "name": "Invite Tracker",
+   "en": "Tracks who invited each member, counts real, left and fake invites, leaderboard and join messages.",
+   "command": "invites",
+   "premium": false
+  },
+  {
+   "key": "utility",
+   "name": "Utility",
+   "en": "Suggestions with voting, polls, announcements, server info and user info.",
+   "command": "utility",
+   "premium": false
+  },
+  {
+   "key": "reminders",
+   "name": "Reminders",
+   "en": "Personal reminders: /remind 2h do homework.",
+   "command": "remind",
+   "premium": false
+  },
+  {
+   "key": "afk",
+   "name": "AFK",
+   "en": "Members set an AFK message. Mentions get an auto reply and it turns off when they come back.",
+   "command": "afk",
+   "premium": false
   }
  ],
  "templates": [
@@ -288,55 +196,21 @@ window.BOT_DATA = {
    "key": "gaming",
    "label": "Gaming",
    "roles": [
-    {
-     "name": "👑 Owner",
-     "color": "#f1c40f"
-    },
-    {
-     "name": "🛡️ Admin",
-     "color": "#e74c3c"
-    },
-    {
-     "name": "🔨 Moderator",
-     "color": "#3498db"
-    },
-    {
-     "name": "🤖 Bots",
-     "color": "#95a5a6"
-    },
-    {
-     "name": "💎 VIP",
-     "color": "#9b59b6"
-    },
-    {
-     "name": "✅ Member",
-     "color": "#2ecc71"
-    },
-    {
-     "name": "🔇 Muted",
-     "color": "#555555"
-    },
-    {
-     "name": "⛏️ Minecraft",
-     "color": "#7cb342"
-    },
-    {
-     "name": "🎯 Fortnite",
-     "color": "#00bcd4"
-    },
-    {
-     "name": "🧱 Roblox",
-     "color": "#ff5252"
-    },
-    {
-     "name": "🔫 Valorant",
-     "color": "#ff4655"
-    }
+    "👑 Owner",
+    "🛡️ Admin",
+    "🔨 Moderator",
+    "🤖 Bots",
+    "💎 VIP",
+    "✅ Member",
+    "🔇 Muted",
+    "⛏️ Minecraft",
+    "🎯 Fortnite",
+    "🧱 Roblox",
+    "🔫 Valorant"
    ],
    "categories": [
     {
      "name": "📌 Info",
-     "staff": false,
      "channels": [
       {
        "name": "✅・verify",
@@ -362,7 +236,6 @@ window.BOT_DATA = {
     },
     {
      "name": "💬 Chat",
-     "staff": false,
      "channels": [
       {
        "name": "💬・general",
@@ -392,7 +265,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🎮 Games",
-     "staff": false,
      "channels": [
       {
        "name": "🔎・looking-for-group",
@@ -414,7 +286,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🔊 Voice",
-     "staff": false,
      "channels": [
       {
        "name": "🔊 Lobby",
@@ -440,7 +311,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🛡️ Staff",
-     "staff": true,
      "channels": [
       {
        "name": "🛡️・staff-chat",
@@ -462,47 +332,19 @@ window.BOT_DATA = {
    "key": "community",
    "label": "Community",
    "roles": [
-    {
-     "name": "👑 Owner",
-     "color": "#f1c40f"
-    },
-    {
-     "name": "🛡️ Admin",
-     "color": "#e74c3c"
-    },
-    {
-     "name": "🔨 Moderator",
-     "color": "#3498db"
-    },
-    {
-     "name": "🤖 Bots",
-     "color": "#95a5a6"
-    },
-    {
-     "name": "💎 VIP",
-     "color": "#9b59b6"
-    },
-    {
-     "name": "✅ Member",
-     "color": "#2ecc71"
-    },
-    {
-     "name": "🔇 Muted",
-     "color": "#555555"
-    },
-    {
-     "name": "🔥 Active",
-     "color": "#e67e22"
-    },
-    {
-     "name": "🎉 Events",
-     "color": "#1abc9c"
-    }
+    "👑 Owner",
+    "🛡️ Admin",
+    "🔨 Moderator",
+    "🤖 Bots",
+    "💎 VIP",
+    "✅ Member",
+    "🔇 Muted",
+    "🔥 Active",
+    "🎉 Events"
    ],
    "categories": [
     {
      "name": "📌 Info",
-     "staff": false,
      "channels": [
       {
        "name": "✅・verify",
@@ -528,7 +370,6 @@ window.BOT_DATA = {
     },
     {
      "name": "💬 Community",
-     "staff": false,
      "channels": [
       {
        "name": "💬・general",
@@ -558,7 +399,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🔊 Voice",
-     "staff": false,
      "channels": [
       {
        "name": "🔊 Lobby",
@@ -580,7 +420,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🛡️ Staff",
-     "staff": true,
      "channels": [
       {
        "name": "🛡️・staff-chat",
@@ -602,51 +441,20 @@ window.BOT_DATA = {
    "key": "study",
    "label": "Study",
    "roles": [
-    {
-     "name": "👑 Owner",
-     "color": "#f1c40f"
-    },
-    {
-     "name": "🛡️ Admin",
-     "color": "#e74c3c"
-    },
-    {
-     "name": "🔨 Moderator",
-     "color": "#3498db"
-    },
-    {
-     "name": "🤖 Bots",
-     "color": "#95a5a6"
-    },
-    {
-     "name": "💎 VIP",
-     "color": "#9b59b6"
-    },
-    {
-     "name": "✅ Member",
-     "color": "#2ecc71"
-    },
-    {
-     "name": "🔇 Muted",
-     "color": "#555555"
-    },
-    {
-     "name": "📐 Math",
-     "color": "#3f51b5"
-    },
-    {
-     "name": "🇬🇧 English",
-     "color": "#009688"
-    },
-    {
-     "name": "🔬 Science",
-     "color": "#8bc34a"
-    }
+    "👑 Owner",
+    "🛡️ Admin",
+    "🔨 Moderator",
+    "🤖 Bots",
+    "💎 VIP",
+    "✅ Member",
+    "🔇 Muted",
+    "📐 Math",
+    "🇬🇧 English",
+    "🔬 Science"
    ],
    "categories": [
     {
      "name": "📌 Info",
-     "staff": false,
      "channels": [
       {
        "name": "✅・verify",
@@ -668,7 +476,6 @@ window.BOT_DATA = {
     },
     {
      "name": "📚 Study",
-     "staff": false,
      "channels": [
       {
        "name": "💬・general",
@@ -698,7 +505,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🔊 Study Rooms",
-     "staff": false,
      "channels": [
       {
        "name": "📖 Study Room 1",
@@ -716,7 +522,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🛡️ Staff",
-     "staff": true,
      "channels": [
       {
        "name": "🛡️・staff-chat",
@@ -736,49 +541,21 @@ window.BOT_DATA = {
   },
   {
    "key": "store",
-   "label": "Store (sell products)",
+   "label": "Store",
    "roles": [
-    {
-     "name": "👑 Owner",
-     "color": "#f1c40f"
-    },
-    {
-     "name": "🛡️ Admin",
-     "color": "#e74c3c"
-    },
-    {
-     "name": "🔨 Moderator",
-     "color": "#3498db"
-    },
-    {
-     "name": "🤖 Bots",
-     "color": "#95a5a6"
-    },
-    {
-     "name": "💎 VIP",
-     "color": "#9b59b6"
-    },
-    {
-     "name": "✅ Member",
-     "color": "#2ecc71"
-    },
-    {
-     "name": "🔇 Muted",
-     "color": "#555555"
-    },
-    {
-     "name": "🛍️ Customer",
-     "color": "#00b894"
-    },
-    {
-     "name": "🔔 Store News",
-     "color": "#fdcb6e"
-    }
+    "👑 Owner",
+    "🛡️ Admin",
+    "🔨 Moderator",
+    "🤖 Bots",
+    "💎 VIP",
+    "✅ Member",
+    "🔇 Muted",
+    "🛍️ Customer",
+    "🔔 Store News"
    ],
    "categories": [
     {
      "name": "📌 Info",
-     "staff": false,
      "channels": [
       {
        "name": "✅・verify",
@@ -804,7 +581,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🛒 Store",
-     "staff": false,
      "channels": [
       {
        "name": "💰・pricing",
@@ -834,7 +610,6 @@ window.BOT_DATA = {
     },
     {
      "name": "💬 Community",
-     "staff": false,
      "channels": [
       {
        "name": "💬・general",
@@ -852,7 +627,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🔊 Voice",
-     "staff": false,
      "channels": [
       {
        "name": "🔊 Lobby",
@@ -866,7 +640,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🛡️ Staff",
-     "staff": true,
      "channels": [
       {
        "name": "🛡️・staff-chat",
@@ -892,63 +665,23 @@ window.BOT_DATA = {
    "key": "erlc",
    "label": "ER:LC Roleplay",
    "roles": [
-    {
-     "name": "👑 Owner",
-     "color": "#f1c40f"
-    },
-    {
-     "name": "🛡️ Admin",
-     "color": "#e74c3c"
-    },
-    {
-     "name": "🔨 Moderator",
-     "color": "#3498db"
-    },
-    {
-     "name": "🤖 Bots",
-     "color": "#95a5a6"
-    },
-    {
-     "name": "💎 VIP",
-     "color": "#9b59b6"
-    },
-    {
-     "name": "✅ Member",
-     "color": "#2ecc71"
-    },
-    {
-     "name": "🔇 Muted",
-     "color": "#555555"
-    },
-    {
-     "name": "🔔 Session Ping",
-     "color": "#2ecc71"
-    },
-    {
-     "name": "🚓 Police",
-     "color": "#1e3799"
-    },
-    {
-     "name": "⭐ Sheriff",
-     "color": "#8d6e63"
-    },
-    {
-     "name": "🚒 Fire & EMS",
-     "color": "#e55039"
-    },
-    {
-     "name": "🚧 DOT",
-     "color": "#f6b93b"
-    },
-    {
-     "name": "🧑 Civilian",
-     "color": "#78e08f"
-    }
+    "👑 Owner",
+    "🛡️ Admin",
+    "🔨 Moderator",
+    "🤖 Bots",
+    "💎 VIP",
+    "✅ Member",
+    "🔇 Muted",
+    "🔔 Session Ping",
+    "🚓 Police",
+    "⭐ Sheriff",
+    "🚒 Fire & EMS",
+    "🚧 DOT",
+    "🧑 Civilian"
    ],
    "categories": [
     {
      "name": "📌 Info",
-     "staff": false,
      "channels": [
       {
        "name": "✅・verify",
@@ -974,7 +707,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🚓 Sessions",
-     "staff": false,
      "channels": [
       {
        "name": "📅・sessions",
@@ -992,7 +724,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🚔 Departments",
-     "staff": false,
      "channels": [
       {
        "name": "🚓・police",
@@ -1018,7 +749,6 @@ window.BOT_DATA = {
     },
     {
      "name": "💬 Community",
-     "staff": false,
      "channels": [
       {
        "name": "💬・general",
@@ -1036,7 +766,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🔊 Voice",
-     "staff": false,
      "channels": [
       {
        "name": "🔊 Lobby",
@@ -1062,7 +791,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🛡️ Staff",
-     "staff": true,
      "channels": [
       {
        "name": "🛡️・staff-chat",
@@ -1104,39 +832,17 @@ window.BOT_DATA = {
    "key": "basic",
    "label": "Basic",
    "roles": [
-    {
-     "name": "👑 Owner",
-     "color": "#f1c40f"
-    },
-    {
-     "name": "🛡️ Admin",
-     "color": "#e74c3c"
-    },
-    {
-     "name": "🔨 Moderator",
-     "color": "#3498db"
-    },
-    {
-     "name": "🤖 Bots",
-     "color": "#95a5a6"
-    },
-    {
-     "name": "💎 VIP",
-     "color": "#9b59b6"
-    },
-    {
-     "name": "✅ Member",
-     "color": "#2ecc71"
-    },
-    {
-     "name": "🔇 Muted",
-     "color": "#555555"
-    }
+    "👑 Owner",
+    "🛡️ Admin",
+    "🔨 Moderator",
+    "🤖 Bots",
+    "💎 VIP",
+    "✅ Member",
+    "🔇 Muted"
    ],
    "categories": [
     {
      "name": "📌 Info",
-     "staff": false,
      "channels": [
       {
        "name": "✅・verify",
@@ -1158,7 +864,6 @@ window.BOT_DATA = {
     },
     {
      "name": "💬 Chat",
-     "staff": false,
      "channels": [
       {
        "name": "💬・general",
@@ -1172,7 +877,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🔊 Voice",
-     "staff": false,
      "channels": [
       {
        "name": "🔊 General",
@@ -1186,7 +890,6 @@ window.BOT_DATA = {
     },
     {
      "name": "🛡️ Staff",
-     "staff": true,
      "channels": [
       {
        "name": "🛡️・staff-chat",
@@ -1204,6 +907,5 @@ window.BOT_DATA = {
     }
    ]
   }
- ],
- "bundle": 62
+ ]
 };

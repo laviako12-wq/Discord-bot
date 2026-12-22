@@ -5,7 +5,7 @@ All bot text is in English.
 
 ## How selling works
 1. **Your server** (any server you own) gets `/owner` and `/pricing`. Like every server, it only gets the systems you activate: `/owner add systems:all` (server_id defaults to the current server).
-2. A buyer orders in your store (`/setup template:Store` builds a full sales server, or `/shop panel`). They enter their server ID in the order form.
+2. A buyer orders in your store (`/setup` with the Store type builds a full sales server, or `/shop panel`). They enter their server ID in the order form.
 3. When they pay, press **Mark as paid** in the order channel. The bot activates their server with the systems in that product right away.
 4. You can also do it by hand: `/owner add server_id:123... systems:tickets, games days:30`
 
@@ -33,13 +33,13 @@ All bot text is in English.
 ## Systems (keys for `/owner add`)
 | Key | System | Default price | Commands |
 |---|---|---|---|
-| `builder` | Server Builder | $10 | `/setup` (templates: Gaming, Community, Study, Store, ER:LC Roleplay, Basic) · `/update-server` (re-sync to the template, keeps all data) |
+| `builder` | Server Builder | $10 | `/setup` (a wizard with up to 20 questions: server type, size, extras, color, name, welcome, rules, safety, level ups, start coins, fun channels, Join to Create, AFK, notifications, slowmode, swear filter, raids, scam links, chat revive and existing channels, then it builds the server. Types: Gaming, Community, Study, Store, ER:LC Roleplay, Basic, and 🧪 Test Lab for the bot owner only: one channel per system with a guide and a checklist) · `/update-server` (re-sync to the template, keeps all data) |
 | `tickets` | Tickets | $5 | `/ticket-setup` `/ticket` |
 | `giveaways` | Giveaways | $3 | `/giveaway` |
 | `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |
 | `automod` | AutoMod & Logs | $4 | automatic, set with `/settings automod` `/settings logs` |
 | `welcome` | Welcome | $2 | automatic, set with `/settings welcome` `/settings goodbye` `/settings autorole` |
-| `forms` | Forms | $4 | `/form` |
+| `forms` | Forms | $4 | `/form` · spam answers are blocked and staff see a seriousness score |
 | `utility` | Utility | $2 | `/suggest` `/poll` `/announce` `/serverinfo` `/userinfo` |
 | `games` | Games | $4 | `/rps` `/tictactoe` `/trivia` `/guess` `/slots` `/8ball` `/coinflip` `/dice` |
 | `economy` | Economy | $6 | `/balance` `/daily` `/work` `/pay` `/richest` `/earn` `/eco` |
@@ -60,6 +60,37 @@ All bot text is in English.
 | `embeds` | Embed Builder | $2 | `/embed` `/say` |
 | `erlc` | ER:LC Integration | $8 | `/erlc connect/setup/status/players/staff/logs/vehicles/command` `/session start/shutdown/vote/boost` · live status message and game log feed every minute |
 | `staff` | Staff Management | $5 | `/shift` (panel with buttons, weekly leaderboard) `/staff config` `/infract` `/infractions` `/promote` `/loa` |
+| `tags` | Tags | $2 | `/tag` |
+| `reputation` | Reputation | $2 | `/rep` |
+| `social` | Social | $2 | `/social` (hug, pat, marry, profile) |
+| `colorroles` | Color Roles | $2 | `/color` |
+| `activity` | Activity Stats | $2 | `/activity` |
+| `casino` | Casino | $4 | `/casino` (blackjack, roulette, crash, double; needs Economy) |
+| `pets` | Pets | $3 | `/pet` |
+| `fishing` | Fishing | $3 | `/fish` |
+| `wordchain` | Word Chain | $2 | `/wordchain` |
+| `wordle` | Wordle | $2 | `/wordle` |
+| `modmail` | ModMail | $4 | `/modmail` + DMs to the bot |
+| `reports` | Reports | $2 | `/report` |
+| `antiraid` | Anti-Raid | $4 | `/antiraid` (join flood lockdown, new account filter, ghost pings) |
+| `massrole` | Mass Role | $2 | `/massrole` |
+| `temproles` | Temp Roles | $2 | `/temprole` |
+| `reactionroles` | Reaction Roles | $2 | `/reactionrole` |
+| `youtube` | YouTube Alerts | $3 | `/youtube` |
+| `scheduler` | Scheduled Messages | $2 | `/schedule` |
+| `bump` | Bump Reminder | $1 | `/bumpreminder` |
+| `channeltools` | Channel Tools | $3 | `/channeltools` (auto thread, media only, auto delete, auto publish) |
+| `cleanchat` | Clean Chat & Trust | $5 | Swear filter (English + Hebrew) with auto warnings, `⚠️ Restricted` role after 3 until staff review (buttons), `/appeal`, `/trust` score, `🌟 Trusted` role, nickname cleaner, repeat spam filter · `/cleanchat` |
+| `quests` | Daily Quests | $4 | `/quest view/claim/leaderboard` · 3 new quests a day (chat, react, voice, words), coins and a bonus |
+| `highlight` | Highlights | $2 | `/highlight add/remove/list/clear` · DM when someone says your word |
+| `achievements` | Achievements | $3 | `/achievements view/all/leaderboard` · 18 badges |
+| `goals` | Server Goals | $2 | `/goal create/list/delete` · live progress bar for members, boosts or messages |
+| `qotd` | Question of the Day | $2 | `/config` · daily question with an answers thread |
+| `chatrevive` | Chat Revive | $2 | `/config` · a topic when the chat is quiet |
+| `autoslowmode` | Auto Slowmode | $2 | `/config` · slowmode on fast chats, off when calm |
+| `stickyroles` | Sticky Roles | $2 | `/config` · roles come back when members rejoin |
+| `linkguard` | Link Guard | $3 | `/config` · blocks scam and phishing links |
+| `streaks` | Chat Streaks | $2 | `/config` · daily 🔥 streaks with milestones |
 
 Every licensed server also gets `/help` and `/settings`. Games give coins when the server also has Economy.
 
@@ -76,13 +107,19 @@ Put a file in `src/plugins/` that exports `key`, `system` (name, emoji, price, d
 
 1. In ER:LC open your private server → Settings → ER:LC API and copy the server key.
 2. In Discord: `/erlc connect key:<server key>` (the key is stored privately and never shown again).
-3. `/setup template:ER:LC Roleplay` builds the whole server and sets the status, sessions, game log, shifts, infractions, promotions and leave channels automatically. Or set them by hand with `/erlc setup` and `/staff config`.
+3. `/setup` and pick ER:LC Roleplay. It builds the whole server and sets the status, sessions, game log, shifts, infractions, promotions and leave channels automatically. Or set them by hand with `/erlc setup` and `/staff config`.
 
 The bot calls the official PRC API (`https://api.erlc.gg/v2`) once a minute per server and respects its rate limits.
+
+`/config` opens a settings screen (menus and buttons) for systems without their own command. Plugins join it by exporting `settings: { cfg, fields }`. The bot is at 99 of Discord's 100 commands per server with every system, so new systems should use `/config` instead of new commands.
+
+## One command per system
+Every system has one slash command that opens a menu (for example `/giveaway` → Start, End, Reroll, List). Picking an action runs it, or opens a form with member, channel and role pickers for what it needs. Members only see the actions they have permission for. Under the hood each action calls the old command handler (`src/menus.js`), so the old subcommand definitions are still the source of every action. This keeps the bot at about 55 commands per server instead of 99.
 
 ## Website
 
 `site/` is the bot's website (Hebrew and English, no dependencies). Run it with `npm start --prefix site`.
-- `site/public/config.js`: the site's name and the Discord invite link.
-- Systems, prices and templates come from the bot's code. After changing them run `npm run site:data`, and add Hebrew text in `site/public/he.js`. Prices changed with `/owner price` are not read by the site.
+- `site/public/config.js`: the site's name, the bot invite link, the support server link and the Premium price.
+- System names, texts, commands, templates and which systems are Premium come from the bot's code. After changing them run `npm run site:data`.
+- Only the systems listed in `site/public/he.js` are shown. To show another one, add its key to a group there with its Hebrew text.
 - To host it on Railway, add a separate service from this repository with root directory `/site`.

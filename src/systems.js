@@ -19,8 +19,16 @@ const SYSTEMS = {
 for (const p of require('./plugins')) SYSTEMS[p.key] = p.system;
 
 const KEYS = Object.keys(SYSTEMS);
-const CORE_COMMANDS = ['help', 'settings']; // every licensed server gets these
+const CORE_COMMANDS = ['help', 'settings', 'config']; // every licensed server gets these
 const OWNER_COMMANDS = ['owner', 'pricing']; // only in servers owned by the bot owner
+
+const MENU_NAMES = {
+  builder: 'setup', tickets: 'ticket', giveaways: 'giveaway', moderation: 'mod', forms: 'form', economy: 'economy', buttonroles: 'rolepanel',
+  autoresponder: 'autoresponse', reminders: 'remind', tempvoice: 'voice', birthdays: 'birthday', serverstats: 'stats', confessions: 'confess',
+  embeds: 'embed', tags: 'tag', reputation: 'rep', colorroles: 'color', pets: 'pet', fishing: 'fish', reports: 'report', temproles: 'temprole',
+  reactionroles: 'reactionrole', scheduler: 'schedule', bump: 'bumpreminder', quests: 'quest', goals: 'goal',
+};
+const menuName = k => MENU_NAMES[k] || k;
 
 const COMMAND_TO_SYSTEM = {};
 const BUTTON_TO_SYSTEM = {};
@@ -28,5 +36,7 @@ for (const [key, s] of Object.entries(SYSTEMS)) {
   s.commands.forEach(c => { COMMAND_TO_SYSTEM[c] = key; });
   s.buttons.forEach(b => { BUTTON_TO_SYSTEM[b] = key; });
 }
+// The one command per system that opens its menu
+for (const [key, s] of Object.entries(SYSTEMS)) if (s.commands.length) COMMAND_TO_SYSTEM[menuName(key)] = key;
 
-module.exports = { SYSTEMS, KEYS, CORE_COMMANDS, OWNER_COMMANDS, COMMAND_TO_SYSTEM, BUTTON_TO_SYSTEM };
+module.exports = { SYSTEMS, KEYS, CORE_COMMANDS, OWNER_COMMANDS, COMMAND_TO_SYSTEM, BUTTON_TO_SYSTEM, MENU_NAMES, menuName };

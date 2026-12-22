@@ -1,85 +1,71 @@
 {
-  const { systems, templates, bundle } = window.BOT_DATA;
+  const { systems, templates } = window.BOT_DATA;
+  const { SITE, GROUPS, HE, TEMPLATE_HE } = window;
   const $ = s => document.querySelector(s);
+  const all = s => document.querySelectorAll(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const byKey = Object.fromEntries(systems.map(s => [s.key, s]));
-  const total = systems.reduce((a, s) => a + s.price, 0);
-  const picked = new Set(['builder', 'tickets', 'welcome']); // a realistic starting order
+  const premium = systems.filter(s => s.premium);
+  const free = systems.filter(s => !s.premium);
   let lang = 'he';
   let template = templates[0];
+  let filter = 'all';
 
   const TEXT = {
-    he: {
-      count: (c, r) => `${c} חדרים ו-${r} רולים נוצרים בתבנית הזאת`,
-      roles: 'Roles', none: 'עוד לא נבחרו מערכות', copy: 'העתקת ההזמנה', all: `כל ${systems.length} המערכות ב-$${bundle} במקום $${total}`, clear: 'ניקוי הבחירה',
-      isAll: `חבילת כל ${systems.length} המערכות`, better: `החבילה המלאה יוצאת זולה יותר: $${bundle}`,
-      copied: 'ההזמנה הועתקה. מדביקים אותה בשרת הדיסקורד.', fail: 'ההעתקה לא הצליחה. ההזמנה:', bad: 'מזהה שרת הוא מספר של 17 עד 20 ספרות.', auto: 'עובד אוטומטית',
-    },
-    en: {
-      count: (c, r) => `This template creates ${c} channels and ${r} roles`,
-      roles: 'Roles', none: 'No systems picked yet', copy: 'Copy order', all: `All ${systems.length} systems for $${bundle} instead of $${total}`, clear: 'Clear selection',
-      isAll: `Bundle of all ${systems.length} systems`, better: `The full bundle costs less: $${bundle}`,
-      copied: 'Order copied. Paste it in our Discord server.', fail: 'Copying failed. Your order:', bad: 'A server ID is a number with 17 to 20 digits.', auto: 'Works automatically',
-    },
+    he: { title: 'בוט דיסקורד', count: (c, r) => `${c} חדרים ו-${r} רולים`, search: 'חיפוש מערכת', all: 'הכל', none: 'לא נמצאה מערכת כזאת.', every: 'כל מה שבחינם', other: 'English' },
+    en: { title: 'Discord bot', count: (c, r) => `${c} channels and ${r} roles`, search: 'Search systems', all: 'All', none: 'No system matches that.', every: 'Everything in Free', other: 'עברית' },
   };
+  const desc = s => (lang === 'he' ? HE[s.key] : s.en);
 
-  document.querySelectorAll('[data-en]').forEach(el => { el.dataset.he = el.innerHTML; });
-  document.querySelectorAll('[data-name]').forEach(el => { el.textContent = window.SITE.name; });
-  if (/^https:\/\//.test(window.SITE.discordInvite)) document.querySelectorAll('[data-invite]').forEach(el => { el.href = window.SITE.discordInvite; el.hidden = false; });
+  all('[data-en]').forEach(el => { el.dataset.he = el.innerHTML; });
+  all('[data-name]').forEach(el => { el.textContent = SITE.name; });
+  all('[data-link]').forEach(el => {
+    const url = SITE[el.dataset.link];
+    if (/^https:\/\//.test(url)) { el.href = url; el.hidden = false; }
+  });
 
   function drawTemplate() {
-    $('#tabs').innerHTML = templates.map(t => `<button type="button" data-k="${t.key}" aria-pressed="${t === template}">${esc(lang === 'he' ? window.TEMPLATE_HE[t.key] || t.label : t.label.replace(/ \(.*/, ''))}</button>`).join('');
-    $('#tname').textContent = template.label.replace(/ \(.*/, '');
+    $('#tabs').innerHTML = templates.map(t => `<button type="button" data-k="${t.key}" aria-pressed="${t === template}">${esc(lang === 'he' ? TEMPLATE_HE[t.key] : t.label)}</button>`).join('');
     let i = 0;
     const pop = () => `style="--i:${i++}"`;
-    $('#channels').innerHTML = template.categories.map(c => `<h4 class="pop" ${pop()}>${esc(c.name)}</h4>` + c.channels.map(ch => `<span class="pop ch${ch.voice ? ' vo' : ''}" ${pop()}>${esc(ch.name)}</span>`).join('')).join('');
+    $('#channels').innerHTML = template.categories.map(c => `<h4 class="pop" ${pop()}>${esc(c.name)}</h4>${c.channels.map(ch => `<span class="pop ch${ch.voice ? ' vo' : ''}" ${pop()}>${esc(ch.name)}</span>`).join('')}`).join('');
     $('#channels').scrollTop = 0;
     i = 0;
-    $('#roles').innerHTML = `<h4>${TEXT[lang].roles}</h4>` + template.roles.map(r => `<span class="pop" ${pop()}>${esc(r.name)}</span>`).join('');
-    $('#count').textContent = TEXT[lang].count(template.categories.reduce((a, c) => a + c.channels.length, 0), template.roles.length);
+    $('#roles').innerHTML = `<h4>Roles</h4>${template.roles.map(r => `<span class="pop" ${pop()}>${esc(r)}</span>`).join('')}`;
+    $('#count').textContent = TEXT[lang].count(template.categories.reduce((n, c) => n + c.channels.length, 0), template.roles.length);
+  }
+
+  function drawFilters() {
+    const items = [['all', TEXT[lang].all], ...GROUPS.map((g, i) => [String(i), g[lang]]), ...(premium.length ? [['premium', 'Premium']] : [])];
+    $('#filters').innerHTML = items.map(([k, label]) => `<button type="button" data-k="${k}" aria-pressed="${k === filter}">${esc(label)}</button>`).join('');
   }
 
   function drawList() {
-    // A system added to the bot but not yet to a group still shows up, in the last group
-    const grouped = new Set(window.GROUPS.flatMap(g => g.keys));
-    const rest = systems.filter(s => !grouped.has(s.key)).map(s => s.key);
-    $('#list').innerHTML = window.GROUPS.map((g, gi) => {
-      const keys = [...g.keys, ...(gi === window.GROUPS.length - 1 ? rest : [])].filter(k => byKey[k]);
-      return `<fieldset><legend>${esc(g[lang])}</legend><div class="grid">${keys.map(k => {
-        const s = byKey[k];
-        const cmds = s.commands.slice(0, 4).map(c => `/${c}`).join(' ') + (s.commands.length > 4 ? ` +${s.commands.length - 4}` : '');
-        return `<label class="sys"><input type="checkbox" id="sys-${k}" value="${k}"${picked.has(k) ? ' checked' : ''}><b><bdi>${esc(s.name)}</bdi></b><b dir="ltr">$${s.price}</b><p>${esc(lang === 'he' ? window.HE[k] || s.en : s.en)}</p>${cmds ? `<code>${esc(cmds)}</code>` : `<p>${TEXT[lang].auto}</p>`}</label>`;
-      }).join('')}</div></fieldset>`;
-    }).join('');
+    const q = $('#q').value.trim().toLowerCase();
+    const shown = systems.filter(s => (filter === 'all' || (filter === 'premium' ? s.premium : GROUPS[filter].keys.includes(s.key)))
+      && `/${s.command} ${s.name} ${s.en} ${HE[s.key]}`.toLowerCase().includes(q));
+    $('#list').innerHTML = shown.map(s => `<article class="sys"><div><b>/${esc(s.command)}</b>${s.premium ? '<span class="tag">Premium</span>' : ''}</div><h3><bdi>${esc(s.name)}</bdi></h3><p>${esc(desc(s))}</p></article>`).join('');
+    $('#none').textContent = shown.length ? '' : TEXT[lang].none;
   }
 
-  const order = () => {
-    const keys = systems.filter(s => picked.has(s.key));
-    const isAll = keys.length === systems.length;
-    return { keys, isAll, sum: isAll ? bundle : keys.reduce((a, s) => a + s.price, 0) };
-  };
-
-  function drawOrder() {
-    const t = TEXT[lang];
-    const { keys, isAll, sum } = order();
-    $('#sum').textContent = `$${sum}`;
-    $('#barsum').textContent = `$${sum}`;
-    $('#picked').textContent = !keys.length ? t.none : isAll ? t.isAll : keys.map(s => s.name).join(', ') + (sum > bundle ? `. ${t.better}` : '');
-    $('#all').textContent = isAll ? t.clear : t.all;
-    $('#copy').textContent = t.copy;
-    $('#copy').disabled = !keys.length;
-    $('#msg').textContent = '';
+  function drawPlans() {
+    $('#premium').hidden = !premium.length;
+    all('a[href="#premium"]').forEach(a => { a.hidden = !premium.length; });
+    $('#free').innerHTML = free.map(s => `<li>${esc(s.name)}</li>`).join('');
+    $('#pro').innerHTML = `<li><b>${TEXT[lang].every}</b></li>${premium.map(s => `<li><b><bdi>${esc(s.name)}</bdi></b>${esc(desc(s))}</li>`).join('')}`;
+    $('#price').textContent = SITE.premiumPrice[lang];
   }
 
   function setLang(next) {
     lang = next;
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
-    document.querySelectorAll('[data-en]').forEach(el => { if (lang === 'he') el.innerHTML = el.dataset.he; else el.textContent = el.dataset.en; });
-    $('#lang').textContent = lang === 'he' ? 'English' : 'עברית';
+    all('[data-en]').forEach(el => { if (lang === 'he') el.innerHTML = el.dataset.he; else el.textContent = el.dataset.en; });
+    $('#lang').textContent = TEXT[lang].other;
     $('#lang').lang = lang === 'he' ? 'en' : 'he';
-    document.title = window.SITE.name + (lang === 'he' ? ' · בוט דיסקורד' : ' · Discord bot');
-    drawTemplate(); drawList(); drawOrder();
+    $('#q').placeholder = TEXT[lang].search;
+    $('#q').setAttribute('aria-label', TEXT[lang].search);
+    document.title = `${SITE.name} · ${TEXT[lang].title}`;
+    drawTemplate(); drawFilters(); drawList(); drawPlans();
   }
 
   $('#lang').onclick = () => {
@@ -93,18 +79,19 @@
     drawTemplate();
     $(`#tabs [data-k="${template.key}"]`).focus();
   };
-  $('#list').onchange = e => { if (e.target.checked) picked.add(e.target.value); else picked.delete(e.target.value); drawOrder(); };
-  $('#all').onclick = () => {
-    if (order().isAll) picked.clear(); else systems.forEach(s => picked.add(s.key));
-    document.querySelectorAll('#list input').forEach(i => { i.checked = picked.has(i.value); });
-    drawOrder();
+  $('#filters').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    filter = b.dataset.k;
+    drawFilters(); drawList();
+    $(`#filters [data-k="${filter}"]`).focus();
   };
-  $('#copy').onclick = async () => {
-    const id = $('#sid').value.trim();
-    if (id && !/^\d{17,20}$/.test(id)) { $('#msg').textContent = TEXT[lang].bad; $('#sid').focus(); return; }
-    const { keys, isAll, sum } = order();
-    const text = `Order: ${isAll ? 'All Systems Bundle' : keys.map(s => s.name).join(', ')}\nTotal: $${sum}${id ? `\nServer ID: ${id}` : ''}`;
-    try { await navigator.clipboard.writeText(text); $('#msg').textContent = TEXT[lang].copied; } catch { $('#msg').textContent = `${TEXT[lang].fail} ${text}`; }
+  $('#q').oninput = drawList;
+  $('#enter').onclick = () => {
+    const joined = $('#joined').hidden;
+    $('#joined').hidden = !joined;
+    $('#enter').setAttribute('aria-pressed', joined);
+    $('#entries').textContent = joined ? 49 : 48;
   };
 
   let saved = null;

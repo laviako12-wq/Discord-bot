@@ -41,12 +41,12 @@ async function handleCommand(interaction) {
   if (sub === 'check') {
     const u = interaction.options.getUser('user') || interaction.user;
     const b = c.list[u.id];
-    return interaction.reply({ flags: E, content: b ? `🎂 ${u} · **${fmtDate(b)}** (${daysUntil(b) === 0 ? 'today! 🎉' : `in ${daysUntil(b)} days`})` : `${u} has not saved a birthday. Use \`/birthday set\`.` });
+    return interaction.reply({ flags: E, content: b ? `🎂 ${u} · **${fmtDate(b)}** (${daysUntil(b) === 0 ? 'today! 🎉' : `in ${daysUntil(b)} days`})` : `${u} has not saved a birthday. Use \`/birthday\` → **Set**.` });
   }
   if (sub === 'upcoming') {
     const next = Object.entries(c.list).sort((a, b) => daysUntil(a[1]) - daysUntil(b[1])).slice(0, 15);
     return interaction.reply({ embeds: [new EmbedBuilder().setColor(0xff73fa).setTitle('🎂 Upcoming birthdays')
-      .setDescription(next.map(([u, b]) => `<@${u}> · ${fmtDate(b)} · ${daysUntil(b) === 0 ? '**today!** 🎉' : `in ${daysUntil(b)} days`}`).join('\n') || 'Nobody saved a birthday yet. Use `/birthday set`.')] });
+      .setDescription(next.map(([u, b]) => `<@${u}> · ${fmtDate(b)} · ${daysUntil(b) === 0 ? '**today!** 🎉' : `in ${daysUntil(b)} days`}`).join('\n') || 'Nobody saved a birthday yet. Use `/birthday` → **Set**.')] });
   }
   if (!interaction.memberPermissions.has(P.ManageGuild)) return interaction.reply({ flags: E, content: 'You need Manage Server for that.' });
   c.channelId = interaction.options.getChannel('channel').id;

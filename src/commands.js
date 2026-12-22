@@ -54,4 +54,5 @@ module.exports = [
   ...require('./reminders').commands,
   ...require('./shop').commands,
   ...require('./plugins').flatMap(p => p.commands),
+  ...require('./configcmd').commands,
 ];

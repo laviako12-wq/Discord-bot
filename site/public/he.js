@@ -1,4 +1,4 @@
-// Hebrew text for each system, and the group it is listed under.
+// The systems the website shows, by group, with their Hebrew text.
 window.GROUPS = [
   { he: 'הקמה וקבלת פנים', en: 'Setup and welcome', keys: ['builder', 'welcome', 'buttonroles', 'embeds', 'sticky', 'serverstats'] },
   { he: 'צוות וסדר', en: 'Staff and order', keys: ['moderation', 'automod', 'tickets', 'forms', 'staff', 'autoresponder'] },

@@ -110,12 +110,12 @@ async function handleCommand(interaction) {
     s.products[id] = { name: o.getString('name'), price: o.getNumber('price'), description: o.getString('description'), emoji: o.getString('emoji'), systems,
       coinPrice: o.getInteger('coin_price') || null, coins: o.getInteger('gives_coins') || null, currency: o.getString('currency') || null };
     store.save();
-    return interaction.reply({ flags: E, content: `✅ Added **${o.getString('name')}**. Post the store with \`/shop panel\`.` });
+    return interaction.reply({ flags: E, content: `✅ Added **${o.getString('name')}**. Post the store with \`/shop\` → **Panel**.` });
   }
   if (sub === 'remove') { delete s.products[o.getString('product')]; store.save(); return interaction.reply({ flags: E, content: '🗑️ Removed. Post the panel again to update it.' }); }
   if (sub === 'list') {
     const list = Object.entries(s.products);
-    return interaction.reply({ flags: E, content: list.length ? list.map(([id, p]) => `• ${p.emoji || '📦'} **${p.name}** \`${id}\` · ${priceText(guild, p)}${p.systems ? ` · activates: ${p.systems.join(', ')}` : ''}${p.coins ? ` · gives ${coins(p.coins)}` : ''}`).join('\n').slice(0, 1900) : 'No products yet. Add one with `/shop add`.' });
+    return interaction.reply({ flags: E, content: list.length ? list.map(([id, p]) => `• ${p.emoji || '📦'} **${p.name}** \`${id}\` · ${priceText(guild, p)}${p.systems ? ` · activates: ${p.systems.join(', ')}` : ''}${p.coins ? ` · gives ${coins(p.coins)}` : ''}`).join('\n').slice(0, 1900) : 'No products yet. Add one with `/shop` → **Add**.' });
   }
   if (sub === 'panel') {
     const ch = o.getChannel('channel') || interaction.channel;
@@ -128,9 +128,9 @@ async function handleCommand(interaction) {
   if (sub === 'bot-products') {
     if (!license.isOwner(interaction.user.id) || !license.isOwnerGuild(guild)) return interaction.reply({ flags: E, content: 'Only the bot owner can do this in their own server.' });
     addBotProducts(guild);
-    return interaction.reply({ flags: E, content: `✅ Created ${KEYS.length + 1} bot products (money or coins) and ${COIN_PACKS.length} Robux coin packs. Post them with \`/shop panel\`.` });
+    return interaction.reply({ flags: E, content: `✅ Created ${KEYS.length + 1} bot products (money or coins) and ${COIN_PACKS.length} Robux coin packs. Post them with \`/shop\` → **Panel**.` });
   }
-  if (sub === 'coin-rate') { s.coinRate = o.getInteger('coins'); store.save(); return interaction.reply({ flags: E, content: `✅ 1 ${cur(guild)} = ${coins(s.coinRate)}. Run \`/shop bot-products\` again to update the coin prices.` }); }
+  if (sub === 'coin-rate') { s.coinRate = o.getInteger('coins'); store.save(); return interaction.reply({ flags: E, content: `✅ 1 ${cur(guild)} = ${coins(s.coinRate)}. Run \`/shop\` → **Bot products** again to update the coin prices.` }); }
 }
 
 async function autocomplete(interaction) {

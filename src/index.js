@@ -1,5 +1,6 @@
 const { Client, GatewayIntentBits, Events, EmbedBuilder, Partials, MessageFlags, ActivityType, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
 const store = require('./storage');
+const menus = require('./menus');
 const license = require('./license');
 const registry = require('./registry');
 const { SYSTEMS, COMMAND_TO_SYSTEM, BUTTON_TO_SYSTEM, CORE_COMMANDS, OWNER_COMMANDS } = require('./systems');
@@ -38,6 +39,7 @@ const client = new Client({
     GatewayIntentBits.MessageContent, // transcripts, automod, levels, auto responder: enable "Message Content Intent"
     GatewayIntentBits.GuildMessageReactions, // starboard
     GatewayIntentBits.GuildInvites, // invite tracker
+    GatewayIntentBits.DirectMessages, // modmail
   ],
   partials: [Partials.GuildMember, Partials.Message, Partials.Reaction, Partials.Channel, Partials.User],
 });
@@ -84,35 +86,54 @@ client.on(Events.GuildMemberAdd, safe(async m => {
   if (on(m.guild, 'welcome') || on(m.guild, 'automod')) handled = await settings.onMemberAdd(m, { welcome: on(m.guild, 'welcome'), logs: on(m.guild, 'automod') });
   if (!handled && on(m.guild, 'builder')) await builder.onMemberAdd(m);
   await runPlugins(m.guild, 'onMemberAdd', m);
+  // Start coins from the setup wizard (only the first time someone joins)
+  const start = store.settings(m.guild.id).startCoins;
+  if (start && on(m.guild, 'economy') && !store.guild(m.guild.id).economy?.users?.[m.id]) economy.addCoins(m.guild.id, m.id, start);
 }));
 client.on(Events.GuildMemberRemove, safe(async m => {
   await runPlugins(m.guild, 'onMemberRemove', m);
   if (on(m.guild, 'welcome') || on(m.guild, 'automod')) await settings.onMemberRemove(m, { welcome: on(m.guild, 'welcome'), logs: on(m.guild, 'automod') });
 }));
 client.on(Events.MessageCreate, safe(async msg => {
-  if (!msg.guild || msg.author.bot) return;
+  if (!msg.guild) {
+    if (msg.author.bot) return;
+    for (const p of plugins) if (p.onDirectMessage) await Promise.resolve(p.onDirectMessage(msg, client)).catch(e => console.error(`${p.key} DM error:`, e));
+    return;
+  }
+  if (msg.author.bot) return runPlugins(msg.guild, 'onBotMessage', msg);
   if (on(msg.guild, 'automod')) { const blocked = await settings.onMessage(msg); if (blocked) return; }
+  // Filters from plugins (swear filter, repeat spam) run before XP and coins
+  for (const p of plugins) {
+    if (!p.onMessageFilter || !on(msg.guild, p.key)) continue;
+    const blocked = await Promise.resolve(p.onMessageFilter(msg)).catch(e => { console.error(`${p.key} filter error:`, e); return false; });
+    if (blocked) return;
+  }
   if (on(msg.guild, 'levels')) await levels.onMessage(msg);
   if (on(msg.guild, 'economy')) await economy.onMessage(msg);
   if (on(msg.guild, 'autoresponder')) await autoresponder.onMessage(msg);
   await runPlugins(msg.guild, 'onMessage', msg);
 }));
+client.on(Events.GuildMemberUpdate, safe((a, b) => runPlugins(b.guild, 'onMemberUpdate', a, b)));
 client.on(Events.MessageReactionAdd, safe(async (r, u) => { if (!u.bot) await runPlugins(r.message.guild, 'onReactionAdd', r, u); }));
 client.on(Events.MessageReactionRemove, safe(async (r, u) => { if (!u.bot) await runPlugins(r.message.guild, 'onReactionRemove', r, u); }));
 client.on(Events.VoiceStateUpdate, safe((a, b) => runPlugins(b.guild, 'onVoice', a, b)));
 client.on(Events.InviteCreate, safe(i => runPlugins(i.guild && client.guilds.cache.get(i.guild.id), 'onInviteCreate', i)));
 client.on(Events.InviteDelete, safe(i => runPlugins(i.guild && client.guilds.cache.get(i.guild.id), 'onInviteDelete', i)));
-client.on(Events.MessageDelete, safe(msg => on(msg.guild, 'automod') && settings.onMessageDelete(msg)));
+client.on(Events.MessageDelete, safe(async msg => {
+  if (on(msg.guild, 'automod')) await settings.onMessageDelete(msg);
+  await runPlugins(msg.guild, 'onMessageDelete', msg);
+}));
 client.on(Events.MessageUpdate, safe((a, b) => on(b.guild, 'automod') && settings.onMessageUpdate(a, b)));
 
 // ---------- Help ----------
 function helpEmbed(guild) {
   const enabled = license.enabledSystems(guild);
-  const lines = enabled.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${SYSTEMS[k].commands.length ? SYSTEMS[k].commands.map(c => `\`/${c}\``).join(' ') : 'automatic'}`);
+  const many = enabled.length > 30; // lots of systems: names only, details are in the menu
+  const lines = enabled.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}**${many ? (SYSTEMS[k].commands.length ? ` \`/${menus.cmdName(k)}\`` : '') : ` · ${SYSTEMS[k].commands.length ? `\`/${menus.cmdName(k)}\`` : 'automatic'}`}`);
   lines.push('⚙️ **Settings** · `/settings` `/help`');
   if (license.isOwnerGuild(guild)) lines.push('👑 **Owner** · `/owner panel` `/owner add` `/owner remove` `/owner list` `/owner info` `/owner systems` `/owner price` `/owner currency` `/owner invite` `/pricing`');
   return new EmbedBuilder().setColor(0x5865f2).setTitle(`📖 Bot Commands · ${enabled.length} systems`)
-    .setDescription(lines.join('\n').slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
+    .setDescription(lines.join(enabled.length > 30 ? ' · ' : '\n').slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
 }
 
 function helpMenus(guild) {
@@ -131,6 +152,8 @@ function helpMenus(guild) {
 function systemHelp(key) {
   const s = SYSTEMS[key];
   const all = registry.allCommands();
+  const menuHelp = menus.helpLines(key);
+  if (menuHelp) return new EmbedBuilder().setColor(0x5865f2).setTitle(`${s.emoji} ${s.name}`).setDescription(`${s.desc}\n\n${menuHelp}`.slice(0, 4096));
   const lines = s.commands.map(n => {
     const c = all.find(x => x.name === n);
     if (!c) return `\`/${n}\``;
@@ -146,7 +169,7 @@ function systemHelp(key) {
 // ---------- Interactions ----------
 const COMMANDS = {
   'ticket-setup': tickets.handleSetup, ticket: tickets.handleCommand, giveaway: giveaways.handleCommand,
-  setup: builder.handleInteraction, 'update-server': builder.handleInteraction, form: forms.handleCommand, settings: settings.handleCommand,
+  config: require('./configcmd').handleCommand, setup: builder.handleInteraction, 'update-server': builder.handleInteraction, form: forms.handleCommand, settings: settings.handleCommand,
   owner: owner.handleCommand, pricing: owner.handleCommand, rolepanel: buttonroles.handleCommand,
   autoresponse: autoresponder.handleCommand, remind: reminders.handleCommand, reminders: reminders.handleCommand,
   shop: shop.handleCommand, rank: levels.handleCommand, levels: levels.handleCommand, levelrole: levels.handleCommand,
@@ -155,12 +178,15 @@ for (const n of SYSTEMS.moderation.commands) COMMANDS[n] = moderation.handleComm
 for (const n of SYSTEMS.utility.commands) COMMANDS[n] = extras.handleCommand;
 for (const n of SYSTEMS.games.commands) COMMANDS[n] = games.handleCommand;
 for (const n of SYSTEMS.economy.commands) COMMANDS[n] = economy.handleCommand;
+menus.init(COMMANDS);
 const MODALS = {};
 for (const p of plugins) {
   for (const n of p.system.commands) COMMANDS[n] = p.handleCommand;
   for (const b of p.system.buttons) { if (p.handleModal) MODALS[b] = p.handleModal; }
 }
 
+const AUTOCOMPLETE_PLUGINS = {};
+for (const p of plugins) if (p.autocomplete) for (const n of p.system.commands) AUTOCOMPLETE_PLUGINS[n] = p.autocomplete;
 const AUTOCOMPLETE = { form: forms.autocomplete, owner: owner.autocomplete, eco: economy.autocomplete, autoresponse: autoresponder.autocomplete, shop: shop.autocomplete };
 
 const BUTTONS = {
@@ -182,7 +208,7 @@ function allowed(interaction) {
   }
   const prefix = interaction.customId.split(':')[0];
   if (prefix === 'lic') return license.isOwnerGuild(guild);
-  if (prefix === 'help') return true;
+  if (prefix === 'help' || prefix === 'cfg' || prefix === 'menu') return true;
   const sys = BUTTON_TO_SYSTEM[prefix];
   return !!sys && license.has(guild, sys);
 }
@@ -201,12 +227,15 @@ client.on(Events.InteractionCreate, async interaction => {
     }
     if (interaction.isChatInputCommand()) console.log(`${what} in ${interaction.guild.name} by ${interaction.user.tag}`);
 
+    if (!interaction.isChatInputCommand() && !interaction.isAutocomplete() && interaction.customId?.startsWith('cfg:')) return await require('./configcmd').handle(interaction);
+    if (!interaction.isChatInputCommand() && !interaction.isAutocomplete() && interaction.customId?.startsWith('menu:')) return await menus.handle(interaction);
+    if (interaction.isChatInputCommand() && menus.NAME_TO_KEY()[interaction.commandName]) return await menus.open(interaction);
     if (interaction.isChatInputCommand()) {
       if (interaction.commandName === 'help') return await interaction.reply({ embeds: [helpEmbed(interaction.guild)], components: helpMenus(interaction.guild), flags: MessageFlags.Ephemeral });
       const fn = COMMANDS[interaction.commandName];
       if (fn) return await fn(interaction);
     } else if (interaction.isAutocomplete()) {
-      const fn = AUTOCOMPLETE[interaction.commandName];
+      const fn = AUTOCOMPLETE[interaction.commandName] || AUTOCOMPLETE_PLUGINS[interaction.commandName];
       if (fn) return await fn(interaction);
     } else if (interaction.isStringSelectMenu()) {
       if (interaction.customId.startsWith('lic:')) return await panel.handleSelect(interaction);
@@ -216,10 +245,12 @@ client.on(Events.InteractionCreate, async interaction => {
         return await interaction.update({ embeds: [systemHelp(k)], components: helpMenus(interaction.guild) });
       }
       if (interaction.customId.startsWith('shop:select')) return await shop.handleSelect(interaction);
+      if (interaction.customId.startsWith('setup:w:')) return await builder.handleInteraction(interaction);
     } else if (interaction.isModalSubmit()) {
       if (interaction.customId.startsWith('lic:')) return await panel.handleModal(interaction);
       if (interaction.customId.startsWith('form:')) return await forms.handleModal(interaction);
       if (interaction.customId.startsWith('shop:')) return await shop.handleModal(interaction);
+      if (interaction.customId.startsWith('setup:w:')) return await builder.handleInteraction(interaction);
       const fn = MODALS[interaction.customId.split(':')[0]];
       if (fn) return await fn(interaction);
     } else if (interaction.isButton()) {

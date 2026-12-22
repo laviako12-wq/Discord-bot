@@ -202,6 +202,27 @@ const TEMPLATES = {
       ]),
     ],
   },
+  // Only the bot owner can use this one (in their own server)
+  testlab: {
+    label: '🧪 Test Lab (bot owner only)',
+    ownerOnly: true,
+    extraRoles: [{ key: 'test_role', name: '🧪 Test Role', color: 0x00cec9 }],
+    get categories() {
+      const lab = require('./testlab');
+      return [
+        { name: '🧪 Test Lab', channels: [
+          { name: '📋・test-checklist', type: 'text', readOnly: true, testChecklist: true },
+          { name: '✅・verify', type: 'text', readOnly: true, verify: true },
+          { name: '👋・welcome', type: 'text', readOnly: true, welcome: true },
+          { name: '📜・rules', type: 'text', readOnly: true },
+          { name: '💬・general', type: 'text' },
+        ] },
+        ...lab.groups().map(([name, keys]) => ({ name, channels: keys.map(k => ({ name: lab.channelName(k), type: 'text', testFor: k })) })),
+        { name: '🔊 Voice Tests', channels: [{ name: '🔊 Voice Test', type: 'voice' }, { name: '💤 AFK', type: 'voice', afk: true }] },
+        staffCategory(),
+      ];
+    },
+  },
   basic: {
     label: 'Basic',
     extraRoles: [],

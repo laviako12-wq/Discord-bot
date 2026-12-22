@@ -62,11 +62,11 @@ async function handleCommand(interaction) {
       reviewChannelId: interaction.options.getChannel('review_channel').id,
       acceptRoleId: interaction.options.getRole('accept_role')?.id || null,
     });
-    return interaction.reply({ flags: E, content: `✅ Form **${name}** created with ${questions.length} questions. Now post it with \`/form panel name:${name}\`` });
+    return interaction.reply({ flags: E, content: `✅ Form **${name}** created with ${questions.length} questions. Now post it with \`/form\` → **Panel**` });
   }
   if (sub === 'list') {
     const names = Object.keys(all);
-    if (!names.length) return interaction.reply({ flags: E, content: 'No forms yet. Create one with `/form create`' });
+    if (!names.length) return interaction.reply({ flags: E, content: 'No forms yet. Create one with `/form` → **Create**' });
     return interaction.reply({ flags: E, content: names.map(n => `• **${n}**: ${all[n].title} (${all[n].questions.length} questions) → <#${all[n].reviewChannelId}>`).join('\n') });
   }
   const name = interaction.options.getString('name');
@@ -126,10 +126,17 @@ async function handleModal(interaction) {
   const name = interaction.customId.split(':')[2];
   const form = forms(interaction.guildId)[name];
   if (!form) return interaction.reply({ flags: E, content: 'This form no longer exists.' });
-  const embed = new EmbedBuilder().setColor(0xf1c40f).setTitle(`📝 ${form.title}`)
+  // Seriousness check: block spam answers, show a quality score to the staff
+  const answers = form.questions.map((q, i) => interaction.fields.getTextInputValue(`q${i}`));
+  const q = require('./textquality').checkForm(answers, form.questions);
+  if (q.verdict === 'spam') {
+    return interaction.reply({ flags: E, content: `❌ **Your form was not sent.** The answers don't look serious:\n${q.notes.slice(0, 6).map(n => `• ${n}`).join('\n')}\n\nPlease answer every question in real sentences and try again.` });
+  }
+  const embed = new EmbedBuilder().setColor(q.verdict === 'good' ? 0xf1c40f : 0xe67e22).setTitle(`📝 ${form.title}`)
     .setAuthor({ name: interaction.user.tag, iconURL: interaction.user.displayAvatarURL() })
     .setDescription(`Submitted by ${interaction.user} (${interaction.user.id})`)
-    .addFields(form.questions.map((q, i) => ({ name: q, value: interaction.fields.getTextInputValue(`q${i}`).slice(0, 1024) })))
+    .addFields(form.questions.map((question, i) => ({ name: question, value: answers[i].slice(0, 1024) })))
+    .addFields({ name: `🔎 Seriousness: ${q.score}/100 ${q.verdict === 'good' ? '✅' : '⚠️ low effort'}`, value: q.notes.length ? q.notes.slice(0, 5).join('\n').slice(0, 1024) : 'Looks like real answers.' })
     .setTimestamp();
   const ch = await interaction.guild.channels.fetch(form.reviewChannelId).catch(() => null);
   if (!ch) return interaction.reply({ flags: E, content: 'The submissions channel was not found. Please tell the staff.' });

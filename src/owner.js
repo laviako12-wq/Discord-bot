@@ -35,14 +35,27 @@ const commands = [
 
 const fmt = n => `${license.currency()}${Number(n).toLocaleString('en-US')}`;
 
-function priceListEmbed() {
+// Price list as embeds. Many systems are split over several embeds (Discord: 4096 chars each, 6000 per message).
+function priceListEmbeds() {
   const total = KEYS.reduce((a, k) => a + license.price(k), 0);
-  const lines = KEYS.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${fmt(license.price(k))}\n${SYSTEMS[k].desc}`);
-  return new EmbedBuilder().setColor(0xf1c40f).setTitle('💰 Price List')
-    .setDescription(`Buy only the systems you need. Every system includes setup help and updates.\n\n${lines.join('\n\n')}`.slice(0, 3900)
-      + `\n\n📦 **All ${KEYS.length} systems bundle:** ~~${fmt(total)}~~ **${fmt(license.price('bundle') || Math.round(total * 0.6))}**`)
-    .setFooter({ text: 'To buy, open an order in the shop channel or open a ticket.' });
+  const short = KEYS.length > 25;
+  const lines = KEYS.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${fmt(license.price(k))}${short ? `\n${SYSTEMS[k].desc.length > 70 ? `${SYSTEMS[k].desc.slice(0, 67)}...` : SYSTEMS[k].desc}` : `\n${SYSTEMS[k].desc}`}`);
+  const bundle = `📦 **All ${KEYS.length} systems bundle:** ~~${fmt(total)}~~ **${fmt(license.price('bundle') || Math.round(total * 0.6))}**`;
+  const chunks = [];
+  let cur = 'Buy only the systems you need. Every system includes setup help and updates.\n';
+  for (const l of lines) {
+    if (cur.length + l.length + 2 > 2700) { chunks.push(cur); cur = ''; }
+    cur += `\n${l}\n`;
+  }
+  chunks.push(`${cur}\n${bundle}`);
+  return chunks.map((text, n) => {
+    const e = new EmbedBuilder().setColor(0xf1c40f).setDescription(text.trim());
+    if (n === 0) e.setTitle('💰 Price List');
+    if (n === chunks.length - 1) e.setFooter({ text: 'To buy, open an order in the shop channel or open a ticket.' });
+    return e;
+  });
 }
+const priceListEmbed = () => priceListEmbeds()[0];
 
 function describe(guildId, l, client) {
   const g = client.guilds.cache.get(guildId);
@@ -53,8 +66,8 @@ function describe(guildId, l, client) {
 async function handleCommand(interaction) {
   if (interaction.commandName === 'pricing') {
     const pub = interaction.options.getBoolean('public') ?? true;
-    if (pub && !interaction.memberPermissions.has(P.ManageMessages)) return interaction.reply({ flags: E, embeds: [priceListEmbed()] });
-    return interaction.reply({ embeds: [priceListEmbed()], flags: pub ? undefined : E });
+    if (pub && !interaction.memberPermissions.has(P.ManageMessages)) return interaction.reply({ flags: E, embeds: priceListEmbeds() });
+    return interaction.reply({ embeds: priceListEmbeds(), flags: pub ? undefined : E });
   }
 
   if (!license.isOwner(interaction.user.id)) return interaction.reply({ flags: E, content: 'Only the bot owner can use this.' });
@@ -122,4 +135,4 @@ async function autocomplete(interaction) {
   return interaction.respond(opts.map(k => ({ name: k === 'bundle' ? 'All systems bundle' : SYSTEMS[k].name, value: k })));
 }
 
-module.exports = { commands, handleCommand, autocomplete, priceListEmbed };
+module.exports = { commands, handleCommand, autocomplete, priceListEmbed, priceListEmbeds };

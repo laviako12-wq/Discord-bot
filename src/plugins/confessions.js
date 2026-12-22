@@ -25,12 +25,12 @@ const button = () => new ActionRowBuilder().addComponents(
 
 async function post(interaction, text) {
   const c = cfg(interaction.guildId);
-  if (!c.channelId) return interaction.reply({ flags: E, content: 'Confessions are not set up yet. Staff can use `/confessions setup`.' });
+  if (!c.channelId) return interaction.reply({ flags: E, content: 'Confessions are not set up yet. Staff can use `/confess` → **Setup**.' });
   if (c.banned.includes(interaction.user.id)) return interaction.reply({ flags: E, content: '🚫 You can\'t post confessions in this server.' });
   const last = cooldown.get(interaction.user.id) || 0;
   if (Date.now() - last < 60000) return interaction.reply({ flags: E, content: '⏳ Wait a minute before the next confession.' });
   const ch = interaction.guild.channels.cache.get(c.channelId);
-  if (!ch) return interaction.reply({ flags: E, content: 'The confessions channel was deleted. Staff can set it again with `/confessions setup`.' });
+  if (!ch) return interaction.reply({ flags: E, content: 'The confessions channel was deleted. Staff can set it again with `/confess` → **Setup**.' });
   cooldown.set(interaction.user.id, Date.now());
   c.count++; store.save();
   const embed = new EmbedBuilder().setColor(0x2b2d31).setTitle(`🤫 Confession #${c.count}`).setDescription(text).setTimestamp();
@@ -48,7 +48,7 @@ async function handleCommand(interaction) {
   if (sub === 'setup') {
     const ch = interaction.options.getChannel('channel');
     c.channelId = ch.id; c.logId = interaction.options.getChannel('log_channel')?.id || null; store.save();
-    await ch.send({ embeds: [new EmbedBuilder().setColor(0x2b2d31).setTitle('🤫 Anonymous Confessions').setDescription('Press the button or use `/confess` to post without your name.')], components: [button()] }).catch(() => {});
+    await ch.send({ embeds: [new EmbedBuilder().setColor(0x2b2d31).setTitle('🤫 Anonymous Confessions').setDescription('Press the button or use `/confess` → **Send a confession** to post without your name.')], components: [button()] }).catch(() => {});
     return interaction.reply({ flags: E, content: `✅ Confessions go to ${ch}.` });
   }
   const u = interaction.options.getUser('user');

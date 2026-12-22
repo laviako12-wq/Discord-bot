@@ -17,7 +17,7 @@ const cfg = id => (store.guild(id).erlc ||= {
 const blockedUntil = new Map(); // guildId -> time we can call again after a 429
 async function api(guildId, path, { method = 'GET', body } = {}) {
   const c = cfg(guildId);
-  if (!c.key) throw new Error('This server is not connected to ER:LC. Use `/erlc connect`.');
+  if (!c.key) throw new Error('This server is not connected to ER:LC. Use `/erlc` → **Connect**.');
   const wait = (blockedUntil.get(guildId) || 0) - Date.now();
   if (wait > 0) throw new Error(`ER:LC asked us to slow down. Try again in ${Math.ceil(wait / 1000)}s.`);
   const res = await fetch(API + path, {
@@ -32,7 +32,7 @@ async function api(guildId, path, { method = 'GET', body } = {}) {
     throw new Error(`ER:LC rate limit. Try again in ${s}s.`);
   }
   const data = await res.json().catch(() => ({}));
-  if (res.status === 403) throw new Error('ER:LC rejected the server key. Make a new one in the game (Settings → ER:LC API) and run `/erlc connect` again.');
+  if (res.status === 403) throw new Error('ER:LC rejected the server key. Make a new one in the game (Settings → ER:LC API) and run `/erlc` → **Connect** again.');
   if (res.status === 422) throw new Error('The private server is offline (no players in it).');
   if (!res.ok) throw new Error(data.message || `ER:LC error ${res.status}`);
   return data;
@@ -179,7 +179,7 @@ async function handleCommand(interaction) {
       const s = await serverInfo(guild.id);
       c.last = { JoinLogs: Date.now() / 1000, KillLogs: Date.now() / 1000, CommandLogs: Date.now() / 1000, ModCalls: Date.now() / 1000 };
       store.save();
-      return interaction.editReply({ content: '✅ Connected! The key is saved privately and never shown again. Next: `/erlc setup` to choose channels.', embeds: [statusEmbed(s, guild)] });
+      return interaction.editReply({ content: '✅ Connected! The key is saved privately and never shown again. Next: `/erlc` → **Setup** to choose channels.', embeds: [statusEmbed(s, guild)] });
     } catch (e) {
       c.key = old; store.save();
       return interaction.editReply(`❌ Could not connect: ${e.message}`);
@@ -201,7 +201,7 @@ async function handleCommand(interaction) {
       `📊 Status: ${c.statusChannelId ? `<#${c.statusChannelId}>` : 'not set'}`, `📋 Logs: ${c.logsChannelId ? `<#${c.logsChannelId}>` : 'not set'}`,
       `📅 Sessions: ${c.sessionsChannelId ? `<#${c.sessionsChannelId}>` : 'not set'}`, `🎮 Command role: ${c.commandRoleId ? `<@&${c.commandRoleId}>` : 'admins only'}`,
       `🔔 Session ping: ${c.sessionRoleId ? `<@&${c.sessionRoleId}>` : 'none'}`, `🗳️ Votes needed: ${c.votesNeeded}`, `🚨 Ping on mod calls: ${c.pingModCalls === false ? 'off' : 'on'}`,
-      c.key ? '🔗 Connected to ER:LC' : '⚠️ Not connected yet: `/erlc connect`'].join('\n') });
+      c.key ? '🔗 Connected to ER:LC' : '⚠️ Not connected yet: `/erlc` → **Connect**'].join('\n') });
   }
 
   await interaction.deferReply({ flags: ['command', 'kick', 'ban', 'pm', 'announce'].includes(sub) ? E : undefined });

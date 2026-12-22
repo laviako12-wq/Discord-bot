@@ -85,13 +85,13 @@ function startVoiceTimer(client, enabledFor) {
 function earnEmbed(guild) {
   const hasShop = Object.keys(store.guild(guild.id).shop?.products || {}).length > 0;
   return new EmbedBuilder().setColor(0xf1c40f).setTitle('🪙 How to earn coins')
-    .setDescription('Coins are the server money. Spend them in the store' + (hasShop ? ' (pay any order with the 🪙 button)' : '') + ' or in `/eco store`.')
+    .setDescription('Coins are the server money. Spend them in the store' + (hasShop ? ' (pay any order with the 🪙 button)' : '') + ' or in `/economy` → **Store**.')
     .addFields(
       { name: '💬 Chat', value: `${CHAT.min}-${CHAT.max} coins for chatting (once a minute)`, inline: true },
       { name: '🔊 Voice', value: `${VOICE.coins} coins every 5 minutes in a voice channel with others`, inline: true },
-      { name: '🎁 Daily', value: '`/daily` · 150-300 coins every 24 hours', inline: true },
-      { name: '💼 Work', value: '`/work` · 40-140 coins every hour', inline: true },
-      { name: '🎮 Games', value: 'Win `/trivia` `/rps` `/tictactoe` `/guess` or bet on `/slots`', inline: true },
+      { name: '🎁 Daily', value: '`/economy` → **Daily** · 150-300 coins every 24 hours', inline: true },
+      { name: '💼 Work', value: '`/economy` → **Work** · 40-140 coins every hour', inline: true },
+      { name: '🎮 Games', value: 'Win `/games` → **Trivia** `/games` → **Rock paper scissors** `/games` → **Tic tac toe** `/games` → **Guess** or bet on `/games` → **Slots**', inline: true },
       { name: '💎 Robux', value: 'Buy a coin pack with Robux in the store', inline: true },
       { name: '🎉 Events', value: 'Giveaways and events from the staff', inline: true },
     )
@@ -151,7 +151,7 @@ async function handleCommand(interaction) {
   if (sub === 'store') {
     const items = Object.entries(e.items);
     return interaction.reply({ embeds: [new EmbedBuilder().setColor(0x00b894).setTitle('🛍️ Item Store')
-      .setDescription(items.length ? items.map(([n, it]) => `**${n}** · ${fmt(it.price)}${it.roleId ? ` · gives <@&${it.roleId}>` : ''}${it.description ? `\n${it.description}` : ''}`).join('\n\n') : 'The store is empty. Admins add items with `/eco item-add`.')
+      .setDescription(items.length ? items.map(([n, it]) => `**${n}** · ${fmt(it.price)}${it.roleId ? ` · gives <@&${it.roleId}>` : ''}${it.description ? `\n${it.description}` : ''}`).join('\n\n') : 'The store is empty. Admins add items with `/economy` → **Item add**.')
       .setFooter({ text: 'Buy with /eco buy' })] });
   }
   if (sub === 'buy') {
