@@ -5,7 +5,8 @@
   "main": "src/index.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "site:data": "node scripts/site-data.js"
   },
   "engines": { "node": ">=20" },
   "dependencies": {

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discord bot site</title>
+<meta name="description" content="בוט דיסקורד שבונה שרת שלם בפקודה אחת, עם 27 מערכות לבחירה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero band">
+  <nav>
+    <a class="brand" href="#top"><bdi dir="ltr" data-name></bdi></a>
+    <a href="#systems" data-en="Systems">מערכות</a>
+    <a href="#order" data-en="How to order">איך מזמינים</a>
+    <a href="#faq" data-en="Questions">שאלות</a>
+    <button id="lang" type="button" lang="en">English</button>
+  </nav>
+  <div class="split" id="top">
+    <div class="pitch">
+      <h1 data-en="A whole Discord server from one command">שרת דיסקורד שלם בפקודה אחת</h1>
+      <p data-en="Pick a template and the bot creates the roles, channels, permissions and verification. Then add only the systems you want.">בוחרים תבנית, והבוט יוצר את הרולים, החדרים, ההרשאות והאימות. אחר כך מוסיפים רק את המערכות שרוצים.</p>
+      <p class="acts"><a class="btn" href="#systems" data-en="Choose systems">לבחירת מערכות</a> <a class="btn alt" data-invite hidden data-en="Join our Discord">לשרת הדיסקורד</a></p>
+    </div>
+    <div class="demo">
+      <div class="tabs" id="tabs" role="group" aria-label="Templates"></div>
+      <div class="app" dir="ltr">
+        <div class="cmd"><b>/setup</b> <span>template:</span><span id="tname"></span></div>
+        <div class="cols"><div id="channels" tabindex="0" aria-label="Channels"></div><div id="roles"></div></div>
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="systems">
+  <h2 data-en="Pay only for what you pick">משלמים רק על מה שבוחרים</h2>
+  <p class="lead" data-en="Tick the systems you want. The total updates as you go.">מסמנים את המערכות הרצויות, והסכום מתעדכן לבד.</p>
+  <div class="shop">
+    <div id="list"></div>
+    <a id="bar" href="#cart"><span data-en="Your order">ההזמנה שלך</span><b id="barsum" dir="ltr"></b></a>
+    <aside id="cart">
+      <h3 data-en="Your order">ההזמנה שלך</h3>
+      <p class="sum" id="sum" dir="ltr" aria-live="polite"></p>
+      <p id="picked"></p>
+      <button class="link" type="button" id="all"></button>
+      <label for="sid" data-en="Server ID (optional)">מזהה השרת (לא חובה)</label>
+      <input id="sid" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="20" placeholder="123456789012345678">
+      <button class="btn" type="button" id="copy"></button>
+      <p id="msg" role="status"></p>
+    </aside>
+  </div>
+</section>
+
+<section class="band pink" id="order">
+  <h2 data-en="From order to a working bot">מהזמנה לבוט שעובד</h2>
+  <ol>
+    <li><h3 data-en="Open an order">פותחים הזמנה</h3><p data-en="Pick a product in the store on Discord and enter your server ID. A private channel opens for the order.">בוחרים מוצר בחנות בדיסקורד וכותבים את מזהה השרת. נפתח חדר פרטי להזמנה.</p></li>
+    <li><h3 data-en="Pay">משלמים</h3><p data-en="With money, or with server coins that you earn by being active or buy with Robux.">בכסף, או במטבעות השרת שמרוויחים מפעילות או קונים ברובקס.</p></li>
+    <li><h3 data-en="Add the bot">מוסיפים את הבוט</h3><p data-en="Once the payment is confirmed your systems switch on, and /help shows every command.">אחרי אישור התשלום המערכות נדלקות, ו-<bdi dir="ltr">/help</bdi> מראה את כל הפקודות.</p></li>
+  </ol>
+</section>
+
+<section class="band" id="faq">
+  <h2 data-en="Good to know">טוב לדעת</h2>
+  <div class="faq">
+    <div><h3 data-en="Does it work on a server I already have?">זה עובד גם על שרת קיים?</h3><p data-en="Yes. Every system works without building a new server. Change settings with /settings.">כן. כל המערכות עובדות גם בלי לבנות שרת חדש. את ההגדרות משנים עם <bdi dir="ltr">/settings</bdi>.</p></div>
+    <div><h3 data-en="Where do I find my server ID?">איפה מוצאים את מזהה השרת?</h3><p data-en="In Discord turn on Developer Mode under Settings, Advanced. Then right-click the server and choose Copy Server ID.">בדיסקורד מפעילים Developer Mode בהגדרות, תחת Advanced. אחר כך לוחצים קליק ימני על השרת ובוחרים Copy Server ID.</p></div>
+    <div><h3 data-en="Can I add more systems later?">אפשר להוסיף מערכות אחר כך?</h3><p data-en="Yes. New systems are added to the ones you have, and your settings and data stay.">כן. מערכות חדשות מתווספות למה שכבר יש, וההגדרות והנתונים נשארים.</p></div>
+    <div><h3 data-en="What do I need for ER:LC?">מה צריך בשביל ER:LC?</h3><p data-en="A private ER:LC server with the API Pack. You connect it with its server key through /erlc connect.">שרת פרטי ב-ER:LC עם API Pack. מחברים אותו עם מפתח השרת דרך <bdi dir="ltr">/erlc connect</bdi>.</p></div>
+  </div>
+</section>
+</main>
+<footer class="band"><b><bdi dir="ltr" data-name></bdi></b><a href="#systems" data-en="Choose systems">לבחירת מערכות</a><a data-invite hidden data-en="Join our Discord">לשרת הדיסקורד</a></footer>
+<script src="config.js"></script><script src="data.js"></script><script src="he.js"></script><script src="app.js"></script>
+</body>
+</html>

@@ -79,3 +79,10 @@ Put a file in `src/plugins/` that exports `key`, `system` (name, emoji, price, d
 3. `/setup template:ER:LC Roleplay` builds the whole server and sets the status, sessions, game log, shifts, infractions, promotions and leave channels automatically. Or set them by hand with `/erlc setup` and `/staff config`.
 
 The bot calls the official PRC API (`https://api.erlc.gg/v2`) once a minute per server and respects its rate limits.
+
+## Website
+
+`site/` is the bot's website (Hebrew and English, no dependencies). Run it with `npm start --prefix site`.
+- `site/public/config.js`: the site's name and the Discord invite link.
+- Systems, prices and templates come from the bot's code. After changing them run `npm run site:data`, and add Hebrew text in `site/public/he.js`. Prices changed with `/owner price` are not read by the site.
+- To host it on Railway, add a separate service from this repository with root directory `/site`.
