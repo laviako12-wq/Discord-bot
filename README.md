@@ -33,7 +33,7 @@ All bot text is in English.
 ## Systems (keys for `/owner add`)
 | Key | System | Default price | Commands |
 |---|---|---|---|
-| `builder` | Server Builder | $10 | `/setup` (a step by step wizard: server type, size, extras, color, name and existing channels, then it builds the server. Types: Gaming, Community, Study, Store, ER:LC Roleplay, Basic, and 🧪 Test Lab for the bot owner only: one channel per system with a guide and a checklist) · `/update-server` (re-sync to the template, keeps all data) |
+| `builder` | Server Builder | $10 | `/setup` (a step by step wizard: server type, size, extras, color, name, welcome message, rules, safety level and existing channels, then it builds the server. Types: Gaming, Community, Study, Store, ER:LC Roleplay, Basic, and 🧪 Test Lab for the bot owner only: one channel per system with a guide and a checklist) · `/update-server` (re-sync to the template, keeps all data) |
 | `tickets` | Tickets | $5 | `/ticket-setup` `/ticket` |
 | `giveaways` | Giveaways | $3 | `/giveaway` |
 | `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |

@@ -369,6 +369,14 @@ async function buildServer(interaction, opts) {
   if (!opts.sync) {
     settings.automod.invites = opts.automod;
     settings.automod.spam = opts.automod;
+    if (opts.welcomeMode === 'none') settings.welcomeOff = true;
+    else if (opts.welcomeMode) {
+      delete settings.welcomeOff;
+      if (opts.welcomeText) {
+        settings.welcomeMessage = opts.welcomeText;
+        if (created.welcome) settings.welcomeChannelId = created.welcome.id;
+      }
+    }
     if (opts.automod && opts.strictAutomod) { settings.automod.caps = true; settings.automod.links = true; }
   }
   store.save();
@@ -449,6 +457,8 @@ async function buildServer(interaction, opts) {
       // The bot sends its own welcome, so turn off Discord's built in join message
       edit.systemChannelFlags = GuildSystemChannelFlags.SuppressJoinNotifications;
     }
+    const level = { low: 1, medium: 2, high: 3 }[opts.safety];
+    if (level && !opts.sync) { edit.verificationLevel = level; edit.explicitContentFilter = level > 1 ? 2 : 1; }
     if (Object.keys(edit).length) await guild.edit({ ...edit, reason: 'setup' });
   } catch (e) {
     log.push(`⚠️ Could not update server settings: ${e.message}`);
@@ -461,7 +471,7 @@ async function buildServer(interaction, opts) {
         new EmbedBuilder()
           .setColor(color)
           .setTitle(`📜 ${guild.name} Rules`)
-          .setDescription(DEFAULT_RULES.join('\n\n'))
+          .setDescription(opts.rulesText ? opts.rulesText.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => /^\d/.test(l) ? l : `**${i + 1}.** ${l}`).join('\n\n').slice(0, 4000) : DEFAULT_RULES.join('\n\n'))
           .setFooter({ text: 'Breaking the rules can get you a warning, timeout or ban.' }),
       ],
     });
@@ -585,7 +595,7 @@ async function onMemberAdd(member) {
   const welcome = guild.channels.cache.find(
     (c) => c.type === ChannelType.GuildText && c.name.includes(WELCOME_CHANNEL_MARK),
   );
-  if (welcome) {
+  if (welcome && !store.settings(guild.id).welcomeOff) {
     await welcome
       .send({
         content: `${member}`,
@@ -635,10 +645,10 @@ function featureList(guild) {
 function wizardPage(interaction) {
   const w = wizards.get(`${interaction.guildId}:${interaction.user.id}`);
   const o = w.opts;
-  const total = 6;
+  const total = 9;
   const head = (n, title, text) => new EmbedBuilder().setColor(o.color).setTitle(`🏗️ Server setup · step ${n}/${total}`)
     .setDescription(`**${title}**\n${text}`).setFooter({ text: 'Answer the question below. Nothing changes until you confirm at the end.' });
-  const row = c => new ActionRowBuilder().addComponents(c);
+  const row = (...c) => new ActionRowBuilder().addComponents(...c);
   const back = new ButtonBuilder().setCustomId('setup:w:back').setLabel('Back').setEmoji('⬅️').setStyle(ButtonStyle.Secondary);
   const cancel = new ButtonBuilder().setCustomId('setup:cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
   const owner = license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild);
@@ -673,7 +683,24 @@ function wizardPage(interaction) {
         new ButtonBuilder().setCustomId('setup:w:keepname').setLabel(o.serverName ? `Use "${o.serverName.slice(0, 40)}"` : 'Keep the name').setStyle(ButtonStyle.Success),
         new ButtonBuilder().setCustomId('setup:w:setname').setLabel('Choose a new name').setEmoji('✏️').setStyle(ButtonStyle.Primary), back, cancel)] };
   }
-  return { embeds: [head(6, 'What about the channels you already have?', 'Keep them and add the new ones, or start clean.\n⚠️ Starting clean deletes **all** channels and roles and can\'t be undone.')],
+  const btn = (id, label, emoji, style) => new ButtonBuilder().setCustomId(`setup:w:${id}`).setLabel(label).setEmoji(emoji).setStyle(style);
+  if (w.step === 6) {
+    const cur = o.welcomeMode === 'none' ? 'No welcome message' : o.welcomeText ? `"${o.welcomeText.slice(0, 200)}"` : 'the default message';
+    return { embeds: [head(6, 'Welcome message', `What should the bot say when someone joins?\nRight now: ${cur}\nYou can use {user}, {server} and {count} in your own message.`)],
+      components: [row(btn('wdefault', 'Default message', '👋', ButtonStyle.Success), btn('wcustom', 'Write my own', '✏️', ButtonStyle.Primary), btn('wnone', 'No welcome', '🔕', ButtonStyle.Secondary)), row(back, cancel)] };
+  }
+  if (w.step === 7) {
+    return { embeds: [head(7, 'Server rules', `Use the ready rules, or write your own (one rule per line).${o.rulesText ? `\nYour rules: ${o.rulesText.split('\n').length} lines` : ''}`)],
+      components: [row(btn('rdefault', 'Ready rules', '📜', ButtonStyle.Success), btn('rcustom', 'Write my own', '✏️', ButtonStyle.Primary)), row(back, cancel)] };
+  }
+  if (w.step === 8) {
+    return { embeds: [head(8, 'How strict for new members?', 'Discord checks new members before they can talk, and filters bad images.\n🟢 **Low:** verified email\n🟡 **Medium:** email + account older than 5 minutes\n🔴 **High:** also in the server for 10 minutes')],
+      components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:safety').setPlaceholder('Choose a level').addOptions(
+        { label: 'Low', value: 'low', emoji: '🟢', description: 'Good for small friend servers', default: o.safety === 'low' },
+        { label: 'Medium', value: 'medium', emoji: '🟡', description: 'Recommended for most servers', default: o.safety === 'medium' },
+        { label: 'High', value: 'high', emoji: '🔴', description: 'Best against raids in big public servers', default: o.safety === 'high' })), row(back, cancel)] };
+  }
+  return { embeds: [head(9, 'What about the channels you already have?', 'Keep them and add the new ones, or start clean.\n⚠️ Starting clean deletes **all** channels and roles and can\'t be undone.')],
     components: [row(
       new ButtonBuilder().setCustomId('setup:w:keep').setLabel('Keep my channels').setEmoji('📁').setStyle(ButtonStyle.Success),
       new ButtonBuilder().setCustomId('setup:w:clean').setLabel('Delete everything first').setEmoji('🗑️').setStyle(ButtonStyle.Danger), back, cancel)] };
@@ -697,6 +724,7 @@ function confirmPayload(opts) {
         `**Name:** ${opts.serverName || 'No change'}`,
         `${yes(opts.verification)} Verification · ${yes(opts.selfRoles && t.extraRoles.length > 0)} Self roles · ${yes(opts.tickets)} Tickets`,
         `${yes(opts.giveaways)} Giveaways · ${yes(opts.forms)} Staff form · ${yes(opts.automod)} AutoMod${opts.strictAutomod ? ' (strict)' : ''}`,
+        `**Welcome:** ${opts.welcomeMode === 'none' ? 'off' : opts.welcomeText ? 'your message' : 'default'} · **Rules:** ${opts.rulesText ? 'your rules' : 'ready rules'} · **Safety:** ${{ low: '🟢 Low', medium: '🟡 Medium', high: '🔴 High' }[opts.safety] || 'no change'}`,
         `**Existing channels:** ${opts.deleteOld ? '🗑️ delete everything first' : '📁 keep them'}`,
         '',
         `This creates ${BASE_ROLES.length + t.extraRoles.length} roles and ${t.categories.length} categories.`,
@@ -722,7 +750,7 @@ async function handleWizard(interaction) {
     o.template = interaction.values[0];
     if (TEMPLATES[o.template]?.ownerOnly && !(license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild))) return interaction.reply({ flags: MessageFlags.Ephemeral, content: '🔒 Only the bot owner can use that one.' });
     next();
-  } else if (action === 'size') { o.size = interaction.values[0]; o.strictAutomod = o.size === 'large'; recommend(o, interaction.guild); next(); }
+  } else if (action === 'size') { o.size = interaction.values[0]; o.strictAutomod = o.size === 'large'; o.safety = o.safety || { small: 'low', medium: 'medium', large: 'high' }[o.size]; recommend(o, interaction.guild); next(); }
   else if (action === 'features') { for (const f of featureList(interaction.guild)) o[f.value] = interaction.values.includes(f.value); next(); }
   else if (action === 'next') next();
   else if (action === 'color') { o.color = parseInt(interaction.values[0], 16); next(); }
@@ -731,12 +759,23 @@ async function handleWizard(interaction) {
     return interaction.showModal(new ModalBuilder().setCustomId('setup:w:namemodal').setTitle('Server name').addComponents(new ActionRowBuilder().addComponents(
       new TextInputBuilder().setCustomId('name').setLabel('New server name').setStyle(TextInputStyle.Short).setRequired(true).setMinLength(2).setMaxLength(100).setValue(o.serverName || interaction.guild.name))));
   } else if (action === 'namemodal') { o.serverName = interaction.fields.getTextInputValue('name').trim(); next(); }
+  else if (action === 'wdefault' || action === 'wnone') { o.welcomeMode = action === 'wnone' ? 'none' : 'default'; o.welcomeText = null; next(); }
+  else if (action === 'wcustom' || action === 'rcustom') {
+    const welcome = action === 'wcustom';
+    return interaction.showModal(new ModalBuilder().setCustomId(welcome ? 'setup:w:wmodal' : 'setup:w:rmodal').setTitle(welcome ? 'Welcome message' : 'Server rules').addComponents(new ActionRowBuilder().addComponents(
+      new TextInputBuilder().setCustomId('text').setLabel(welcome ? 'Message ({user} {server} {count})' : 'One rule per line').setStyle(TextInputStyle.Paragraph).setRequired(true).setMaxLength(welcome ? 1000 : 3000)
+        .setValue((welcome ? o.welcomeText || 'Hey {user}, welcome to {server}! Read the rules and have fun.' : o.rulesText || DEFAULT_RULES.join('\n')).slice(0, welcome ? 1000 : 3000)))));
+  }
+  else if (action === 'wmodal') { o.welcomeMode = 'custom'; o.welcomeText = interaction.fields.getTextInputValue('text').trim(); next(); }
+  else if (action === 'rdefault') { o.rulesText = null; next(); }
+  else if (action === 'rmodal') { o.rulesText = interaction.fields.getTextInputValue('text').trim(); next(); }
+  else if (action === 'safety') { o.safety = interaction.values[0]; next(); }
   else if (action === 'keep' || action === 'clean') { o.deleteOld = action === 'clean'; next(); }
   else if (action === 'back') w.step = Math.max(1, w.step - 1 - (w.step === 4 && !featureList(interaction.guild).length ? 1 : 0));
 
   // Done: hand over to the normal confirm step
-  if (w.step > 6) {
-    w.step = 6;
+  if (w.step > 9) {
+    w.step = 9;
     const opts = { verification: false, selfRoles: false, tickets: false, giveaways: false, forms: false, automod: false, ...o };
     pending.set(key, { opts, at: Date.now() });
     return interaction.update(confirmPayload(opts));

@@ -84,6 +84,7 @@ async function onMemberAdd(member, use = { welcome: true, logs: true }) {
   if (use.logs) await sendLog(member.guild, new EmbedBuilder().setColor(0x2ecc71).setTitle('📥 Member joined')
     .setDescription(`${member} (${member.user.tag})\nAccount created <t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`)
     .setThumbnail(member.user.displayAvatarURL()).setTimestamp(), 'general');
+  if (s.welcomeOff) return true;
   if (!use.welcome || !s.welcomeChannelId) return false;
   const ch = member.guild.channels.cache.get(s.welcomeChannelId);
   if (!ch) return false;
