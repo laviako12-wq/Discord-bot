@@ -49,6 +49,12 @@ client.once(Events.ClientReady, async c => {
   await license.loadOwners(c);
   registry.check();
   const BOT_NAME = process.env.BOT_NAME || 'PixelBot';
+  const AVATAR_VERSION = 'pixelbot-1';
+  if (store.db.avatarVersion !== AVATAR_VERSION) {
+    await c.user.setAvatar(require('path').join(__dirname, '..', 'assets', 'avatar.png'))
+      .then(() => { store.db.avatarVersion = AVATAR_VERSION; store.save(); console.log('Bot avatar set'); })
+      .catch(e => console.error('Could not set bot avatar:', e.message));
+  }
   if (c.user.username !== BOT_NAME) await c.user.setUsername(BOT_NAME).then(() => console.log('Bot name set to', BOT_NAME)).catch(e => console.error('Could not set bot name:', e.message));
   // Remove any old global commands so servers only see their own per-server commands
   await c.application.commands.set([]).catch(e => console.error('Could not clear global commands:', e.message));
