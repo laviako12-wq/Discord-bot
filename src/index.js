@@ -54,6 +54,7 @@ client.once(Events.ClientReady, async c => {
     console.log(`Server ${guild.name} (${guild.id}): ${license.isOwnerGuild(guild) ? 'owner server, ' : ''}systems: ${license.enabledSystems(guild).join(', ') || 'none'}, ${n} commands`);
   }
   console.log(`Logged in as ${c.user.tag} in ${c.guilds.cache.size} servers`);
+  console.log(`Application ID: ${c.user.id} (public, used in the invite link)`);
   const presence = () => c.user.setPresence({ activities: [{ name: `${c.guilds.cache.size} servers | /help`, type: ActivityType.Watching }], status: 'online' });
   presence();
   setInterval(presence, 10 * 6e4);
