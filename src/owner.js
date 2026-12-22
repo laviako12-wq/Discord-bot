@@ -29,6 +29,9 @@ const commands = [
       .addStringOption(o => o.setName('symbol').setDescription('For example $, ₪, €').setRequired(true).setMaxLength(5)))
     .addSubcommand(s => s.setName('panel').setDescription('Create a private license panel channel with buttons'))
     .addSubcommand(s => s.setName('invite').setDescription('Bot invite link to send to buyers'))
+    .addSubcommand(s => s.setName('maintenance').setDescription('Update mode: the bot stops and tells everyone an update is running')
+      .addBooleanOption(o => o.setName('on').setDescription('On or off').setRequired(true))
+      .addStringOption(o => o.setName('message').setDescription('What people see (optional)').setMaxLength(300)))
     .addSubcommand(s => s.setName('backup').setDescription('Get all bot data as a file in your DMs'))
     .addSubcommand(s => s.setName('restore').setDescription('Load bot data back from a backup file')
       .addAttachmentOption(o => o.setName('file').setDescription('The .json backup file').setRequired(true))),
@@ -78,6 +81,13 @@ async function handleCommand(interaction) {
   const o = interaction.options;
   const sub = o.getSubcommand();
   const client = interaction.client;
+  if (sub === 'maintenance') {
+    const m = require('./maintenance');
+    const on = o.getBoolean('on');
+    m.set(on, o.getString('message'), client);
+    if (!on && process.env.MAINTENANCE === '1') return interaction.reply({ flags: E, content: '⚠️ Turned off here, but MAINTENANCE=1 is set on the host (Railway), so update mode stays on until that variable is removed.' });
+    return interaction.reply({ flags: E, content: on ? `🛠️ **Update mode is ON.** Everyone (except you) sees: "${m.state().message}". The bot ignores messages until you turn it off with \`/owner\` → maintenance on:false.` : '✅ **Update mode is OFF.** The bot works normally again.' });
+  }
   if (sub === 'backup') {
     await interaction.deferReply({ flags: E });
     try { await require('./backup').sendTo(interaction.user, '📦 Backup you asked for.'); } catch (e) { return interaction.editReply(`❌ ${e.message.includes('DM') || e.code === 50007 ? 'I can\'t DM you. Turn on DMs from server members.' : e.message}`); }

@@ -1,6 +1,7 @@
 const { Client, GatewayIntentBits, Events, EmbedBuilder, Partials, MessageFlags, ActivityType, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
 const store = require('./storage');
 const menus = require('./menus');
+const maintenance = require('./maintenance');
 const license = require('./license');
 const registry = require('./registry');
 const { SYSTEMS, COMMAND_TO_SYSTEM, BUTTON_TO_SYSTEM, CORE_COMMANDS, OWNER_COMMANDS } = require('./systems');
@@ -55,7 +56,7 @@ client.once(Events.ClientReady, async c => {
   }
   console.log(`Logged in as ${c.user.tag} in ${c.guilds.cache.size} servers`);
   console.log(`Application ID: ${c.user.id} (public, used in the invite link)`);
-  const presence = () => c.user.setPresence({ activities: [{ name: `${c.guilds.cache.size} servers | /help`, type: ActivityType.Watching }], status: 'online' });
+  const presence = () => maintenance.presence(c); // shows "Updating" while update mode is on
   presence();
   setInterval(presence, 10 * 6e4);
   giveaways.startTimer(c);
@@ -97,6 +98,7 @@ client.on(Events.GuildMemberRemove, safe(async m => {
   if (on(m.guild, 'welcome') || on(m.guild, 'automod')) await settings.onMemberRemove(m, { welcome: on(m.guild, 'welcome'), logs: on(m.guild, 'automod') });
 }));
 client.on(Events.MessageCreate, safe(async msg => {
+  if (maintenance.isOn()) return; // update mode: the bot stays quiet
   if (!msg.guild) {
     if (msg.author.bot) return;
     for (const p of plugins) if (p.onDirectMessage) await Promise.resolve(p.onDirectMessage(msg, client)).catch(e => console.error(`${p.key} DM error:`, e));
@@ -218,6 +220,7 @@ function allowed(interaction) {
 client.on(Events.InteractionCreate, async interaction => {
   try {
     if (!interaction.inGuild()) return;
+    if (await maintenance.block(interaction)) return;
     const what = interaction.isChatInputCommand() ? `/${interaction.commandName}` : interaction.customId || interaction.type;
     if (!allowed(interaction)) {
       console.log(`Blocked ${what} in ${interaction.guild?.name} (${interaction.guildId}) by ${interaction.user.tag}: system not active`);

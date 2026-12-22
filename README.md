@@ -137,3 +137,6 @@ Every server that adds the bot gets every system right away except the ones in `
 
 ## Backups
 `/owner backup` sends the whole data file (`db.json`: settings, coins, levels, licenses) to your DMs. `/owner restore` with that file loads it back, and sends you the old data first. The bot also DMs every owner a backup once a day.
+
+## Update mode
+`/owner maintenance on:true` (optional `message`) stops the bot: it ignores messages and answers every command, button and menu with a short "update in progress" notice. The bot owner can still use everything. `on:false` turns it off. It survives restarts. Setting `MAINTENANCE=1` on the host also turns it on. The dashboard can check `require('./maintenance').isOn()`.
