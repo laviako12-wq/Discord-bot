@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, 'public');
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png' };
 const BOT_API = process.env.BOT_API; // the bot's private address, for example http://discord-bot.railway.internal:8081
 const SAFE = {
   'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',
@@ -14,7 +14,7 @@ const SAFE = {
 // Only the files that exist at startup can be served, so no request path ever reaches the disk.
 const files = new Map(fs.readdirSync(ROOT).map(name => [`/${name}`, {
   body: fs.readFileSync(path.join(ROOT, name)),
-  type: `${TYPES[path.extname(name)] || 'application/octet-stream'}; charset=utf-8`,
+  type: `${TYPES[path.extname(name)] || 'application/octet-stream'}${name.endsWith('.png') ? '' : '; charset=utf-8'}`,
 }]));
 files.set('/', files.get('/index.html'));
 files.set('/dashboard', files.get('/dashboard.html'));
