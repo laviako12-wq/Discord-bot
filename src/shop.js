@@ -60,13 +60,15 @@ const COIN_PACKS = [
 function addBotProducts(guild) {
   const s = shop(guild.id);
   const rate = s.coinRate || 1000;
-  for (const k of KEYS) {
+  const PK = require('./systems').PREMIUM_KEYS; // free systems are not sold
+  for (const k of KEYS) if (!PK.includes(k)) delete s.products[k];
+  for (const k of PK) {
     const price = license.price(k);
     s.products[k] = { name: SYSTEMS[k].name, price, description: SYSTEMS[k].desc, emoji: SYSTEMS[k].emoji, systems: [k], coinPrice: Math.round(price * rate) };
   }
-  const total = KEYS.reduce((a, k) => a + license.price(k), 0);
+  const total = PK.reduce((a, k) => a + license.price(k), 0);
   const bundle = license.price('bundle') || Math.round(total * 0.6);
-  s.products.bundle = { name: 'All Systems Bundle', price: bundle, description: 'Every system in the bot, one price.', emoji: '📦', systems: [...KEYS], coinPrice: Math.round(bundle * rate) };
+  s.products.bundle = { name: 'All Premium Bundle', price: bundle, description: `All ${PK.length} Premium systems, one price.`, emoji: '📦', systems: [...PK], coinPrice: Math.round(bundle * rate) };
   for (const c of COIN_PACKS) {
     s.products[c.id] = { name: c.name, price: c.price, currency: 'R$ ', description: `Pay ${c.price} Robux and get ${c.coins.toLocaleString('en-US')} coins to spend in the store.`, emoji: '💎', systems: null, coins: c.coins };
   }
@@ -128,7 +130,7 @@ async function handleCommand(interaction) {
   if (sub === 'bot-products') {
     if (!license.isOwner(interaction.user.id) || !license.isOwnerGuild(guild)) return interaction.reply({ flags: E, content: 'Only the bot owner can do this in their own server.' });
     addBotProducts(guild);
-    return interaction.reply({ flags: E, content: `✅ Created ${KEYS.length + 1} bot products (money or coins) and ${COIN_PACKS.length} Robux coin packs. Post them with \`/shop\` → **Panel**.` });
+    return interaction.reply({ flags: E, content: `✅ Created ${require('./systems').PREMIUM_KEYS.length + 1} bot products (money or coins) and ${COIN_PACKS.length} Robux coin packs. Post them with \`/shop\` → **Panel**.` });
   }
   if (sub === 'coin-rate') { s.coinRate = o.getInteger('coins'); store.save(); return interaction.reply({ flags: E, content: `✅ 1 ${cur(guild)} = ${coins(s.coinRate)}. Run \`/shop\` → **Bot products** again to update the coin prices.` }); }
 }
