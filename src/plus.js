@@ -322,9 +322,27 @@ async function videoInfo(link) {
   const id = ytId(link);
   try {
     if (id) {
+      // 1) YouTube's own player API, 2) the watch page, 3) the Return YouTube Dislike API (has view counts)
+      const tries = [];
+      const player = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'com.google.android.youtube/19.09.37 (Linux; U; Android 14) gzip' }, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ videoId: id, context: { client: { clientName: 'ANDROID', clientVersion: '19.09.37', androidSdkVersion: 34, hl: 'en' } } }),
+      }).then(r => r.json()).catch(e => (tries.push(`player ${e.message}`), null));
+      const vd = player?.videoDetails;
+      if (vd?.viewCount) return { views: Number(vd.viewCount), title: vd.title || '', text: `${vd.title || ''}\n${vd.shortDescription || ''}` };
+      if (player) tries.push(`player ${player.playabilityStatus?.status || 'no details'}`);
       const html = await (await fetch(`https://www.youtube.com/watch?v=${id}&hl=en`, { headers: UA, signal: AbortSignal.timeout(15000) })).text();
       const views = html.match(/"videoDetails":\{.*?"viewCount":"(\d+)"/s)?.[1] || html.match(/"viewCount":"(\d+)"/)?.[1];
-      if (!views) return null;
+      if (!views) {
+        tries.push(`page ${/consent|Sign in to confirm/i.test(html) ? 'blocked' : 'no views'}`);
+        const ryd = await fetch(`https://returnyoutubedislikeapi.com/votes?videoId=${id}`, { signal: AbortSignal.timeout(15000) }).then(r => r.json()).catch(() => null);
+        if (ryd?.viewCount) {
+          const o = await fetch(`https://www.youtube.com/oembed?format=json&url=https://youtu.be/${id}`, { signal: AbortSignal.timeout(15000) }).then(r => r.json()).catch(() => null);
+          return { views: Number(ryd.viewCount), title: o?.title || '', text: o?.title || '' };
+        }
+        console.error(`Video views: could not read ${id} (${tries.join(', ')}, dislike api ${ryd ? 'no views' : 'failed'})`);
+        return null;
+      }
       const title = unjson(html.match(/"videoDetails":\{.*?"title":"((?:[^"\\]|\\.)*)"/s)?.[1] || '');
       const desc = unjson(html.match(/"shortDescription":"((?:[^"\\]|\\.)*)"/)?.[1] || '');
       return { views: Number(views), title, text: `${title}\n${desc}` };
