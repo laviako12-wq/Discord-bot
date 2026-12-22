@@ -38,6 +38,7 @@ const client = new Client({
     GatewayIntentBits.MessageContent, // transcripts, automod, levels, auto responder: enable "Message Content Intent"
     GatewayIntentBits.GuildMessageReactions, // starboard
     GatewayIntentBits.GuildInvites, // invite tracker
+    GatewayIntentBits.DirectMessages, // modmail
   ],
   partials: [Partials.GuildMember, Partials.Message, Partials.Reaction, Partials.Channel, Partials.User],
 });
@@ -90,7 +91,12 @@ client.on(Events.GuildMemberRemove, safe(async m => {
   if (on(m.guild, 'welcome') || on(m.guild, 'automod')) await settings.onMemberRemove(m, { welcome: on(m.guild, 'welcome'), logs: on(m.guild, 'automod') });
 }));
 client.on(Events.MessageCreate, safe(async msg => {
-  if (!msg.guild || msg.author.bot) return;
+  if (!msg.guild) {
+    if (msg.author.bot) return;
+    for (const p of plugins) if (p.onDirectMessage) await Promise.resolve(p.onDirectMessage(msg, client)).catch(e => console.error(`${p.key} DM error:`, e));
+    return;
+  }
+  if (msg.author.bot) return runPlugins(msg.guild, 'onBotMessage', msg);
   if (on(msg.guild, 'automod')) { const blocked = await settings.onMessage(msg); if (blocked) return; }
   if (on(msg.guild, 'levels')) await levels.onMessage(msg);
   if (on(msg.guild, 'economy')) await economy.onMessage(msg);
@@ -102,17 +108,21 @@ client.on(Events.MessageReactionRemove, safe(async (r, u) => { if (!u.bot) await
 client.on(Events.VoiceStateUpdate, safe((a, b) => runPlugins(b.guild, 'onVoice', a, b)));
 client.on(Events.InviteCreate, safe(i => runPlugins(i.guild && client.guilds.cache.get(i.guild.id), 'onInviteCreate', i)));
 client.on(Events.InviteDelete, safe(i => runPlugins(i.guild && client.guilds.cache.get(i.guild.id), 'onInviteDelete', i)));
-client.on(Events.MessageDelete, safe(msg => on(msg.guild, 'automod') && settings.onMessageDelete(msg)));
+client.on(Events.MessageDelete, safe(async msg => {
+  if (on(msg.guild, 'automod')) await settings.onMessageDelete(msg);
+  await runPlugins(msg.guild, 'onMessageDelete', msg);
+}));
 client.on(Events.MessageUpdate, safe((a, b) => on(b.guild, 'automod') && settings.onMessageUpdate(a, b)));
 
 // ---------- Help ----------
 function helpEmbed(guild) {
   const enabled = license.enabledSystems(guild);
-  const lines = enabled.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${SYSTEMS[k].commands.length ? SYSTEMS[k].commands.map(c => `\`/${c}\``).join(' ') : 'automatic'}`);
+  const many = enabled.length > 30; // lots of systems: names only, details are in the menu
+  const lines = enabled.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}**${many ? '' : ` · ${SYSTEMS[k].commands.length ? SYSTEMS[k].commands.map(c => `\`/${c}\``).join(' ') : 'automatic'}`}`);
   lines.push('⚙️ **Settings** · `/settings` `/help`');
   if (license.isOwnerGuild(guild)) lines.push('👑 **Owner** · `/owner panel` `/owner add` `/owner remove` `/owner list` `/owner info` `/owner systems` `/owner price` `/owner currency` `/owner invite` `/pricing`');
   return new EmbedBuilder().setColor(0x5865f2).setTitle(`📖 Bot Commands · ${enabled.length} systems`)
-    .setDescription(lines.join('\n').slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
+    .setDescription(lines.join(enabled.length > 30 ? ' · ' : '\n').slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
 }
 
 function helpMenus(guild) {
@@ -161,6 +171,8 @@ for (const p of plugins) {
   for (const b of p.system.buttons) { if (p.handleModal) MODALS[b] = p.handleModal; }
 }
 
+const AUTOCOMPLETE_PLUGINS = {};
+for (const p of plugins) if (p.autocomplete) for (const n of p.system.commands) AUTOCOMPLETE_PLUGINS[n] = p.autocomplete;
 const AUTOCOMPLETE = { form: forms.autocomplete, owner: owner.autocomplete, eco: economy.autocomplete, autoresponse: autoresponder.autocomplete, shop: shop.autocomplete };
 
 const BUTTONS = {
@@ -206,7 +218,7 @@ client.on(Events.InteractionCreate, async interaction => {
       const fn = COMMANDS[interaction.commandName];
       if (fn) return await fn(interaction);
     } else if (interaction.isAutocomplete()) {
-      const fn = AUTOCOMPLETE[interaction.commandName];
+      const fn = AUTOCOMPLETE[interaction.commandName] || AUTOCOMPLETE_PLUGINS[interaction.commandName];
       if (fn) return await fn(interaction);
     } else if (interaction.isStringSelectMenu()) {
       if (interaction.customId.startsWith('lic:')) return await panel.handleSelect(interaction);

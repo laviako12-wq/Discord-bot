@@ -60,6 +60,26 @@ All bot text is in English.
 | `embeds` | Embed Builder | $2 | `/embed` `/say` |
 | `erlc` | ER:LC Integration | $8 | `/erlc connect/setup/status/players/staff/logs/vehicles/command` `/session start/shutdown/vote/boost` · live status message and game log feed every minute |
 | `staff` | Staff Management | $5 | `/shift` (panel with buttons, weekly leaderboard) `/staff config` `/infract` `/infractions` `/promote` `/loa` |
+| `tags` | Tags | $2 | `/tag` |
+| `reputation` | Reputation | $2 | `/rep` |
+| `social` | Social | $2 | `/social` (hug, pat, marry, profile) |
+| `colorroles` | Color Roles | $2 | `/color` |
+| `activity` | Activity Stats | $2 | `/activity` |
+| `casino` | Casino | $4 | `/casino` (blackjack, roulette, crash, double; needs Economy) |
+| `pets` | Pets | $3 | `/pet` |
+| `fishing` | Fishing | $3 | `/fish` |
+| `wordchain` | Word Chain | $2 | `/wordchain` |
+| `wordle` | Wordle | $2 | `/wordle` |
+| `modmail` | ModMail | $4 | `/modmail` + DMs to the bot |
+| `reports` | Reports | $2 | `/report` |
+| `antiraid` | Anti-Raid | $4 | `/antiraid` (join flood lockdown, new account filter, ghost pings) |
+| `massrole` | Mass Role | $2 | `/massrole` |
+| `temproles` | Temp Roles | $2 | `/temprole` |
+| `reactionroles` | Reaction Roles | $2 | `/reactionrole` |
+| `youtube` | YouTube Alerts | $3 | `/youtube` |
+| `scheduler` | Scheduled Messages | $2 | `/schedule` |
+| `bump` | Bump Reminder | $1 | `/bumpreminder` |
+| `channeltools` | Channel Tools | $3 | `/channeltools` (auto thread, media only, auto delete, auto publish) |
 
 Every licensed server also gets `/help` and `/settings`. Games give coins when the server also has Economy.
 

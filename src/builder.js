@@ -378,7 +378,7 @@ async function buildServer(interaction, opts) {
     }
     store.save();
     if (created.pricing) {
-      await post(created.pricing, isOwnerGuild ? { embeds: [owner.priceListEmbed()] } : { embeds: shop.panelMessage(guild).embeds });
+      await post(created.pricing, isOwnerGuild ? { embeds: owner.priceListEmbeds() } : { embeds: shop.panelMessage(guild).embeds });
       log.push(`💰 Price list posted in ${created.pricing}.`);
     }
     if (created.shop && has('shop')) {
