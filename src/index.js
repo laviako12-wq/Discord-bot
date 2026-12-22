@@ -71,13 +71,16 @@ client.once(Events.ClientReady, async c => {
   reminders.startTimer(c);
   panel.refresh(c).catch(() => {});
   require('./backup').start(c);
+  require('./partner').start(c).catch(e => console.error('Partner reward error:', e));
   for (const p of plugins) if (p.start) Promise.resolve(p.start(c, g => license.has(g, p.key))).catch(e => console.error(`${p.key} start error:`, e));
   economy.startVoiceTimer(c, g => license.has(g, 'economy'));
   // Licenses with an expiry: re-sync every 10 minutes so expired servers lose their commands
   setInterval(() => { for (const g of c.guilds.cache.values()) { const l = store.db.licenses?.[g.id]; if (l?.expiresAt && l.expiresAt < Date.now() && !l.expiredSynced) { l.expiredSynced = true; registry.syncGuild(g); } } }, 10 * 6e4);
 });
 
-client.on(Events.GuildCreate, guild => registry.syncGuild(guild));
+client.on(Events.GuildCreate, guild => { registry.syncGuild(guild); require('./partner').onGuildCreate(guild).catch(e => console.error('Partner reward error:', e)); });
+client.on(Events.GuildDelete, guild => require('./partner').onGuildDelete(guild).catch(e => console.error('Partner reward error:', e)));
+client.on(Events.GuildMemberAdd, m => require('./partner').onMemberAdd(m).catch(e => console.error('Partner reward error:', e)));
 
 // ---------- Events (each one only runs when the server has that system) ----------
 const safe = fn => (...args) => Promise.resolve(fn(...args)).catch(e => console.error('event error:', e));
