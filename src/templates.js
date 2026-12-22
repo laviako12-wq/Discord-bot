@@ -223,6 +223,49 @@ const TEMPLATES = {
       ];
     },
   },
+  // The bot's own support server: help, tickets, updates, Premium sales. Bot owner only.
+  support: {
+    label: '🛟 Bot Support Server (bot owner only)',
+    ownerOnly: true,
+    extraRoles: [
+      { key: 'sp_premium', name: '💎 Premium', color: 0xf1c40f },
+      { key: 'sp_updates', name: '🔔 Bot Updates', color: 0x5865f2 },
+      { key: 'sp_status', name: '📡 Status Alerts', color: 0xe67e22 },
+      { key: 'sp_beta', name: '🧪 Beta Tester', color: 0x00cec9 },
+      { key: 'sp_partner', name: '🤝 Partner', color: 0x1abc9c },
+    ],
+    categories: [
+      info([
+        { name: '🆕・bot-updates', type: 'announcement', readOnly: true },
+        { name: '📡・status', type: 'text', readOnly: true },
+        { name: '❓・faq', type: 'text', readOnly: true, faq: true },
+        { name: '🎁・giveaways', type: 'text', readOnly: true },
+      ]),
+      { name: '🛟 Support', channels: [
+        { name: '📖・how-to-use', type: 'text', readOnly: true },
+        { name: '🙋・help', type: 'text' },
+        { name: '🐛・bug-reports', type: 'text' },
+        { name: '💡・suggestions', type: 'text', readOnly: true },
+      ] },
+      { name: '💎 Premium', channels: [
+        { name: '💰・pricing', type: 'text', readOnly: true, pricing: true },
+        { name: '🛒・get-premium', type: 'text', readOnly: true, shop: true },
+        { name: '⭐・reviews', type: 'text', reviews: true },
+        { name: '💎・premium-chat', type: 'text' },
+      ] },
+      { name: '💬 Community', channels: [
+        { name: '💬・general', type: 'text' },
+        { name: '🖼️・showcase', type: 'text' },
+        { name: '🤖・bot-commands', type: 'text' },
+      ] },
+      { name: '🔊 Voice', channels: [
+        { name: '🔊 Lounge', type: 'voice' },
+        { name: '📞 Voice Support', type: 'voice' },
+        { name: '💤 AFK', type: 'voice', afk: true },
+      ] },
+      staffCategory([{ name: '📦・orders', type: 'text', orders: true }, { name: '🐞・bug-triage', type: 'text' }]),
+    ],
+  },
   basic: {
     label: 'Basic',
     extraRoles: [],
