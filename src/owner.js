@@ -43,12 +43,12 @@ function priceListEmbeds() {
   const lines = PK.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${fmt(license.price(k))}${short ? `\n${SYSTEMS[k].desc.length > 70 ? `${SYSTEMS[k].desc.slice(0, 67)}...` : SYSTEMS[k].desc}` : `\n${SYSTEMS[k].desc}`}`);
   const bundle = `📦 **All ${PK.length} Premium systems bundle:** ~~${fmt(total)}~~ **${fmt(license.price('bundle') || Math.round(total * 0.6))}**`;
   const chunks = [];
-  let cur = `🆓 **${KEYS.length - PK.length} systems are free** for every server (tickets, giveaways, moderation, levels, games and more).\n💎 **Premium:** buy only the systems you need. Every system includes setup help and updates.\n`;
+  let cur = `🆓 **${KEYS.length - PK.length} systems are free** for every server (tickets, giveaways, moderation, ER:LC, economy, levels, games and more).\n💎 **Premium:** buy only the systems you need. Every system includes setup help and updates.\n`;
   for (const l of lines) {
     if (cur.length + l.length + 2 > 2700) { chunks.push(cur); cur = ''; }
     cur += `\n${l}\n`;
   }
-  chunks.push(`${cur}\n${bundle}`);
+  chunks.push(PK.length > 1 ? `${cur}\n${bundle}` : cur);
   return chunks.map((text, n) => {
     const e = new EmbedBuilder().setColor(0xf1c40f).setDescription(text.trim());
     if (n === 0) e.setTitle('💎 Premium Price List');
