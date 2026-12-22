@@ -84,12 +84,13 @@ async function room(key, name, hidden, intro) {
 const creatorsIntro = () => ({
   embeds: [new EmbedBuilder().setColor(PINK).setTitle('🎬 PixelBot Creator Program')
     .setDescription([
-      'Make a video about **PixelBot** (YouTube, TikTok, Shorts, Reels...) and win **PixelBot Plus**!',
+      'Make a video about **PixelBot** (YouTube, TikTok, Shorts...) and win **PixelBot Plus**!',
       '',
       '**How to join**',
       '1️⃣ Make a video that shows PixelBot',
       '2️⃣ Send it with `/creator submit`',
-      '3️⃣ We check the views and send your reward',
+      `3️⃣ After ${WAIT_DAYS} days the bot checks the views and sends your reward by itself`,
+      'Write **PixelBot** in the title or description so the bot finds it.',
       '',
       '**Rewards**',
       ...Object.values(TIERS).map(t => `• **${t.label}** → ${t.text}`),
@@ -156,6 +157,19 @@ async function restore(guild) {
   return { roles, chans, at: b.at };
 }
 
+// ---------- Gift codes ----------
+// What a code can give. days 0 = forever.
+const REWARDS = {
+  p7: { name: '⭐ Plus for 7 days', days: 7 },
+  p30: { name: '⭐ Plus for 1 month', days: 30 },
+  p90: { name: '⭐ Plus for 3 months', days: 90 },
+  p365: { name: '⭐ Plus for 1 year', days: 365 },
+  pinf: { name: '⭐ Plus forever', days: 0 },
+  creator: { name: '🎬 Creator role + 1 month of Plus', days: 30, creator: true },
+};
+const codes = () => (data().codes ||= {}); // CODE -> { reward, uses, used: [userIds], at }
+const newCode = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', p = () => Array.from({ length: 4 }, () => a[require('crypto').randomInt(a.length)]).join(''); return `PIXEL-${p()}-${p()}`; };
+
 // ---------- Commands ----------
 const commands = [
   new SlashCommandBuilder().setName('plus').setDescription('⭐ PixelBot Plus')
@@ -169,6 +183,15 @@ const commands = [
     .addSubcommand(s => s.setName('backup').setDescription('Daily backup of roles and channels (Plus)')
       .addStringOption(o => o.setName('action').setDescription('What to do').setRequired(true).addChoices(
         { name: 'Save a backup now', value: 'now' }, { name: 'Get the backup file', value: 'file' }, { name: 'Bring back missing roles and channels', value: 'restore' })))
+    .addSubcommand(s => s.setName('redeem').setDescription('Use a gift code')
+      .addStringOption(o => o.setName('code').setDescription('The code, like PIXEL-AB12-CD34').setRequired(true).setMaxLength(40)))
+    .addSubcommand(s => s.setName('codes').setDescription('Owner: make, list or delete gift codes')
+      .addStringOption(o => o.setName('action').setDescription('What to do').setRequired(true).addChoices(
+        { name: 'Make codes', value: 'make' }, { name: 'List codes', value: 'list' }, { name: 'Delete a code', value: 'delete' }))
+      .addStringOption(o => o.setName('reward').setDescription('What the code gives (for Make)').addChoices(...Object.entries(REWARDS).map(([v, r]) => ({ name: r.name, value: v }))))
+      .addIntegerOption(o => o.setName('amount').setDescription('How many codes to make (default 1)').setMinValue(1).setMaxValue(25))
+      .addIntegerOption(o => o.setName('uses').setDescription('How many people can use each code (default 1)').setMinValue(1).setMaxValue(1000))
+      .addStringOption(o => o.setName('code').setDescription('Code to delete (for Delete)').setMaxLength(40)))
     .addSubcommand(s => s.setName('give').setDescription('Owner: give or remove Plus')
       .addUserOption(o => o.setName('user').setDescription('User').setRequired(true))
       .addStringOption(o => o.setName('time').setDescription('How long').setRequired(true).addChoices(
@@ -207,6 +230,44 @@ async function handleCommand(i) {
     me.guildId = i.guildId; store.save();
     store.guild(i.guildId).plusBackup = snapshot(i.guild); store.save();
     return i.reply({ flags: E, content: `⭐ Plus is on in **${i.guild.name}** ${until(me)}!${old ? ` (moved from **${old.name}**)` : ''}\nTry \`/plus branding\` to give the bot its own look here.` });
+  }
+
+  if (sub === 'redeem') {
+    const code = i.options.getString('code').trim().toUpperCase(), c = codes()[code];
+    if (!c) return i.reply({ flags: E, content: '❌ That code does not exist. Check the spelling.' });
+    if (c.used.includes(i.user.id)) return i.reply({ flags: E, content: 'You already used this code.' });
+    if (c.used.length >= c.uses) return i.reply({ flags: E, content: '❌ This code was already used up.' });
+    const r = REWARDS[c.reward];
+    c.used.push(i.user.id);
+    const u = grant(i.user.id, r.days);
+    if (r.creator) u.creator = true;
+    store.save();
+    await syncRoles(i.user.id);
+    console.log(`Code ${code} used by ${i.user.tag}: ${r.name}`);
+    return i.reply({ flags: E, content: `🎁 Code used! You got **${r.name}** (Plus ${until(u)}).\n${u.guildId ? 'Your Plus is already on in your server.' : 'Now run `/plus activate` in your server to use it.'}` });
+  }
+
+  if (sub === 'codes') {
+    if (!license.isOwner(i.user.id)) return i.reply({ flags: E, content: 'Only the bot owner can manage codes.' });
+    const a = i.options.getString('action');
+    if (a === 'make') {
+      const reward = i.options.getString('reward');
+      if (!reward) return i.reply({ flags: E, content: 'Pick a **reward** for the codes.' });
+      const n = i.options.getInteger('amount') || 1, uses = i.options.getInteger('uses') || 1;
+      const made = [];
+      for (let k = 0; k < n; k++) { let c; do c = newCode(); while (codes()[c]); codes()[c] = { reward, uses, used: [], at: Date.now() }; made.push(c); }
+      store.save();
+      return i.reply({ flags: E, content: `🎁 ${n} code${n > 1 ? 's' : ''} for **${REWARDS[reward].name}**, ${uses} use${uses > 1 ? 's' : ''} each:\n\`\`\`\n${made.join('\n')}\n\`\`\`People use them with \`/plus redeem\`.` });
+    }
+    if (a === 'delete') {
+      const c = (i.options.getString('code') || '').trim().toUpperCase();
+      if (!codes()[c]) return i.reply({ flags: E, content: 'No such code. Put it in the **code** option.' });
+      delete codes()[c]; store.save();
+      return i.reply({ flags: E, content: `🗑️ Deleted \`${c}\`.` });
+    }
+    const list = Object.entries(codes()).sort((x, y) => y[1].at - x[1].at).slice(0, 40)
+      .map(([c, v]) => `\`${c}\` · ${REWARDS[v.reward]?.name || v.reward} · ${v.used.length}/${v.uses} used`);
+    return i.reply({ flags: E, embeds: [new EmbedBuilder().setColor(GOLD).setTitle(`🎁 Gift codes (${Object.keys(codes()).length})`).setDescription(list.join('\n') || 'No codes yet. Use **Make codes**.')] });
   }
 
   if (sub === 'give') {
@@ -251,6 +312,37 @@ async function handleCommand(i) {
   }
 }
 
+// ---------- Reading video views ----------
+const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'CONSENT=YES+1; SOCS=CAI' };
+const ytId = link => (link.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/) || [])[1];
+const unjson = t => { try { return JSON.parse(`"${t}"`); } catch { return t; } };
+
+// { views, title, text } or null when the views can't be read
+async function videoInfo(link) {
+  const id = ytId(link);
+  try {
+    if (id) {
+      const html = await (await fetch(`https://www.youtube.com/watch?v=${id}&hl=en`, { headers: UA, signal: AbortSignal.timeout(15000) })).text();
+      const views = html.match(/"videoDetails":\{.*?"viewCount":"(\d+)"/s)?.[1] || html.match(/"viewCount":"(\d+)"/)?.[1];
+      if (!views) return null;
+      const title = unjson(html.match(/"videoDetails":\{.*?"title":"((?:[^"\\]|\\.)*)"/s)?.[1] || '');
+      const desc = unjson(html.match(/"shortDescription":"((?:[^"\\]|\\.)*)"/)?.[1] || '');
+      return { views: Number(views), title, text: `${title}\n${desc}` };
+    }
+    if (/tiktok\.com/i.test(link)) {
+      const html = await (await fetch(link, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(15000) })).text();
+      const views = html.match(/"playCount":(\d+)/)?.[1];
+      if (!views) return null;
+      const desc = unjson(html.match(/"desc":"((?:[^"\\]|\\.)*)"/)?.[1] || '');
+      return { views: Number(views), title: desc.slice(0, 100), text: desc };
+    }
+  } catch (e) { console.error('Video views error:', e.message); }
+  return null;
+}
+const mentionsBot = info => /pixel\s*bot/i.test(info?.text || '');
+const tierFor = views => (views >= 25000 ? 't3' : views >= 5000 ? 't2' : views >= 500 ? 't1' : null);
+const WAIT_DAYS = Number(process.env.CREATOR_WAIT_DAYS || 7);
+
 // ---------- Creator program ----------
 async function creator(i, sub) {
   if (sub === 'info') return i.reply({ flags: E, ...creatorsIntro() });
@@ -264,31 +356,30 @@ async function creator(i, sub) {
   const id = String(data().next++);
   subs[id] = { userId: i.user.id, link, note, status: 'pending', at: Date.now(), guildId: i.guildId };
   store.save();
-  await ch.send({
+  const info = await videoInfo(link);
+  const msg = await ch.send({
     content: link,
     embeds: [new EmbedBuilder().setColor(PINK).setTitle(`🎬 New creator video #${id}`)
-      .setDescription(`**From:** ${i.user} (${i.user.tag})\n**Server:** ${i.guild.name}\n**Link:** ${link}${note ? `\n**Note:** ${note}` : ''}\n\nCheck the views, then pick a reward:`)
+      .setDescription(`**From:** ${i.user} (${i.user.tag})\n**Server:** ${i.guild.name}\n**Link:** ${link}${note ? `\n**Note:** ${note}` : ''}\n**Views now:** ${info ? info.views.toLocaleString('en-US') : 'could not read'}${info && !mentionsBot(info) ? '\n⚠️ PixelBot is not in the title or description' : ''}\n\n🤖 I check it by myself <t:${Math.floor((Date.now() + WAIT_DAYS * DAY) / 1000)}:R> and give the reward. You can also pick now:`)
       .setTimestamp()],
     components: [new ActionRowBuilder().addComponents(
       ...Object.entries(TIERS).map(([k, t]) => new ButtonBuilder().setCustomId(`creator:${k}:${id}`).setLabel(t.label).setStyle(ButtonStyle.Success)),
       new ButtonBuilder().setCustomId(`creator:deny:${id}`).setLabel('Deny').setStyle(ButtonStyle.Danger))],
     allowedMentions: { parse: [] },
   });
-  return i.reply({ flags: E, content: '✅ Thanks! Your video was sent for review. You will get a DM when it is checked.' });
+  subs[id].msg = [msg.channelId, msg.id]; store.save();
+  return i.reply({ flags: E, content: `✅ Thanks! Your video was sent. In ${WAIT_DAYS} days I check the views and send your reward in a DM.\n**Rewards:** ${Object.values(TIERS).map(t => `${t.label} → ${t.text}`).join(' · ')}\nTip: write **PixelBot** in the title or description.` });
 }
 
-async function handleButton(i) {
-  const [, tier, id] = i.customId.split(':');
-  if (!license.isOwner(i.user.id)) return i.reply({ flags: E, content: 'Only the bot owner can review videos.' });
+// Approve (tier key) or deny a video. why = who decided, shown on the review message.
+async function decide(id, tier, why, reason) {
   const s = data().subs[id];
-  if (!s) return i.reply({ flags: E, content: 'This video is not in the list anymore.' });
-  if (s.status !== 'pending') return i.reply({ flags: E, content: `Already checked (${s.status}).` });
+  if (!s || s.status !== 'pending') return null;
   const user = await client.users.fetch(s.userId).catch(() => null);
-  const old = i.message.embeds[0];
   if (tier === 'deny') {
     s.status = 'denied'; store.save();
-    user?.send(`🎬 Thanks for your video about PixelBot! This time it did not get a reward (${s.link}). Keep going, you can send another one with \`/creator submit\`.`).catch(() => {});
-    return i.update({ embeds: [EmbedBuilder.from(old).setColor(0x777777).setFooter({ text: `Denied by ${i.user.tag}` })], components: [] });
+    user?.send(`🎬 Thanks for your video about PixelBot! This time it did not get a reward${reason ? ` (${reason})` : ''}.\n${s.link}\nKeep going, you can send another one with \`/creator submit\`.`).catch(() => {});
+    return { color: 0x777777, footer: `Denied by ${why}${reason ? `: ${reason}` : ''}` };
   }
   const t = TIERS[tier];
   const u = grant(s.userId, t.days);
@@ -298,7 +389,42 @@ async function handleButton(i) {
   const ch = await room('creators', CREATORS_CH, false, creatorsIntro);
   if (ch) await ch.send({ content: `🎬 New video from <@${s.userId}>! Reward: **${t.text}** ⭐\n${s.link}`, allowedMentions: { users: [s.userId] } }).catch(() => {});
   user?.send(`🎉 Your video about PixelBot was approved! You got **${t.text}** (${until(u)}).\nRun \`/plus activate\` in your server to use Plus. Thank you! ⭐`).catch(() => {});
-  return i.update({ embeds: [EmbedBuilder.from(old).setColor(0x2ecc71).setFooter({ text: `Approved: ${t.label} by ${i.user.tag}` })], components: [] });
+  return { color: 0x2ecc71, footer: `Approved: ${t.label} by ${why}${reason ? ` (${reason})` : ''}` };
+}
+
+async function markReview(s, res) {
+  const [cid, mid] = s.msg || [];
+  const m = cid && await client.channels.cache.get(cid)?.messages.fetch(mid).catch(() => null);
+  if (m) await m.edit({ embeds: [EmbedBuilder.from(m.embeds[0]).setColor(res.color).setFooter({ text: res.footer })], components: [] }).catch(() => {});
+}
+
+async function handleButton(i) {
+  const [, tier, id] = i.customId.split(':');
+  if (!license.isOwner(i.user.id)) return i.reply({ flags: E, content: 'Only the bot owner can review videos.' });
+  const s = data().subs[id];
+  if (!s) return i.reply({ flags: E, content: 'This video is not in the list anymore.' });
+  if (s.status !== 'pending') return i.reply({ flags: E, content: `Already checked (${s.status}).` });
+  const res = await decide(id, tier, i.user.tag);
+  return i.update({ embeds: [EmbedBuilder.from(i.message.embeds[0]).setColor(res.color).setFooter({ text: res.footer })], components: [] });
+}
+
+// After WAIT_DAYS the bot reads the views and gives the reward by itself.
+// If it can't read the views or PixelBot is not mentioned, it leaves the video for the owner.
+async function autoReview() {
+  for (const [id, s] of Object.entries(data().subs)) {
+    if (s.status !== 'pending' || s.autoTried || Date.now() - s.at < WAIT_DAYS * DAY) continue;
+    s.autoTried = true; store.save();
+    const info = await videoInfo(s.link);
+    const [cid] = s.msg || [];
+    const note = text => cid && client.channels.cache.get(cid)?.send({ content: `🤖 Video #${id}: ${text} Please pick a reward with the buttons.`, allowedMentions: { parse: [] } }).catch(() => {});
+    if (!info) { await note('I could not read the views.'); continue; }
+    if (!mentionsBot(info)) { await note(`${info.views.toLocaleString('en-US')} views, but PixelBot is not in the title or description.`); continue; }
+    const tier = tierFor(info.views);
+    const res = await decide(id, tier || 'deny', 'PixelBot (auto)', tier ? `${info.views.toLocaleString('en-US')} views` : `only ${info.views.toLocaleString('en-US')} views, 500 needed`);
+    if (res) await markReview(s, res);
+    console.log(`Creator video #${id} auto-checked: ${info.views} views -> ${tier || 'deny'}`);
+    await new Promise(r => setTimeout(r, 2000));
+  }
 }
 
 // ---------- Start ----------
@@ -309,10 +435,13 @@ async function start(c) {
   console.log(`Plus on: ${Object.values(users()).filter(active).length} users with Plus`);
   await backupAll().catch(e => console.error('Plus backup error:', e));
   setInterval(() => backupAll().catch(e => console.error('Plus backup error:', e)), DAY);
+  videoInfo('https://youtu.be/jNQXAC9IVRw').then(v => console.log(`Creator views check: ${v ? `works (${v.views} views)` : 'could not read YouTube views'}`));
+  setTimeout(() => autoReview().catch(e => console.error('Creator auto review error:', e)), 60e3);
+  setInterval(() => autoReview().catch(e => console.error('Creator auto review error:', e)), 36e5);
   // Expired Plus loses its support role
   setInterval(async () => { for (const id of Object.keys(users())) await syncRoles(id).catch(() => {}); }, 6 * 36e5);
 }
 
 const onMemberAdd = m => (m.guild.id === supportId && users()[m.id] ? syncRoles(m.id) : null);
 
-module.exports = { commands, handleCommand, handleButton, start, onMemberAdd, isPlus, limit, PERKS };
+module.exports = { videoInfo, commands, handleCommand, handleButton, start, onMemberAdd, isPlus, limit, PERKS };
