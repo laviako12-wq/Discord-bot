@@ -47,6 +47,7 @@ async function onMessage(msg) {
   const d = data(msg.guild.id);
   const roleId = d.roles[u.level];
   if (roleId) await msg.member.roles.add(roleId, `Reached level ${u.level}`).catch(() => {});
+  if (d.silent) return;
   const ch = (d.channelId && msg.guild.channels.cache.get(d.channelId)) || msg.channel;
   await ch.send(`🎉 ${msg.author} reached **level ${u.level}**!${roleId ? ` You got <@&${roleId}>!` : ''}`).catch(() => {});
 }

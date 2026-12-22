@@ -33,7 +33,7 @@ All bot text is in English.
 ## Systems (keys for `/owner add`)
 | Key | System | Default price | Commands |
 |---|---|---|---|
-| `builder` | Server Builder | $10 | `/setup` (a step by step wizard: server type, size, extras, color, name, welcome message, rules, safety level and existing channels, then it builds the server. Types: Gaming, Community, Study, Store, ER:LC Roleplay, Basic, and 🧪 Test Lab for the bot owner only: one channel per system with a guide and a checklist) · `/update-server` (re-sync to the template, keeps all data) |
+| `builder` | Server Builder | $10 | `/setup` (a wizard with up to 20 questions: server type, size, extras, color, name, welcome, rules, safety, level ups, start coins, fun channels, Join to Create, AFK, notifications, slowmode, swear filter, raids, scam links, chat revive and existing channels, then it builds the server. Types: Gaming, Community, Study, Store, ER:LC Roleplay, Basic, and 🧪 Test Lab for the bot owner only: one channel per system with a guide and a checklist) · `/update-server` (re-sync to the template, keeps all data) |
 | `tickets` | Tickets | $5 | `/ticket-setup` `/ticket` |
 | `giveaways` | Giveaways | $3 | `/giveaway` |
 | `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |
@@ -81,6 +81,16 @@ All bot text is in English.
 | `bump` | Bump Reminder | $1 | `/bumpreminder` |
 | `channeltools` | Channel Tools | $3 | `/channeltools` (auto thread, media only, auto delete, auto publish) |
 | `cleanchat` | Clean Chat & Trust | $5 | Swear filter (English + Hebrew) with auto warnings, `⚠️ Restricted` role after 3 until staff review (buttons), `/appeal`, `/trust` score, `🌟 Trusted` role, nickname cleaner, repeat spam filter · `/cleanchat` |
+| `quests` | Daily Quests | $4 | `/quest view/claim/leaderboard` · 3 new quests a day (chat, react, voice, words), coins and a bonus |
+| `highlight` | Highlights | $2 | `/highlight add/remove/list/clear` · DM when someone says your word |
+| `achievements` | Achievements | $3 | `/achievements view/all/leaderboard` · 18 badges |
+| `goals` | Server Goals | $2 | `/goal create/list/delete` · live progress bar for members, boosts or messages |
+| `qotd` | Question of the Day | $2 | `/config` · daily question with an answers thread |
+| `chatrevive` | Chat Revive | $2 | `/config` · a topic when the chat is quiet |
+| `autoslowmode` | Auto Slowmode | $2 | `/config` · slowmode on fast chats, off when calm |
+| `stickyroles` | Sticky Roles | $2 | `/config` · roles come back when members rejoin |
+| `linkguard` | Link Guard | $3 | `/config` · blocks scam and phishing links |
+| `streaks` | Chat Streaks | $2 | `/config` · daily 🔥 streaks with milestones |
 
 Every licensed server also gets `/help` and `/settings`. Games give coins when the server also has Economy.
 
@@ -100,3 +110,5 @@ Put a file in `src/plugins/` that exports `key`, `system` (name, emoji, price, d
 3. `/setup` and pick ER:LC Roleplay. It builds the whole server and sets the status, sessions, game log, shifts, infractions, promotions and leave channels automatically. Or set them by hand with `/erlc setup` and `/staff config`.
 
 The bot calls the official PRC API (`https://api.erlc.gg/v2`) once a minute per server and respects its rate limits.
+
+`/config` opens a settings screen (menus and buttons) for systems without their own command. Plugins join it by exporting `settings: { cfg, fields }`. The bot is at 99 of Discord's 100 commands per server with every system, so new systems should use `/config` instead of new commands.

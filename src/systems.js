@@ -19,7 +19,7 @@ const SYSTEMS = {
 for (const p of require('./plugins')) SYSTEMS[p.key] = p.system;
 
 const KEYS = Object.keys(SYSTEMS);
-const CORE_COMMANDS = ['help', 'settings']; // every licensed server gets these
+const CORE_COMMANDS = ['help', 'settings', 'config']; // every licensed server gets these
 const OWNER_COMMANDS = ['owner', 'pricing']; // only in servers owned by the bot owner
 
 const COMMAND_TO_SYSTEM = {};

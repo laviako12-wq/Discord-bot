@@ -5,8 +5,8 @@ const { SYSTEMS, KEYS } = require('./systems');
 
 const GROUPS = [
   ['🏗️ Core', ['builder', 'tickets', 'giveaways', 'forms', 'welcome', 'automod']],
-  ['🛡️ Moderation & Safety', ['moderation', 'antiraid', 'reports', 'modmail', 'massrole', 'temproles', 'staff', 'cleanchat']],
-  ['💬 Community', ['utility', 'levels', 'starboard', 'counting', 'wordchain', 'birthdays', 'invites', 'afk', 'confessions', 'tags', 'reputation', 'social', 'activity']],
+  ['🛡️ Moderation & Safety', ['moderation', 'antiraid', 'reports', 'modmail', 'massrole', 'temproles', 'staff', 'cleanchat', 'linkguard', 'autoslowmode', 'stickyroles']],
+  ['💬 Community', ['utility', 'levels', 'starboard', 'counting', 'wordchain', 'birthdays', 'invites', 'afk', 'confessions', 'tags', 'reputation', 'social', 'activity', 'quests', 'achievements', 'streaks', 'goals', 'highlight', 'qotd', 'chatrevive']],
   ['🎮 Games & Economy', ['games', 'economy', 'casino', 'pets', 'fishing', 'wordle', 'shop']],
   ['🧰 Roles & Tools', ['buttonroles', 'reactionroles', 'colorroles', 'autoresponder', 'reminders', 'embeds', 'sticky', 'scheduler', 'channeltools', 'youtube', 'bump', 'serverstats', 'tempvoice']],
   ['🚓 ER:LC', ['erlc']],
@@ -23,6 +23,16 @@ const channelName = k => `${SYSTEMS[k].emoji}・${slug(k)}`;
 
 // Short test steps for each system
 const TIPS = {
+  quests: ['Run `/quest view`, do one quest here, then `/quest claim`'],
+  achievements: ['Send a message, then `/achievements view` should show 💬 First Words'],
+  streaks: ['Open `/config` → Chat Streaks and pick this channel for milestones'],
+  goals: ['`/goal create type:Messages target:5` here, send 5 messages, wait up to 5 minutes'],
+  highlight: ['`/highlight add word:test` with one account, say "test" here with another account'],
+  qotd: ['`/config` → Question of the Day → pick this channel → Post one now'],
+  chatrevive: ['`/config` → Chat Revive → pick this channel and 15 quiet minutes'],
+  linkguard: ['Post `dlscord-gift.com/x` with a non admin account: it is deleted'],
+  autoslowmode: ['`/config` → Auto Slowmode on, then send 15 messages in 20 seconds'],
+  stickyroles: ['Give a test account a role, have it leave and rejoin: the role comes back'],
   builder: ['Run `/update-server` and check missing channels come back', 'Delete a channel, run `/update-server` again'],
   tickets: ['Press the button in the open ticket channel', 'Claim and close the ticket, check the transcript in logs'],
   giveaways: ['`/giveaway start prize:Test duration:1m`', 'Press Join, wait 1 minute, then `/giveaway reroll`'],

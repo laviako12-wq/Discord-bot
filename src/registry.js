@@ -9,7 +9,8 @@ function commandsFor(guild) {
   if (!license.isLicensed(guild)) return [];
   const enabled = new Set(license.enabledSystems(guild));
   const ownerGuild = license.isOwnerGuild(guild);
-  return all().filter(c => {
+  return all().map(c => (c.name === 'config' ? require('./configcmd').forGuild(guild, c) : c)).filter(c => {
+    if (!c) return false;
     if (OWNER_COMMANDS.includes(c.name)) return ownerGuild;
     if (CORE_COMMANDS.includes(c.name)) return true;
     const sys = COMMAND_TO_SYSTEM[c.name];

@@ -171,6 +171,16 @@ async function buildServer(interaction, opts) {
   const color = opts.color;
   const log = [];
 
+  // Fun channels and the level ups channel from the wizard go in their own category, after the main chat
+  const funDefs = (opts.fun || []).map(v => FUN.find(f => f.value === v)).filter(f => f && f.name && license.has(guild, f.value));
+  if (opts.levels === 'channel' && license.has(guild, 'levels')) funDefs.push({ value: 'levelups', name: '🆙・level-ups', readOnly: true });
+  if (funDefs.length) {
+    const cats = [...template.categories];
+    const gi = cats.findIndex(c => c.channels.some(ch => ch.name.includes('general')));
+    cats.splice(gi < 0 ? cats.length : gi + 1, 0, { name: '🎈 Fun', channels: funDefs.map(f => ({ name: f.name, type: 'text', readOnly: !!f.readOnly, fun: f.value })) });
+    template.categories = cats;
+  }
+
   // Only build parts of systems this server has
   const has = (k) => license.has(guild, k);
   opts.tickets = opts.tickets && has('tickets');
@@ -300,6 +310,7 @@ async function buildServer(interaction, opts) {
       if (chDef.earn) created.earn = ch;
       if (chDef.testFor) (created.tests ||= {})[chDef.testFor] = ch;
       if (chDef.testChecklist) created.testChecklist = ch;
+      if (chDef.fun) (created.fun ||= {})[chDef.fun] = ch;
       for (const k of ['erlcStatus', 'erlcSessions', 'erlcLogs', 'staffShifts', 'staffInfractions', 'staffPromotions', 'staffLoa']) if (chDef[k]) created[k] = ch;
       if (chDef.name.includes('suggestions')) created.suggest = ch;
       if (chDef.giveaways || (opts.giveaways && chDef.name.includes('giveaways'))) created.giveaways = ch;
@@ -380,6 +391,7 @@ async function buildServer(interaction, opts) {
     if (opts.automod && opts.strictAutomod) { settings.automod.caps = true; settings.automod.links = true; }
   }
   store.save();
+  await applyAnswers(guild, opts, created, log).catch(e => log.push(`⚠️ Some wizard answers could not be applied: ${e.message}`));
   if (created.suggest) log.push(`💡 /suggest posts go to ${created.suggest}.`);
   if (opts.automod && !opts.sync) log.push('🤖 AutoMod is on for invites and spam. Change it with /settings automod.');
   if (created.formPanel && created.formReview) {
@@ -450,13 +462,14 @@ async function buildServer(interaction, opts) {
     const edit = {};
     if (created.afk) {
       edit.afkChannel = created.afk;
-      edit.afkTimeout = 900;
+      edit.afkTimeout = Number(opts.afk) || 900;
     }
     if (created.welcome) {
       edit.systemChannel = created.welcome;
       // The bot sends its own welcome, so turn off Discord's built in join message
       edit.systemChannelFlags = GuildSystemChannelFlags.SuppressJoinNotifications;
     }
+    if (opts.notify && !opts.sync) edit.defaultMessageNotifications = opts.notify === 'all' ? 0 : 1;
     const level = { low: 1, medium: 2, high: 3 }[opts.safety];
     if (level && !opts.sync) { edit.verificationLevel = level; edit.explicitContentFilter = level > 1 ? 2 : 1; }
     if (Object.keys(edit).length) await guild.edit({ ...edit, reason: 'setup' });
@@ -557,7 +570,7 @@ async function buildServer(interaction, opts) {
   // Remember the template for /update-server
   store.guild(guild.id).setup = {
     template: opts.template, verification: opts.verification, selfRoles: opts.selfRoles, tickets: opts.tickets,
-    giveaways: opts.giveaways, forms: opts.forms, automod: opts.automod, color: opts.color, at: Date.now(),
+    giveaways: opts.giveaways, forms: opts.forms, automod: opts.automod, color: opts.color, fun: opts.fun, levels: opts.levels, at: Date.now(),
   };
   store.save();
 
@@ -581,6 +594,65 @@ async function buildServer(interaction, opts) {
 }
 
 // ---------- Events ----------
+
+// Wire the wizard answers into each system's settings
+async function applyAnswers(guild, opts, created, log) {
+  const has = k => license.has(guild, k);
+  const g = store.guild(guild.id);
+  const fun = created.fun || {};
+  const general = guild.channels.cache.find(c => c.type === ChannelType.GuildText && c.name.includes('general'));
+  const wired = [];
+  if (fun.counting) { (g.counting ||= { channelId: null, current: 0, lastUser: null, best: 0, counts: {} }).channelId = fun.counting.id; wired.push(`${fun.counting}`); }
+  if (fun.wordchain) { (g.wordchain ||= { channelId: null, last: null, lastUser: null, used: [], chain: 0, best: 0 }).channelId = fun.wordchain.id; wired.push(`${fun.wordchain}`); }
+  if (fun.starboard) { const c = (g.starboard ||= { channelId: null, threshold: 3, emoji: '⭐', posts: {} }); c.channelId = fun.starboard.id; wired.push(`${fun.starboard}`); }
+  if (fun.confessions) { (g.confessions ||= { channelId: null, logId: null, count: 0, banned: [] }).channelId = fun.confessions.id; wired.push(`${fun.confessions} (use /confess)`); }
+  if (fun.birthdays) { (g.birthdays ||= { channelId: null, roleId: null, list: {}, wished: {} }).channelId = fun.birthdays.id; wired.push(`${fun.birthdays} (use /birthday set)`); }
+  if (fun.qotd) {
+    const q = require('./plugins/qotd'); const c = q.cfg(guild.id);
+    c.channelId = fun.qotd.id;
+    if (!opts.sync) { c.lastDay = require('./plugins/util_day').dayKey(); await q.post(guild, c).catch(() => {}); }
+    wired.push(`${fun.qotd} (every day at ${c.hour}:00)`);
+  }
+  if (wired.length) log.push(`🎈 Fun channels ready: ${wired.join(', ')}`);
+  if (opts.sync) return store.save();
+
+  if ((opts.fun || []).includes('goals') && has('goals') && general) {
+    const n = guild.memberCount, target = [25, 50, 100, 250, 500, 1000, 2500, 5000, 10000].find(x => x > n) || Math.ceil((n + 1) / 10000) * 10000;
+    await require('./plugins/goals').createGoal(guild, general, 'members', target).catch(() => {});
+    log.push(`🎯 Member goal posted in ${general}: road to ${target}.`);
+  }
+  if (has('levels') && opts.levels) {
+    const d = (g.levels ||= { users: {}, roles: {}, channelId: null });
+    d.silent = opts.levels === 'off';
+    d.channelId = opts.levels === 'channel' && fun.levelups ? fun.levelups.id : null;
+  }
+  if (has('economy') && opts.startCoins !== undefined) store.settings(guild.id).startCoins = Number(opts.startCoins) || 0;
+  if (has('tempvoice') && opts.tempvoice === 'yes') {
+    const c = (g.tempvoice ||= { hubId: null, categoryId: null, channels: {} });
+    let cat = guild.channels.cache.get(c.categoryId);
+    if (!cat) cat = await guild.channels.create({ name: '🔊 Temp Voice', type: ChannelType.GuildCategory }).catch(() => null);
+    let hub = guild.channels.cache.get(c.hubId);
+    if (!hub && cat) hub = await guild.channels.create({ name: '➕ Join to Create', type: ChannelType.GuildVoice, parent: cat.id }).catch(() => null);
+    if (cat && hub) { c.categoryId = cat.id; c.hubId = hub.id; log.push(`🔊 Join ${hub} to get your own voice room.`); }
+  }
+  if (general && Number(opts.slowmode) > 0) await general.setRateLimitPerUser(Number(opts.slowmode), 'setup').catch(() => {});
+  if (has('cleanchat') && opts.swear) {
+    const c = require('./plugins/cleanchat').cfg(guild.id);
+    c.swear = opts.swear !== 'off';
+    if (c.swear) c.strikes = Number(opts.swear);
+  }
+  if (has('antiraid') && opts.antiraid) {
+    const c = (g.antiraid ||= { joins: 8, seconds: 10, minAgeDays: 0, action: 'kick', ghostPing: true, locked: false });
+    c.joins = opts.antiraid === 'off' ? 9999 : opts.antiraid === 'strict' ? 6 : 8;
+    c.minAgeDays = opts.antiraid === 'strict' ? 7 : 0;
+  }
+  if (has('linkguard') && opts.linkguard) require('./plugins/linkguard').cfg(guild.id).mode = opts.linkguard;
+  if (has('chatrevive') && opts.revive && general) {
+    const c = require('./plugins/chatrevive').cfg(guild.id);
+    if (opts.revive === 'off') c.channelId = null; else { c.channelId = general.id; c.minutes = Number(opts.revive); c.lastMsg = Date.now(); }
+  }
+  store.save();
+}
 
 async function onMemberAdd(member) {
   const guild = member.guild;
@@ -615,7 +687,8 @@ async function onMemberAdd(member) {
 }
 
 // ---------- /setup wizard ----------
-const wizards = new Map(); // guild:user -> { step, opts }
+// Up to 20 questions, one at a time. Questions about systems the server doesn't have are skipped.
+const wizards = new Map(); // guild:user -> { i, steps, opts }
 const SIZES = {
   small: { label: 'Small (friends, under 50)', emoji: '🏠' },
   medium: { label: 'Medium (50 - 500 members)', emoji: '🏘️' },
@@ -629,6 +702,39 @@ const TEMPLATE_INFO = {
   gaming: 'Game chats, clips, LFG, voice rooms', community: 'Chat, events, media, hangouts', study: 'Subjects, homework help, quiet rooms',
   store: 'Sell products: pricing, shop, orders, reviews', erlc: 'ER:LC roleplay: sessions, departments, staff', basic: 'Simple: chat and voice', testlab: 'Test every bot system (only you)',
 };
+const FUN = [
+  { value: 'counting', label: 'Counting', emoji: '🔢', desc: 'Count up together, one number each', name: '🔢・counting' },
+  { value: 'wordchain', label: 'Word chain', emoji: '🔤', desc: 'Each word starts with the last letter', name: '🔤・word-chain' },
+  { value: 'starboard', label: 'Starboard', emoji: '⭐', desc: 'Best messages with 3 ⭐ get posted', name: '⭐・starboard', readOnly: true },
+  { value: 'confessions', label: 'Confessions', emoji: '🤫', desc: 'Anonymous confessions', name: '🤫・confessions', readOnly: true },
+  { value: 'qotd', label: 'Question of the Day', emoji: '❓', desc: 'A fun question every evening', name: '❓・question-of-the-day' },
+  { value: 'birthdays', label: 'Birthdays', emoji: '🎂', desc: 'Birthday wishes every morning', name: '🎂・birthdays' },
+  { value: 'goals', label: 'Member goal', emoji: '🎯', desc: 'A live "Road to 100 members" bar', name: null },
+];
+
+// Simple questions: one answer with buttons. "when" = only if the server has that system.
+const QUESTIONS = {
+  levels: { sys: 'levels', title: 'Level up messages', text: 'Members get XP for chatting. Where should "You reached level 5!" go?', options: [
+    { value: 'chat', label: 'In the chat', emoji: '💬' }, { value: 'channel', label: 'Own channel', emoji: '🆙' }, { value: 'off', label: 'No messages', emoji: '🔕' }], def: o => (o.size === 'large' ? 'channel' : 'chat') },
+  startCoins: { sys: 'economy', title: 'Coins for new members', text: 'How many coins does every new member start with?', options: [
+    { value: '0', label: 'None', emoji: '0️⃣' }, { value: '100', label: '100 coins', emoji: '🪙' }, { value: '250', label: '250 coins', emoji: '💰' }, { value: '500', label: '500 coins', emoji: '💎' }], def: () => '100' },
+  tempvoice: { sys: 'tempvoice', title: 'Join to Create voice', text: 'Members join "➕ Join to Create" and get their own voice room that disappears when empty.', options: [
+    { value: 'yes', label: 'Yes, add it', emoji: '🔊' }, { value: 'no', label: 'No', emoji: '✖️' }], def: o => (o.size === 'small' ? 'no' : 'yes') },
+  afk: { title: 'AFK voice timeout', text: 'After how long are silent people in voice moved to the AFK channel?', options: [
+    { value: '300', label: '5 minutes', emoji: '⏱️' }, { value: '900', label: '15 minutes', emoji: '⏲️' }, { value: '1800', label: '30 minutes', emoji: '🕧' }, { value: '3600', label: '1 hour', emoji: '🕐' }], def: () => '900' },
+  notify: { title: 'Notifications', text: 'What do members get notified about by default?\nBig servers should use "Only mentions" so nobody gets spammed.', options: [
+    { value: 'all', label: 'All messages', emoji: '🔔' }, { value: 'mentions', label: 'Only mentions', emoji: '🔕' }], def: o => (o.size === 'small' ? 'all' : 'mentions') },
+  slowmode: { title: 'Slowmode in the main chat', text: 'How long must members wait between messages in 💬・general?', options: [
+    { value: '0', label: 'Off', emoji: '⚡' }, { value: '3', label: '3 seconds', emoji: '🐇' }, { value: '10', label: '10 seconds', emoji: '🐢' }, { value: '30', label: '30 seconds', emoji: '🐌' }], def: o => (o.size === 'large' ? '3' : '0') },
+  swear: { sys: 'cleanchat', title: 'Swear filter', text: 'Swearing (English and Hebrew) deletes the message and gives a warning. After enough warnings the member gets ⚠️ Restricted until staff check.', options: [
+    { value: '3', label: 'On, restrict after 3', emoji: '🧼' }, { value: '5', label: 'On, restrict after 5', emoji: '🧽' }, { value: 'off', label: 'Off', emoji: '✖️' }], def: () => '3' },
+  antiraid: { sys: 'antiraid', title: 'Raid protection', text: 'What happens when many accounts join at once?\n**Normal:** lockdown on a join flood\n**Strict:** also kicks accounts younger than 7 days', options: [
+    { value: 'normal', label: 'Normal', emoji: '🛡️' }, { value: 'strict', label: 'Strict', emoji: '🔒' }, { value: 'off', label: 'Off', emoji: '✖️' }], def: o => (o.size === 'large' ? 'strict' : 'normal') },
+  linkguard: { sys: 'linkguard', title: 'Scam link protection', text: 'Fake Discord/Steam sites, free nitro scams and IP loggers are deleted and the sender is muted for 10 minutes.', options: [
+    { value: 'scam', label: 'Block scam links', emoji: '🛡️' }, { value: 'new', label: '+ no links from new', emoji: '🔐' }, { value: 'off', label: 'Off', emoji: '✖️' }], def: o => (o.size === 'large' ? 'new' : 'scam') },
+  revive: { sys: 'chatrevive', title: 'Chat Revive', text: 'When 💬・general is quiet for a while, the bot posts a fun topic to get people talking.', options: [
+    { value: '60', label: 'After 1 hour', emoji: '⏰' }, { value: '180', label: 'After 3 hours', emoji: '🕒' }, { value: 'off', label: 'Off', emoji: '✖️' }], def: o => (o.size === 'small' ? 'off' : '180') },
+};
 
 function featureList(guild) {
   const has = k => license.has(guild, k);
@@ -641,81 +747,111 @@ function featureList(guild) {
     { value: 'automod', label: 'AutoMod', emoji: '🤖', desc: 'Block invites and spam', ok: has('automod') },
   ].filter(f => f.ok);
 }
+const funList = guild => FUN.filter(f => license.has(guild, f.value));
+
+function stepsFor(guild) {
+  const has = k => !k || license.has(guild, k);
+  return [
+    'template', 'size', ...(featureList(guild).length ? ['features'] : []), 'color', 'name', 'welcome', 'rules', 'safety',
+    ...['levels', 'startCoins'].filter(k => has(QUESTIONS[k].sys)),
+    ...(funList(guild).length ? ['fun'] : []),
+    ...['tempvoice', 'afk', 'notify', 'slowmode', 'swear', 'antiraid', 'linkguard', 'revive'].filter(k => has(QUESTIONS[k].sys)),
+    'channels',
+  ];
+}
 
 function wizardPage(interaction) {
   const w = wizards.get(`${interaction.guildId}:${interaction.user.id}`);
-  const o = w.opts;
-  const total = 9;
-  const head = (n, title, text) => new EmbedBuilder().setColor(o.color).setTitle(`🏗️ Server setup · step ${n}/${total}`)
-    .setDescription(`**${title}**\n${text}`).setFooter({ text: 'Answer the question below. Nothing changes until you confirm at the end.' });
+  const o = w.opts, id = w.steps[w.i];
+  const head = (title, text) => new EmbedBuilder().setColor(o.color).setTitle(`🏗️ Server setup · question ${w.i + 1}/${w.steps.length}`)
+    .setDescription(`**${title}**\n${text}`).setFooter({ text: `${'▰'.repeat(w.i + 1)}${'▱'.repeat(w.steps.length - w.i - 1)}  Nothing changes until you confirm at the end.` });
   const row = (...c) => new ActionRowBuilder().addComponents(...c);
-  const back = new ButtonBuilder().setCustomId('setup:w:back').setLabel('Back').setEmoji('⬅️').setStyle(ButtonStyle.Secondary);
+  const btn = (bid, label, emoji, style) => new ButtonBuilder().setCustomId(`setup:w:${bid}`).setLabel(label).setEmoji(emoji).setStyle(style);
+  const back = btn('back', 'Back', '⬅️', ButtonStyle.Secondary);
   const cancel = new ButtonBuilder().setCustomId('setup:cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
+  const nav = w.i ? row(back, cancel) : row(cancel);
   const owner = license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild);
 
-  if (w.step === 1) {
-    return { embeds: [head(1, 'What is your server about?', 'Pick the kind of server. The bot creates the right categories, channels and roles for it.')],
+  if (QUESTIONS[id]) {
+    const q = QUESTIONS[id], cur = o[id] ?? q.def(o);
+    return { embeds: [head(q.title, `${q.text}\n\n✨ Recommended for you is marked green.`)],
+      components: [row(...q.options.map(x => btn(`q:${id}:${x.value}`, x.label, x.emoji, x.value === cur ? ButtonStyle.Success : ButtonStyle.Secondary))), nav] };
+  }
+  if (id === 'template') {
+    return { embeds: [head('What is your server about?', 'Pick the kind of server. The bot creates the right categories, channels and roles for it.')],
       components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:template').setPlaceholder('Choose a server type')
-        .addOptions(Object.entries(TEMPLATES).filter(([, t]) => !t.ownerOnly || owner).map(([value, t]) => ({ label: t.label.slice(0, 100), value, description: (TEMPLATE_INFO[value] || '').slice(0, 100) || undefined, default: o.template === value })))),
-      row(cancel)] };
+        .addOptions(Object.entries(TEMPLATES).filter(([, t]) => !t.ownerOnly || owner).map(([value, t]) => ({ label: t.label.slice(0, 100), value, description: (TEMPLATE_INFO[value] || '').slice(0, 100) || undefined, default: o.template === value })))), nav] };
   }
-  if (w.step === 2) {
-    return { embeds: [head(2, 'How big is your community?', 'Bigger servers get stronger protection (verification, AutoMod for caps and links).')],
-      components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:size').setPlaceholder('Choose a size')
-        .addOptions(Object.entries(SIZES).map(([value, x]) => ({ label: x.label, value, emoji: x.emoji, default: o.size === value })))), row(back, cancel)] };
+  if (id === 'size') {
+    return { embeds: [head('How big is your community?', 'This sets the recommended answer for the next questions (bigger servers get stronger protection).')],
+      components: [row(...Object.entries(SIZES).map(([v, x]) => btn(`size:${v}`, x.label.split(' (')[0], x.emoji, o.size === v ? ButtonStyle.Success : ButtonStyle.Primary))), nav] };
   }
-  if (w.step === 3) {
+  if (id === 'features') {
     const list = featureList(interaction.guild);
-    if (!list.length) { w.step = 4; return wizardPage(interaction); }
-    return { embeds: [head(3, 'Which extras do you want?', 'The recommended ones are already selected. Change them, then click outside the menu.')],
+    return { embeds: [head('Which extras do you want?', 'The recommended ones are already selected. Change them in the menu, then press Next.')],
       components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:features').setPlaceholder('Choose extras').setMinValues(0).setMaxValues(list.length)
         .addOptions(list.map(f => ({ label: f.label, value: f.value, emoji: f.emoji, description: f.desc, default: !!o[f.value] })))),
-      row(back, new ButtonBuilder().setCustomId('setup:w:next').setLabel('Next').setEmoji('➡️').setStyle(ButtonStyle.Primary), cancel)] };
+      row(back, btn('next', 'Next', '➡️', ButtonStyle.Primary), cancel)] };
   }
-  if (w.step === 4) {
-    return { embeds: [head(4, 'Pick a color', 'Used for the bot messages and panels in your server.')],
+  if (id === 'fun') {
+    const list = funList(interaction.guild);
+    return { embeds: [head('Fun channels', 'The bot makes a **🎈 Fun** category with these channels and sets them up. Change them in the menu, then press Next.')],
+      components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:fun').setPlaceholder('Choose fun channels').setMinValues(0).setMaxValues(list.length)
+        .addOptions(list.map(f => ({ label: f.label, value: f.value, emoji: f.emoji, description: f.desc, default: (o.fun || []).includes(f.value) })))),
+      row(back, btn('next', 'Next', '➡️', ButtonStyle.Primary), cancel)] };
+  }
+  if (id === 'color') {
+    return { embeds: [head('Pick a color', 'Used for the bot messages and panels in your server.')],
       components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:color').setPlaceholder('Choose a color')
-        .addOptions(Object.entries(COLORS).map(([hex, [label, emoji]]) => ({ label, value: hex, emoji, default: o.color === parseInt(hex, 16) })))), row(back, cancel)] };
+        .addOptions(Object.entries(COLORS).map(([hex, [label, emoji]]) => ({ label, value: hex, emoji, default: o.color === parseInt(hex, 16) })))), nav] };
   }
-  if (w.step === 5) {
-    return { embeds: [head(5, 'Server name', `Right now it is **${interaction.guild.name}**${o.serverName ? `, it will be **${o.serverName}**` : ''}.`)],
-      components: [row(
-        new ButtonBuilder().setCustomId('setup:w:keepname').setLabel(o.serverName ? `Use "${o.serverName.slice(0, 40)}"` : 'Keep the name').setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId('setup:w:setname').setLabel('Choose a new name').setEmoji('✏️').setStyle(ButtonStyle.Primary), back, cancel)] };
+  if (id === 'name') {
+    return { embeds: [head('Server name', `Right now it is **${interaction.guild.name}**${o.serverName ? `, it will be **${o.serverName}**` : ''}.`)],
+      components: [row(btn('keepname', o.serverName ? `Use "${o.serverName.slice(0, 40)}"` : 'Keep the name', '👍', ButtonStyle.Success), btn('setname', 'Choose a new name', '✏️', ButtonStyle.Primary)), nav] };
   }
-  const btn = (id, label, emoji, style) => new ButtonBuilder().setCustomId(`setup:w:${id}`).setLabel(label).setEmoji(emoji).setStyle(style);
-  if (w.step === 6) {
+  if (id === 'welcome') {
     const cur = o.welcomeMode === 'none' ? 'No welcome message' : o.welcomeText ? `"${o.welcomeText.slice(0, 200)}"` : 'the default message';
-    return { embeds: [head(6, 'Welcome message', `What should the bot say when someone joins?\nRight now: ${cur}\nYou can use {user}, {server} and {count} in your own message.`)],
-      components: [row(btn('wdefault', 'Default message', '👋', ButtonStyle.Success), btn('wcustom', 'Write my own', '✏️', ButtonStyle.Primary), btn('wnone', 'No welcome', '🔕', ButtonStyle.Secondary)), row(back, cancel)] };
+    return { embeds: [head('Welcome message', `What should the bot say when someone joins?\nRight now: ${cur}\nYou can use {user}, {server} and {count} in your own message.`)],
+      components: [row(btn('wdefault', 'Default message', '👋', ButtonStyle.Success), btn('wcustom', 'Write my own', '✏️', ButtonStyle.Primary), btn('wnone', 'No welcome', '🔕', ButtonStyle.Secondary)), nav] };
   }
-  if (w.step === 7) {
-    return { embeds: [head(7, 'Server rules', `Use the ready rules, or write your own (one rule per line).${o.rulesText ? `\nYour rules: ${o.rulesText.split('\n').length} lines` : ''}`)],
-      components: [row(btn('rdefault', 'Ready rules', '📜', ButtonStyle.Success), btn('rcustom', 'Write my own', '✏️', ButtonStyle.Primary)), row(back, cancel)] };
+  if (id === 'rules') {
+    return { embeds: [head('Server rules', `Use the ready rules, or write your own (one rule per line).${o.rulesText ? `\nYour rules: ${o.rulesText.split('\n').length} lines` : ''}`)],
+      components: [row(btn('rdefault', 'Ready rules', '📜', ButtonStyle.Success), btn('rcustom', 'Write my own', '✏️', ButtonStyle.Primary)), nav] };
   }
-  if (w.step === 8) {
-    return { embeds: [head(8, 'How strict for new members?', 'Discord checks new members before they can talk, and filters bad images.\n🟢 **Low:** verified email\n🟡 **Medium:** email + account older than 5 minutes\n🔴 **High:** also in the server for 10 minutes')],
-      components: [row(new StringSelectMenuBuilder().setCustomId('setup:w:safety').setPlaceholder('Choose a level').addOptions(
-        { label: 'Low', value: 'low', emoji: '🟢', description: 'Good for small friend servers', default: o.safety === 'low' },
-        { label: 'Medium', value: 'medium', emoji: '🟡', description: 'Recommended for most servers', default: o.safety === 'medium' },
-        { label: 'High', value: 'high', emoji: '🔴', description: 'Best against raids in big public servers', default: o.safety === 'high' })), row(back, cancel)] };
+  if (id === 'safety') {
+    const lv = [['low', 'Low', '🟢'], ['medium', 'Medium', '🟡'], ['high', 'High', '🔴']];
+    return { embeds: [head('How strict for new members?', 'Discord checks new members before they can talk, and filters bad images.\n🟢 **Low:** verified email\n🟡 **Medium:** email + account older than 5 minutes\n🔴 **High:** also in the server for 10 minutes')],
+      components: [row(...lv.map(([v, l, e]) => btn(`safety:${v}`, l, e, o.safety === v ? ButtonStyle.Success : ButtonStyle.Secondary))), nav] };
   }
-  return { embeds: [head(9, 'What about the channels you already have?', 'Keep them and add the new ones, or start clean.\n⚠️ Starting clean deletes **all** channels and roles and can\'t be undone.')],
-    components: [row(
-      new ButtonBuilder().setCustomId('setup:w:keep').setLabel('Keep my channels').setEmoji('📁').setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId('setup:w:clean').setLabel('Delete everything first').setEmoji('🗑️').setStyle(ButtonStyle.Danger), back, cancel)] };
+  return { embeds: [head('Last one: what about the channels you already have?', 'Keep them and add the new ones, or start clean.\n⚠️ Starting clean deletes **all** channels and roles and can\'t be undone.')],
+    components: [row(btn('keep', 'Keep my channels', '📁', ButtonStyle.Success), btn('clean', 'Delete everything first', '🗑️', ButtonStyle.Danger)), nav] };
 }
 
-// Recommended extras for a template and size
+// Recommended answers for the chosen size
 function recommend(o, guild) {
   const big = o.size !== 'small';
-  for (const f of featureList(guild)) o[f.value] = f.value === 'verification' ? big : f.value === 'forms' ? o.size !== 'small' : true;
+  for (const f of featureList(guild)) o[f.value] = f.value === 'verification' || f.value === 'forms' ? big : true;
   if (o.template === 'store') o.giveaways = true;
+  o.strictAutomod = o.size === 'large';
+  o.safety = { small: 'low', medium: 'medium', large: 'high' }[o.size];
+  o.fun = funList(guild).map(f => f.value).filter(v => (o.size === 'small' ? ['counting', 'qotd', 'birthdays'] : ['counting', 'starboard', 'qotd', 'birthdays', 'goals', 'wordchain']).includes(v));
+  for (const [k, q] of Object.entries(QUESTIONS)) o[k] = q.def(o);
 }
 
-function confirmPayload(opts) {
+function confirmPayload(opts, guild) {
   const t = TEMPLATES[opts.template];
   const yes = (b) => (b ? '✅' : '❌');
+  const has = k => license.has(guild, k);
+  const extra = [
+    has('levels') && `🆙 Level ups: ${{ chat: 'in chat', channel: 'own channel', off: 'off' }[opts.levels]}`,
+    has('economy') && `🪙 Start coins: ${opts.startCoins}`,
+    opts.fun?.length && `🎈 Fun: ${opts.fun.map(v => FUN.find(f => f.value === v).emoji).join(' ')}`,
+    has('tempvoice') && `🔊 Join to Create: ${opts.tempvoice}`,
+    `💤 AFK: ${opts.afk / 60} min`, `🔔 Notify: ${opts.notify}`, `🐢 Slowmode: ${opts.slowmode}s`,
+    has('cleanchat') && `🧼 Swear filter: ${opts.swear === 'off' ? 'off' : `${opts.swear} strikes`}`,
+    has('antiraid') && `🛡️ Raids: ${opts.antiraid}`, has('linkguard') && `🔗 Links: ${opts.linkguard}`,
+    has('chatrevive') && `💬 Revive: ${opts.revive === 'off' ? 'off' : `${opts.revive} min`}`,
+  ].filter(Boolean);
   return {
     content: '',
     embeds: [new EmbedBuilder().setColor(opts.deleteOld ? 0xe74c3c : opts.color).setTitle('🏗️ Ready to build your server!')
@@ -725,9 +861,10 @@ function confirmPayload(opts) {
         `${yes(opts.verification)} Verification · ${yes(opts.selfRoles && t.extraRoles.length > 0)} Self roles · ${yes(opts.tickets)} Tickets`,
         `${yes(opts.giveaways)} Giveaways · ${yes(opts.forms)} Staff form · ${yes(opts.automod)} AutoMod${opts.strictAutomod ? ' (strict)' : ''}`,
         `**Welcome:** ${opts.welcomeMode === 'none' ? 'off' : opts.welcomeText ? 'your message' : 'default'} · **Rules:** ${opts.rulesText ? 'your rules' : 'ready rules'} · **Safety:** ${{ low: '🟢 Low', medium: '🟡 Medium', high: '🔴 High' }[opts.safety] || 'no change'}`,
+        extra.join(' · '),
         `**Existing channels:** ${opts.deleteOld ? '🗑️ delete everything first' : '📁 keep them'}`,
         '',
-        `This creates ${BASE_ROLES.length + t.extraRoles.length} roles and ${t.categories.length} categories.`,
+        `This creates ${BASE_ROLES.length + t.extraRoles.length} roles and ${t.categories.length + (opts.fun?.length || opts.levels === 'channel' ? 1 : 0)} categories.`,
         opts.deleteOld ? '\n⚠️ **All existing channels and roles will be deleted and cannot be restored!**' : '',
       ].join('\n'))],
     components: [new ActionRowBuilder().addComponents(
@@ -737,23 +874,31 @@ function confirmPayload(opts) {
   };
 }
 
+function startWizard(interaction) {
+  const o = { color: 0x5865f2, deleteOld: false, serverName: null, size: 'medium' };
+  recommend(o, interaction.guild);
+  delete o.size;
+  wizards.set(`${interaction.guildId}:${interaction.user.id}`, { i: 0, steps: stepsFor(interaction.guild), at: Date.now(), opts: o });
+}
+
 async function handleWizard(interaction) {
   const key = `${interaction.guildId}:${interaction.user.id}`;
   const w = wizards.get(key);
   if (!w || Date.now() - w.at > 30 * 6e4) return interaction.update({ content: 'This setup expired. Run `/setup` again.', embeds: [], components: [] });
   w.at = Date.now();
   const o = w.opts;
-  const action = interaction.customId.split(':')[2];
-  const next = () => { w.step++; };
+  const [, , action, a1, a2] = interaction.customId.split(':');
+  const next = () => { w.i++; };
 
   if (action === 'template') {
-    o.template = interaction.values[0];
-    if (TEMPLATES[o.template]?.ownerOnly && !(license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild))) return interaction.reply({ flags: MessageFlags.Ephemeral, content: '🔒 Only the bot owner can use that one.' });
-    next();
-  } else if (action === 'size') { o.size = interaction.values[0]; o.strictAutomod = o.size === 'large'; o.safety = o.safety || { small: 'low', medium: 'medium', large: 'high' }[o.size]; recommend(o, interaction.guild); next(); }
-  else if (action === 'features') { for (const f of featureList(interaction.guild)) o[f.value] = interaction.values.includes(f.value); next(); }
+    if (TEMPLATES[interaction.values[0]]?.ownerOnly && !(license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild))) return interaction.reply({ flags: MessageFlags.Ephemeral, content: '🔒 Only the bot owner can use that one.' });
+    o.template = interaction.values[0]; next();
+  } else if (action === 'size') { o.size = a1; recommend(o, interaction.guild); next(); }
+  else if (action === 'features') { for (const f of featureList(interaction.guild)) o[f.value] = interaction.values.includes(f.value); return interaction.deferUpdate(); }
+  else if (action === 'fun') { o.fun = [...interaction.values]; return interaction.deferUpdate(); }
   else if (action === 'next') next();
   else if (action === 'color') { o.color = parseInt(interaction.values[0], 16); next(); }
+  else if (action === 'q') { o[a1] = a2; next(); }
   else if (action === 'keepname') next();
   else if (action === 'setname') {
     return interaction.showModal(new ModalBuilder().setCustomId('setup:w:namemodal').setTitle('Server name').addComponents(new ActionRowBuilder().addComponents(
@@ -769,16 +914,16 @@ async function handleWizard(interaction) {
   else if (action === 'wmodal') { o.welcomeMode = 'custom'; o.welcomeText = interaction.fields.getTextInputValue('text').trim(); next(); }
   else if (action === 'rdefault') { o.rulesText = null; next(); }
   else if (action === 'rmodal') { o.rulesText = interaction.fields.getTextInputValue('text').trim(); next(); }
-  else if (action === 'safety') { o.safety = interaction.values[0]; next(); }
+  else if (action === 'safety') { o.safety = a1; next(); }
   else if (action === 'keep' || action === 'clean') { o.deleteOld = action === 'clean'; next(); }
-  else if (action === 'back') w.step = Math.max(1, w.step - 1 - (w.step === 4 && !featureList(interaction.guild).length ? 1 : 0));
+  else if (action === 'back') w.i = Math.max(0, Math.min(w.i, w.steps.length) - 1);
 
   // Done: hand over to the normal confirm step
-  if (w.step > 9) {
-    w.step = 9;
+  if (w.i >= w.steps.length) {
+    w.i = w.steps.length;
     const opts = { verification: false, selfRoles: false, tickets: false, giveaways: false, forms: false, automod: false, ...o };
     pending.set(key, { opts, at: Date.now() });
-    return interaction.update(confirmPayload(opts));
+    return interaction.update(confirmPayload(opts, interaction.guild));
   }
   return interaction.update({ content: '', ...wizardPage(interaction) });
 }
@@ -829,7 +974,7 @@ async function handleInteraction(interaction) {
       if (!interaction.guild.members.me.permissions.has(P.Administrator)) {
         return interaction.reply({ flags: MessageFlags.Ephemeral, content: '❌ The bot needs **Administrator** to build the server. Re-invite it with that permission.' });
       }
-      wizards.set(`${interaction.guildId}:${interaction.user.id}`, { step: 1, at: Date.now(), opts: { color: 0x5865f2, deleteOld: false, serverName: null } });
+      startWizard(interaction);
       return interaction.reply({ flags: MessageFlags.Ephemeral, ...wizardPage(interaction) });
     }
     if (interaction.customId?.startsWith('setup:w:')) return handleWizard(interaction);

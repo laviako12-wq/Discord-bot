@@ -85,6 +85,9 @@ client.on(Events.GuildMemberAdd, safe(async m => {
   if (on(m.guild, 'welcome') || on(m.guild, 'automod')) handled = await settings.onMemberAdd(m, { welcome: on(m.guild, 'welcome'), logs: on(m.guild, 'automod') });
   if (!handled && on(m.guild, 'builder')) await builder.onMemberAdd(m);
   await runPlugins(m.guild, 'onMemberAdd', m);
+  // Start coins from the setup wizard (only the first time someone joins)
+  const start = store.settings(m.guild.id).startCoins;
+  if (start && on(m.guild, 'economy') && !store.guild(m.guild.id).economy?.users?.[m.id]) economy.addCoins(m.guild.id, m.id, start);
 }));
 client.on(Events.GuildMemberRemove, safe(async m => {
   await runPlugins(m.guild, 'onMemberRemove', m);
@@ -163,7 +166,7 @@ function systemHelp(key) {
 // ---------- Interactions ----------
 const COMMANDS = {
   'ticket-setup': tickets.handleSetup, ticket: tickets.handleCommand, giveaway: giveaways.handleCommand,
-  setup: builder.handleInteraction, 'update-server': builder.handleInteraction, form: forms.handleCommand, settings: settings.handleCommand,
+  config: require('./configcmd').handleCommand, setup: builder.handleInteraction, 'update-server': builder.handleInteraction, form: forms.handleCommand, settings: settings.handleCommand,
   owner: owner.handleCommand, pricing: owner.handleCommand, rolepanel: buttonroles.handleCommand,
   autoresponse: autoresponder.handleCommand, remind: reminders.handleCommand, reminders: reminders.handleCommand,
   shop: shop.handleCommand, rank: levels.handleCommand, levels: levels.handleCommand, levelrole: levels.handleCommand,
@@ -201,7 +204,7 @@ function allowed(interaction) {
   }
   const prefix = interaction.customId.split(':')[0];
   if (prefix === 'lic') return license.isOwnerGuild(guild);
-  if (prefix === 'help') return true;
+  if (prefix === 'help' || prefix === 'cfg') return true;
   const sys = BUTTON_TO_SYSTEM[prefix];
   return !!sys && license.has(guild, sys);
 }
@@ -220,6 +223,7 @@ client.on(Events.InteractionCreate, async interaction => {
     }
     if (interaction.isChatInputCommand()) console.log(`${what} in ${interaction.guild.name} by ${interaction.user.tag}`);
 
+    if (!interaction.isChatInputCommand() && !interaction.isAutocomplete() && interaction.customId?.startsWith('cfg:')) return await require('./configcmd').handle(interaction);
     if (interaction.isChatInputCommand()) {
       if (interaction.commandName === 'help') return await interaction.reply({ embeds: [helpEmbed(interaction.guild)], components: helpMenus(interaction.guild), flags: MessageFlags.Ephemeral });
       const fn = COMMANDS[interaction.commandName];
