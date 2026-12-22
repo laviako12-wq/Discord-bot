@@ -2,937 +2,160 @@
 window.BOT_DATA = {
  "systems": [
   {
-   "key": "builder",
-   "name": "Server Builder",
-   "desc": "Build a full server with one command: roles, categories, channels, permissions, verification and self roles. /update-server re-syncs it later and keeps all data.",
-   "command": "setup",
-   "premium": true,
-   "price": 10
-  },
-  {
    "key": "welcome",
    "name": "Welcome",
    "desc": "Custom welcome and goodbye messages and an auto role for new members.",
-   "command": "settings",
-   "premium": false,
-   "price": 2
+   "command": "settings"
   },
   {
    "key": "buttonroles",
    "name": "Button Roles",
    "desc": "Panels where members pick their own roles with buttons.",
-   "command": "rolepanel",
-   "premium": false,
-   "price": 3
+   "command": "rolepanel"
   },
   {
    "key": "embeds",
    "name": "Embed Builder",
    "desc": "Create and edit good looking embed messages with a form, ping a role, and /say.",
-   "command": "embed",
-   "premium": false,
-   "price": 2
+   "command": "embed"
   },
   {
    "key": "sticky",
    "name": "Sticky Messages",
    "desc": "A message that always stays at the bottom of a channel, great for rules or how to order.",
-   "command": "sticky",
-   "premium": false,
-   "price": 2
+   "command": "sticky"
   },
   {
    "key": "serverstats",
    "name": "Server Stats",
    "desc": "Live counter channels at the top of the server: members, humans, bots, boosts, channels and roles.",
-   "command": "stats",
-   "premium": false,
-   "price": 3
+   "command": "stats"
   },
   {
    "key": "moderation",
    "name": "Moderation",
    "desc": "Warn, timeout, kick, ban, purge, slowmode, lock, with a full mod log.",
-   "command": "mod",
-   "premium": false,
-   "price": 5
+   "command": "mod"
   },
   {
    "key": "automod",
    "name": "AutoMod & Logs",
    "desc": "Blocks invites, links, caps, spam and bad words. Logs deleted/edited messages, joins and leaves.",
-   "command": "settings",
-   "premium": false,
-   "price": 4
+   "command": "settings"
   },
   {
    "key": "tickets",
    "name": "Tickets",
    "desc": "Support tickets with a panel, private channels, claim button and transcripts.",
-   "command": "ticket",
-   "premium": false,
-   "price": 5
+   "command": "ticket"
   },
   {
    "key": "forms",
    "name": "Forms",
    "desc": "Application forms with up to 5 questions, staff review with accept/deny and DM results.",
-   "command": "form",
-   "premium": false,
-   "price": 4
+   "command": "form"
   },
   {
    "key": "staff",
    "name": "Staff Management",
    "desc": "Staff shifts with on duty / break buttons and weekly leaderboard, infractions, promotions and leave of absence requests.",
-   "command": "staff",
-   "premium": false,
-   "price": 5
+   "command": "staff"
   },
   {
    "key": "autoresponder",
    "name": "Auto Responder",
    "desc": "The bot answers automatically when a message contains a trigger word.",
-   "command": "autoresponse",
-   "premium": false,
-   "price": 3
+   "command": "autoresponse"
   },
   {
    "key": "economy",
    "name": "Economy",
    "desc": "Server coins earned by chatting, voice, daily, work and games. Pay, leaderboard, item shop with roles, and paying store orders with coins.",
-   "command": "economy",
-   "premium": false,
-   "price": 6
+   "command": "economy"
   },
   {
    "key": "levels",
    "name": "Levels",
    "desc": "XP for chatting, level up messages, rank, leaderboard and reward roles.",
-   "command": "levels",
-   "premium": false,
-   "price": 5
+   "command": "levels"
   },
   {
    "key": "games",
    "name": "Games",
    "desc": "Rock paper scissors, tic tac toe, trivia, guess the number, slots, 8ball, coinflip and dice.",
-   "command": "games",
-   "premium": false,
-   "price": 4
+   "command": "games"
   },
   {
    "key": "giveaways",
    "name": "Giveaways",
    "desc": "Giveaways with a join button, timer, multiple winners, required role and reroll.",
-   "command": "giveaway",
-   "premium": false,
-   "price": 3
+   "command": "giveaway"
   },
   {
    "key": "counting",
    "name": "Counting",
    "desc": "A counting channel game with records, mistake resets and a top counters list.",
-   "command": "counting",
-   "premium": false,
-   "price": 2
+   "command": "counting"
   },
   {
    "key": "starboard",
    "name": "Starboard",
    "desc": "Messages that get enough ⭐ reactions are reposted to a hall of fame channel.",
-   "command": "starboard",
-   "premium": false,
-   "price": 2
+   "command": "starboard"
   },
   {
    "key": "birthdays",
    "name": "Birthdays",
    "desc": "Members save their birthday. The bot wishes them in a channel and gives a birthday role for the day.",
-   "command": "birthday",
-   "premium": false,
-   "price": 2
+   "command": "birthday"
   },
   {
    "key": "confessions",
    "name": "Confessions",
    "desc": "Anonymous confessions with a button, numbering, cooldown, bans and a private staff log.",
-   "command": "confess",
-   "premium": false,
-   "price": 2
+   "command": "confess"
   },
   {
    "key": "shop",
    "name": "Store & Orders",
    "desc": "Sell products: product panel, buy button, private order channel, payment instructions and paid/cancel buttons.",
-   "command": "shop",
-   "premium": false,
-   "price": 8
+   "command": "shop"
   },
   {
    "key": "erlc",
    "name": "ER:LC Integration",
    "desc": "Connect your ER:LC server with its API key: live status, players, staff, logs feed, mod calls, in-game commands, SSU/SSD and session votes.",
-   "command": "erlc",
-   "premium": false,
-   "price": 8
+   "command": "erlc"
   },
   {
    "key": "tempvoice",
    "name": "Temp Voice",
    "desc": "Join to Create: members get their own voice channel and can rename, lock, hide, limit and kick. Deleted when empty.",
-   "command": "voice",
-   "premium": false,
-   "price": 4
+   "command": "voice"
   },
   {
    "key": "invites",
    "name": "Invite Tracker",
    "desc": "Tracks who invited each member, counts real, left and fake invites, leaderboard and join messages.",
-   "command": "invites",
-   "premium": false,
-   "price": 4
+   "command": "invites"
   },
   {
    "key": "utility",
    "name": "Utility",
    "desc": "Suggestions with voting, polls, announcements, server info and user info.",
-   "command": "utility",
-   "premium": false,
-   "price": 2
+   "command": "utility"
   },
   {
    "key": "reminders",
    "name": "Reminders",
    "desc": "Personal reminders: /remind 2h do homework.",
-   "command": "remind",
-   "premium": false,
-   "price": 2
+   "command": "remind"
   },
   {
    "key": "afk",
    "name": "AFK",
    "desc": "Members set an AFK message. Mentions get an auto reply and it turns off when they come back.",
-   "command": "afk",
-   "premium": false,
-   "price": 1
-  }
- ],
- "templates": [
-  {
-   "key": "gaming",
-   "label": "Gaming",
-   "roles": [
-    "👑 Owner",
-    "🛡️ Admin",
-    "🔨 Moderator",
-    "🤖 Bots",
-    "💎 VIP",
-    "✅ Member",
-    "🔇 Muted",
-    "⛏️ Minecraft",
-    "🎯 Fortnite",
-    "🧱 Roblox",
-    "🔫 Valorant"
-   ],
-   "categories": [
-    {
-     "name": "📌 Info",
-     "channels": [
-      {
-       "name": "✅・verify",
-       "voice": false
-      },
-      {
-       "name": "👋・welcome",
-       "voice": false
-      },
-      {
-       "name": "📜・rules",
-       "voice": false
-      },
-      {
-       "name": "📢・announcements",
-       "voice": false
-      },
-      {
-       "name": "🎁・giveaways",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "💬 Chat",
-     "channels": [
-      {
-       "name": "💬・general",
-       "voice": false
-      },
-      {
-       "name": "😂・memes",
-       "voice": false
-      },
-      {
-       "name": "📸・clips-and-pics",
-       "voice": false
-      },
-      {
-       "name": "💡・suggestions",
-       "voice": false
-      },
-      {
-       "name": "🤖・bot-commands",
-       "voice": false
-      },
-      {
-       "name": "🎲・games",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🎮 Games",
-     "channels": [
-      {
-       "name": "🔎・looking-for-group",
-       "voice": false
-      },
-      {
-       "name": "⛏️・minecraft",
-       "voice": false
-      },
-      {
-       "name": "🎯・fortnite",
-       "voice": false
-      },
-      {
-       "name": "🧱・roblox",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🔊 Voice",
-     "channels": [
-      {
-       "name": "🔊 Lobby",
-       "voice": true
-      },
-      {
-       "name": "🎮 Squad 1",
-       "voice": true
-      },
-      {
-       "name": "🎮 Squad 2",
-       "voice": true
-      },
-      {
-       "name": "🎵 Music",
-       "voice": true
-      },
-      {
-       "name": "💤 AFK",
-       "voice": true
-      }
-     ]
-    },
-    {
-     "name": "🛡️ Staff",
-     "channels": [
-      {
-       "name": "🛡️・staff-chat",
-       "voice": false
-      },
-      {
-       "name": "📋・logs",
-       "voice": false
-      },
-      {
-       "name": "🔊 Staff",
-       "voice": true
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "key": "community",
-   "label": "Community",
-   "roles": [
-    "👑 Owner",
-    "🛡️ Admin",
-    "🔨 Moderator",
-    "🤖 Bots",
-    "💎 VIP",
-    "✅ Member",
-    "🔇 Muted",
-    "🔥 Active",
-    "🎉 Events"
-   ],
-   "categories": [
-    {
-     "name": "📌 Info",
-     "channels": [
-      {
-       "name": "✅・verify",
-       "voice": false
-      },
-      {
-       "name": "👋・welcome",
-       "voice": false
-      },
-      {
-       "name": "📜・rules",
-       "voice": false
-      },
-      {
-       "name": "📢・announcements",
-       "voice": false
-      },
-      {
-       "name": "🎉・events",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "💬 Community",
-     "channels": [
-      {
-       "name": "💬・general",
-       "voice": false
-      },
-      {
-       "name": "🙋・introductions",
-       "voice": false
-      },
-      {
-       "name": "💡・suggestions",
-       "voice": false
-      },
-      {
-       "name": "📸・media",
-       "voice": false
-      },
-      {
-       "name": "🎲・games",
-       "voice": false
-      },
-      {
-       "name": "🤖・bot-commands",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🔊 Voice",
-     "channels": [
-      {
-       "name": "🔊 Lobby",
-       "voice": true
-      },
-      {
-       "name": "☕ Hangout",
-       "voice": true
-      },
-      {
-       "name": "🎵 Music",
-       "voice": true
-      },
-      {
-       "name": "💤 AFK",
-       "voice": true
-      }
-     ]
-    },
-    {
-     "name": "🛡️ Staff",
-     "channels": [
-      {
-       "name": "🛡️・staff-chat",
-       "voice": false
-      },
-      {
-       "name": "📋・logs",
-       "voice": false
-      },
-      {
-       "name": "🔊 Staff",
-       "voice": true
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "key": "study",
-   "label": "Study",
-   "roles": [
-    "👑 Owner",
-    "🛡️ Admin",
-    "🔨 Moderator",
-    "🤖 Bots",
-    "💎 VIP",
-    "✅ Member",
-    "🔇 Muted",
-    "📐 Math",
-    "🇬🇧 English",
-    "🔬 Science"
-   ],
-   "categories": [
-    {
-     "name": "📌 Info",
-     "channels": [
-      {
-       "name": "✅・verify",
-       "voice": false
-      },
-      {
-       "name": "👋・welcome",
-       "voice": false
-      },
-      {
-       "name": "📜・rules",
-       "voice": false
-      },
-      {
-       "name": "📢・announcements",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "📚 Study",
-     "channels": [
-      {
-       "name": "💬・general",
-       "voice": false
-      },
-      {
-       "name": "❓・questions",
-       "voice": false
-      },
-      {
-       "name": "📐・math",
-       "voice": false
-      },
-      {
-       "name": "🇬🇧・english",
-       "voice": false
-      },
-      {
-       "name": "🔬・science",
-       "voice": false
-      },
-      {
-       "name": "📎・notes",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🔊 Study Rooms",
-     "channels": [
-      {
-       "name": "📖 Study Room 1",
-       "voice": true
-      },
-      {
-       "name": "📖 Study Room 2",
-       "voice": true
-      },
-      {
-       "name": "🤫 Quiet",
-       "voice": true
-      }
-     ]
-    },
-    {
-     "name": "🛡️ Staff",
-     "channels": [
-      {
-       "name": "🛡️・staff-chat",
-       "voice": false
-      },
-      {
-       "name": "📋・logs",
-       "voice": false
-      },
-      {
-       "name": "🔊 Staff",
-       "voice": true
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "key": "store",
-   "label": "Store",
-   "roles": [
-    "👑 Owner",
-    "🛡️ Admin",
-    "🔨 Moderator",
-    "🤖 Bots",
-    "💎 VIP",
-    "✅ Member",
-    "🔇 Muted",
-    "🛍️ Customer",
-    "🔔 Store News"
-   ],
-   "categories": [
-    {
-     "name": "📌 Info",
-     "channels": [
-      {
-       "name": "✅・verify",
-       "voice": false
-      },
-      {
-       "name": "👋・welcome",
-       "voice": false
-      },
-      {
-       "name": "📜・rules",
-       "voice": false
-      },
-      {
-       "name": "📢・announcements",
-       "voice": false
-      },
-      {
-       "name": "❓・faq",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🛒 Store",
-     "channels": [
-      {
-       "name": "💰・pricing",
-       "voice": false
-      },
-      {
-       "name": "🛒・shop",
-       "voice": false
-      },
-      {
-       "name": "🪙・earn-coins",
-       "voice": false
-      },
-      {
-       "name": "🖼️・showcase",
-       "voice": false
-      },
-      {
-       "name": "⭐・reviews",
-       "voice": false
-      },
-      {
-       "name": "🎁・giveaways",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "💬 Community",
-     "channels": [
-      {
-       "name": "💬・general",
-       "voice": false
-      },
-      {
-       "name": "💡・suggestions",
-       "voice": false
-      },
-      {
-       "name": "🤖・bot-commands",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🔊 Voice",
-     "channels": [
-      {
-       "name": "🔊 Lobby",
-       "voice": true
-      },
-      {
-       "name": "📞 Support",
-       "voice": true
-      }
-     ]
-    },
-    {
-     "name": "🛡️ Staff",
-     "channels": [
-      {
-       "name": "🛡️・staff-chat",
-       "voice": false
-      },
-      {
-       "name": "📦・orders",
-       "voice": false
-      },
-      {
-       "name": "📋・logs",
-       "voice": false
-      },
-      {
-       "name": "🔊 Staff",
-       "voice": true
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "key": "erlc",
-   "label": "ER:LC Roleplay",
-   "roles": [
-    "👑 Owner",
-    "🛡️ Admin",
-    "🔨 Moderator",
-    "🤖 Bots",
-    "💎 VIP",
-    "✅ Member",
-    "🔇 Muted",
-    "🔔 Session Ping",
-    "🚓 Police",
-    "⭐ Sheriff",
-    "🚒 Fire & EMS",
-    "🚧 DOT",
-    "🧑 Civilian"
-   ],
-   "categories": [
-    {
-     "name": "📌 Info",
-     "channels": [
-      {
-       "name": "✅・verify",
-       "voice": false
-      },
-      {
-       "name": "👋・welcome",
-       "voice": false
-      },
-      {
-       "name": "📜・rules",
-       "voice": false
-      },
-      {
-       "name": "📢・announcements",
-       "voice": false
-      },
-      {
-       "name": "🎮・server-status",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🚓 Sessions",
-     "channels": [
-      {
-       "name": "📅・sessions",
-       "voice": false
-      },
-      {
-       "name": "📸・roleplay-media",
-       "voice": false
-      },
-      {
-       "name": "🎁・giveaways",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🚔 Departments",
-     "channels": [
-      {
-       "name": "🚓・police",
-       "voice": false
-      },
-      {
-       "name": "⭐・sheriff",
-       "voice": false
-      },
-      {
-       "name": "🚒・fire-ems",
-       "voice": false
-      },
-      {
-       "name": "🚧・dot",
-       "voice": false
-      },
-      {
-       "name": "🧑・civilian",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "💬 Community",
-     "channels": [
-      {
-       "name": "💬・general",
-       "voice": false
-      },
-      {
-       "name": "💡・suggestions",
-       "voice": false
-      },
-      {
-       "name": "🤖・bot-commands",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🔊 Voice",
-     "channels": [
-      {
-       "name": "🔊 Lobby",
-       "voice": true
-      },
-      {
-       "name": "📻 Dispatch",
-       "voice": true
-      },
-      {
-       "name": "🚓 Patrol 1",
-       "voice": true
-      },
-      {
-       "name": "🚓 Patrol 2",
-       "voice": true
-      },
-      {
-       "name": "🚒 Fire & EMS",
-       "voice": true
-      }
-     ]
-    },
-    {
-     "name": "🛡️ Staff",
-     "channels": [
-      {
-       "name": "🛡️・staff-chat",
-       "voice": false
-      },
-      {
-       "name": "⏱️・shifts",
-       "voice": false
-      },
-      {
-       "name": "🎮・game-logs",
-       "voice": false
-      },
-      {
-       "name": "⚠️・infractions",
-       "voice": false
-      },
-      {
-       "name": "📈・promotions",
-       "voice": false
-      },
-      {
-       "name": "🏖️・leave-requests",
-       "voice": false
-      },
-      {
-       "name": "📋・logs",
-       "voice": false
-      },
-      {
-       "name": "🔊 Staff",
-       "voice": true
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "key": "basic",
-   "label": "Basic",
-   "roles": [
-    "👑 Owner",
-    "🛡️ Admin",
-    "🔨 Moderator",
-    "🤖 Bots",
-    "💎 VIP",
-    "✅ Member",
-    "🔇 Muted"
-   ],
-   "categories": [
-    {
-     "name": "📌 Info",
-     "channels": [
-      {
-       "name": "✅・verify",
-       "voice": false
-      },
-      {
-       "name": "👋・welcome",
-       "voice": false
-      },
-      {
-       "name": "📜・rules",
-       "voice": false
-      },
-      {
-       "name": "📢・announcements",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "💬 Chat",
-     "channels": [
-      {
-       "name": "💬・general",
-       "voice": false
-      },
-      {
-       "name": "🤖・bot-commands",
-       "voice": false
-      }
-     ]
-    },
-    {
-     "name": "🔊 Voice",
-     "channels": [
-      {
-       "name": "🔊 General",
-       "voice": true
-      },
-      {
-       "name": "💤 AFK",
-       "voice": true
-      }
-     ]
-    },
-    {
-     "name": "🛡️ Staff",
-     "channels": [
-      {
-       "name": "🛡️・staff-chat",
-       "voice": false
-      },
-      {
-       "name": "📋・logs",
-       "voice": false
-      },
-      {
-       "name": "🔊 Staff",
-       "voice": true
-      }
-     ]
-    }
-   ]
+   "command": "afk"
   }
  ]
 };

@@ -1,3 +1,5 @@
+ul{margin:0 0 22px;padding:0;list-style:none}
+li{padding:8px 0;border-top:1px solid var(--line)}
 nav{border-bottom:1px solid var(--line)}
 #user{margin-inline-start:auto;display:flex;align-items:center;gap:14px}
 #user b{font-weight:500;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -86,7 +88,5 @@ a.server:hover{background:var(--raise)}
 #toast{position:fixed;inset-inline:0;bottom:22px;z-index:9;display:grid;justify-items:center;pointer-events:none}
 #toast span{background:#f1f0ee;color:#20151a;font-weight:500;border-radius:10px;padding:12px 20px;max-width:min(92vw,460px)}
 #toast span.bad{background:#b8303a;color:#fff}
-.own{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.own:first-child{border:0}.own .switch{grid-column:4}
-.box .own input[type=number]{flex:none;width:110px}
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}}
-@media(max-width:640px){#user b{display:none}.cards,.set,.servers{grid-template-columns:minmax(0,1fr)}.box{padding-inline:16px}.own{grid-template-columns:40px minmax(0,1fr) auto}.box .own input[type=number]{grid-column:2;grid-row:2;width:100%}.own .switch{grid-column:3;grid-row:1}}
+@media(max-width:640px){#user b{display:none}.cards,.set,.servers{grid-template-columns:minmax(0,1fr)}.box{padding-inline:16px}}

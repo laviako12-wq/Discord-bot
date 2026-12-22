@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Discord bot site</title>
-<meta name="description" content="A free Discord bot: tickets, giveaways, levels, an economy, ER:LC and moderation, with a dashboard in your browser. Only the server builder is paid.">
+<meta name="description" content="A free Discord bot: tickets, giveaways, levels, an economy, ER:LC and moderation, with a dashboard in your browser. Everything is free.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -46,7 +46,6 @@
   <a class="brand" href="#top"><svg aria-hidden="true"><use href="#bot"/></svg><span data-name></span></a>
   <a class="nl" href="#commands">Systems</a>
   <a class="nl" href="#features">Examples</a>
-  <a class="nl" href="#premium">Pricing</a>
   <a class="nl" href="#faq">Questions</a>
   <a class="nl" href="dashboard.html">Dashboard</a>
   <a class="btn small" data-link="botInvite" hidden>Add to Discord</a>
@@ -56,9 +55,9 @@
   <div class="wrap split">
     <div class="pitch">
       <h1>One bot for your whole server</h1>
-      <p>Tickets, giveaways, levels, an economy, ER:LC and moderation, all free and managed from your browser. Only the server builder is paid.</p>
+      <p>Tickets, giveaways, levels, an economy, ER:LC and moderation, all free and managed from your browser.</p>
       <p class="acts"><a class="btn" data-link="botInvite" hidden>Add to Discord</a><a class="btn alt" href="dashboard.html">Open the dashboard</a></p>
-      <dl><div><dt>To start</dt><dd>$0</dd></div><div><dt>Command per system</dt><dd>1</dd></div><div><dt>Server templates</dt><dd id="ntpl"></dd></div></dl>
+      <dl><div><dt>Systems</dt><dd id="nsys"></dd></div><div><dt>Command per system</dt><dd>1</dd></div><div><dt>Price</dt><dd>$0</dd></div></dl>
     </div>
     <svg class="mascot" role="img" aria-label="Robot mascot"><use href="#full"/></svg>
   </div>
@@ -102,13 +101,6 @@
   </section>
 
   <section class="row">
-    <div><span class="tag" data-price></span><h2>A finished server in minutes</h2>
-      <p>Type /setup, answer a few questions, and the bot creates the roles, channels and permissions. Pick a template to see what you get.</p>
-      <div class="chips" id="tabs"></div><p class="count" id="count" aria-live="polite"></p></div>
-    <div class="win tall"><div class="bar">/setup</div><div class="cols"><div id="channels" tabindex="0" role="region" aria-label="Channels"></div><div id="roles" tabindex="0" role="region" aria-label="Roles"></div></div></div>
-  </section>
-
-  <section class="row flip">
     <div><h2>Your ER:LC server, live in Discord</h2>
       <p>Connect with your server key to get a live status, game logs, session votes and staff shifts. You can run in-game commands from Discord too.</p></div>
     <div class="win"><div class="bar"># server-status</div><div class="chat">
@@ -120,23 +112,15 @@
   <p class="dim note">The names and numbers in the pictures are examples.</p>
 </div>
 
-<section id="premium" class="wrap">
-  <h2>Free, except one system</h2>
-  <div class="plans">
-    <div class="plan"><h3>Free</h3><p>Works right after you add the bot</p><ul id="free"></ul></div>
-    <div class="plan pro"><h3>Server Builder</h3><p data-price></p><ul id="pro"></ul><a class="btn" data-link="discordInvite" hidden>Get Server Builder</a></div>
-  </div>
-</section>
-
 <section class="wrap" id="faq">
   <h2>Questions</h2>
-  <details open><summary>Does it work on a server I already have?</summary><p>Yes. Add the bot and the free systems work right away. Then set them up in the dashboard or in Discord.</p></details>
+  <details open><summary>Does it work on a server I already have?</summary><p>Yes. Add the bot and every system works right away. Then set them up in the dashboard or in Discord.</p></details>
   <details><summary>What do I need for ER:LC?</summary><p>A private ER:LC server with the API Pack. Type /erlc, choose Connect and paste your server key.</p></details>
   <details><summary>Which language does the bot speak?</summary><p>The bot's menus and messages are in English. You can write your own welcome messages, rules and forms in any language.</p></details>
 </section>
 <section class="wrap"><div class="cta">
   <svg class="mascot" aria-hidden="true"><use href="#full"/></svg>
-  <div><h2>Add the bot to your server</h2><p>The free systems work right away.</p></div>
+  <div><h2>Add the bot to your server</h2><p>Every system is free and works right away.</p></div>
   <a class="btn" data-link="botInvite" hidden>Add to Discord</a>
 </div></section>
 </main>
