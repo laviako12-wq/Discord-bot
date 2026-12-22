@@ -24,6 +24,8 @@
     if (/^https:\/\//.test(url)) { el.href = url; el.hidden = false; }
   });
 
+  $('#ntpl').textContent = templates.length;
+
   function drawTemplate() {
     $('#tabs').innerHTML = templates.map(t => `<button type="button" data-k="${t.key}" aria-pressed="${t === template}">${esc(lang === 'he' ? TEMPLATE_HE[t.key] : t.label)}</button>`).join('');
     let i = 0;
@@ -44,7 +46,7 @@
     const q = $('#q').value.trim().toLowerCase();
     const shown = systems.filter(s => (filter === 'all' || (filter === 'premium' ? s.premium : GROUPS[filter].keys.includes(s.key)))
       && `/${s.command} ${s.name} ${s.en} ${HE[s.key]}`.toLowerCase().includes(q));
-    $('#list').innerHTML = shown.map(s => `<article class="sys"><div><b>/${esc(s.command)}</b>${s.premium ? `<span class="tag">Premium $${s.price}</span>` : ''}</div><h3><bdi>${esc(s.name)}</bdi></h3><p>${esc(desc(s))}</p></article>`).join('');
+    $('#list').innerHTML = shown.map(s => `<article class="sys"><svg viewBox="0 0 24 24" aria-hidden="true">${window.ICONS[s.key] || '<circle cx="12" cy="12" r="4"/>'}</svg><div><h3><bdi>${esc(s.name)}</bdi><code>/${esc(s.command)}</code>${s.premium ? `<span class="tag">Premium $${s.price}</span>` : ''}</h3><p>${esc(desc(s))}</p></div></article>`).join('');
     $('#none').textContent = shown.length ? '' : TEXT[lang].none;
   }
 
@@ -88,13 +90,6 @@
     $(`#filters [data-k="${filter}"]`).focus();
   };
   $('#q').oninput = drawList;
-  $('#enter').onclick = () => {
-    const joined = $('#joined').hidden;
-    $('#joined').hidden = !joined;
-    $('#enter').setAttribute('aria-pressed', joined);
-    $('#entries').textContent = joined ? 49 : 48;
-  };
-
   let saved = null;
   try { saved = localStorage.getItem('lang'); } catch { /* storage blocked */ }
   setLang(saved === 'en' || saved === 'he' ? saved : /^(he|iw)/i.test(navigator.language) ? 'he' : 'en');
