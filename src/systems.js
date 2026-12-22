@@ -18,7 +18,14 @@ const SYSTEMS = {
 };
 for (const p of require('./plugins')) SYSTEMS[p.key] = p.system;
 
+// Free for every server that adds the bot. Everything else is Premium and needs a license from /owner panel.
+const FREE = ['tickets', 'giveaways', 'moderation', 'automod', 'welcome', 'utility', 'games', 'levels', 'buttonroles', 'autoresponder', 'reminders',
+  'starboard', 'counting', 'birthdays', 'afk', 'sticky', 'embeds', 'tags', 'reputation', 'reactionroles', 'wordchain', 'highlight', 'qotd',
+  'chatrevive', 'autoslowmode', 'streaks'];
+for (const [key, s] of Object.entries(SYSTEMS)) s.premium = !FREE.includes(key);
+
 const KEYS = Object.keys(SYSTEMS);
+const PREMIUM_KEYS = KEYS.filter(k => SYSTEMS[k].premium);
 const CORE_COMMANDS = ['help', 'settings', 'config']; // every licensed server gets these
 const OWNER_COMMANDS = ['owner', 'pricing']; // only in servers owned by the bot owner
 
@@ -39,4 +46,4 @@ for (const [key, s] of Object.entries(SYSTEMS)) {
 // The one command per system that opens its menu
 for (const [key, s] of Object.entries(SYSTEMS)) if (s.commands.length) COMMAND_TO_SYSTEM[menuName(key)] = key;
 
-module.exports = { SYSTEMS, KEYS, CORE_COMMANDS, OWNER_COMMANDS, COMMAND_TO_SYSTEM, BUTTON_TO_SYSTEM, MENU_NAMES, menuName };
+module.exports = { SYSTEMS, KEYS, FREE, PREMIUM_KEYS, CORE_COMMANDS, OWNER_COMMANDS, COMMAND_TO_SYSTEM, BUTTON_TO_SYSTEM, MENU_NAMES, menuName };

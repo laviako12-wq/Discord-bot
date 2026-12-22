@@ -37,12 +37,13 @@ const fmt = n => `${license.currency()}${Number(n).toLocaleString('en-US')}`;
 
 // Price list as embeds. Many systems are split over several embeds (Discord: 4096 chars each, 6000 per message).
 function priceListEmbeds() {
-  const total = KEYS.reduce((a, k) => a + license.price(k), 0);
-  const short = KEYS.length > 25;
-  const lines = KEYS.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${fmt(license.price(k))}${short ? `\n${SYSTEMS[k].desc.length > 70 ? `${SYSTEMS[k].desc.slice(0, 67)}...` : SYSTEMS[k].desc}` : `\n${SYSTEMS[k].desc}`}`);
-  const bundle = `📦 **All ${KEYS.length} systems bundle:** ~~${fmt(total)}~~ **${fmt(license.price('bundle') || Math.round(total * 0.6))}**`;
+  const PK = require('./systems').PREMIUM_KEYS;
+  const total = PK.reduce((a, k) => a + license.price(k), 0);
+  const short = PK.length > 25;
+  const lines = PK.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}** · ${fmt(license.price(k))}${short ? `\n${SYSTEMS[k].desc.length > 70 ? `${SYSTEMS[k].desc.slice(0, 67)}...` : SYSTEMS[k].desc}` : `\n${SYSTEMS[k].desc}`}`);
+  const bundle = `📦 **All ${PK.length} Premium systems bundle:** ~~${fmt(total)}~~ **${fmt(license.price('bundle') || Math.round(total * 0.6))}**`;
   const chunks = [];
-  let cur = 'Buy only the systems you need. Every system includes setup help and updates.\n';
+  let cur = `🆓 **${KEYS.length - PK.length} systems are free** for every server (tickets, giveaways, moderation, levels, games and more).\n💎 **Premium:** buy only the systems you need. Every system includes setup help and updates.\n`;
   for (const l of lines) {
     if (cur.length + l.length + 2 > 2700) { chunks.push(cur); cur = ''; }
     cur += `\n${l}\n`;
@@ -50,7 +51,7 @@ function priceListEmbeds() {
   chunks.push(`${cur}\n${bundle}`);
   return chunks.map((text, n) => {
     const e = new EmbedBuilder().setColor(0xf1c40f).setDescription(text.trim());
-    if (n === 0) e.setTitle('💰 Price List');
+    if (n === 0) e.setTitle('💎 Premium Price List');
     if (n === chunks.length - 1) e.setFooter({ text: 'To buy, open an order in the shop channel or open a ticket.' });
     return e;
   });

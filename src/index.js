@@ -221,7 +221,7 @@ client.on(Events.InteractionCreate, async interaction => {
       console.log(`Blocked ${what} in ${interaction.guild?.name} (${interaction.guildId}) by ${interaction.user.tag}: system not active`);
       // Unlicensed servers get nothing. Licensed servers get a short note (usually an old command Discord still shows).
       if (license.isLicensed(interaction.guild) && interaction.isRepliable() && !interaction.isAutocomplete()) {
-        await interaction.reply({ content: 'This system is not active in this server. If you just got access, press Ctrl+R to refresh Discord.', flags: MessageFlags.Ephemeral }).catch(() => {});
+        await interaction.reply({ content: '💎 This is a **Premium** system and it is not active in this server. Ask the server owner to get it. If you just got access, press Ctrl+R.', flags: MessageFlags.Ephemeral }).catch(() => {});
       }
       return;
     }

@@ -115,3 +115,6 @@ The bot calls the official PRC API (`https://api.erlc.gg/v2`) once a minute per 
 
 ## One command per system
 Every system has one slash command that opens a menu (for example `/giveaway` → Start, End, Reroll, List). Picking an action runs it, or opens a form with member, channel and role pickers for what it needs. Members only see the actions they have permission for. Under the hood each action calls the old command handler (`src/menus.js`), so the old subcommand definitions are still the source of every action. This keeps the bot at about 55 commands per server instead of 99.
+
+## Free and Premium
+Every server that adds the bot gets the free systems right away (the `FREE` list in `src/systems.js`, 26 systems). Every other system has `premium: true` and needs a license from `/owner panel`. `license.enabledSystems()` returns the free systems plus the bought ones.

@@ -29,12 +29,16 @@ function get(guildId) {
   return l;
 }
 
+// Free systems for everyone, plus the Premium systems this server bought
 function enabledSystems(guild) {
-  return get(guild.id)?.systems || [];
+  const bought = get(guild.id)?.systems || [];
+  return [...new Set([...sysmod().FREE, ...bought])];
 }
 
 const has = (guild, system) => enabledSystems(guild).includes(system);
-const isLicensed = guild => isOwnerGuild(guild) || !!get(guild.id);
+// Every server can use the bot now (free systems). Premium is checked per system with has().
+const isLicensed = guild => !!guild;
+const isPremium = guild => !!get(guild.id);
 
 function parseSystems(text) {
   if (!text || text.trim().toLowerCase() === 'all') return { systems: [...sysmod().KEYS], bad: [] };
@@ -102,6 +106,6 @@ function currency() { return store.db.currency || '$'; }
 function setCurrency(c) { store.db.currency = c; store.save(); }
 
 module.exports = { set,
-  loadOwners, isOwner, isOwnerGuild, licenses, get, enabledSystems, has, isLicensed,
+  loadOwners, isOwner, isOwnerGuild, licenses, get, enabledSystems, has, isLicensed, isPremium,
   parseSystems, add, removeSystems, revoke, price, setPrice, currency, setCurrency,
 };
