@@ -92,6 +92,12 @@ async function room(key, name, hidden, intro) {
     }).catch(e => (console.error(`Room ${name} create failed:`, e.message), null));
     if (!ch) return null;
     if (intro) await ch.send(intro()).catch(() => {});
+  } else if (intro) {
+    // Keep the room's first message up to date after an update
+    const msgs = await ch.messages.fetch({ limit: 50 }).catch(() => null);
+    const first = msgs?.filter(m => m.author.id === client.user.id && m.embeds.length).last();
+    const want = intro();
+    if (first && first.embeds[0]?.description !== want.embeds[0].data.description) await first.edit(want).catch(e => console.error(`Room ${name} intro update failed:`, e.message));
   }
   data().channels[key] = ch.id; store.save();
   return ch;
