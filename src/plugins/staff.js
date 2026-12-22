@@ -174,7 +174,7 @@ async function handleCommand(interaction) {
       const m = await guild.members.fetch(user.id).catch(() => null);
       if (m && c.staffRoleId) await m.roles.remove(c.staffRoleId).catch(() => {});
     }
-    return interaction.reply({ flags: E, content: `✅ Infraction #${inf.id} given to ${user}.${c.infractionsChannelId ? '' : ' Tip: set a channel with `/staff config`.'}` });
+    return interaction.reply({ flags: E, content: `✅ Infraction #${inf.id} given to ${user}.${c.infractionsChannelId ? '' : ' Tip: set a channel with `/staff` → **Config**.'}` });
   }
 
   if (name === 'infractions') {
@@ -222,7 +222,7 @@ async function handleCommand(interaction) {
     }
     const ms = parseDuration(interaction.options.getString('length').replace(/(\d+)w/g, (_, n) => `${n * 7}d`));
     if (!ms || ms > 180 * 864e5) return interaction.reply({ flags: E, content: 'Invalid length. Examples: 3d, 2w, 12h (max 180 days).' });
-    if (!c.loaChannelId) return interaction.reply({ flags: E, content: 'LOA requests are not set up. Ask an admin to run `/staff config loa_channel`.' });
+    if (!c.loaChannelId) return interaction.reply({ flags: E, content: 'LOA requests are not set up. Ask an admin to run `/staff` → **Config**.' });
     const l = { id: c.nextId++, userId: interaction.user.id, reason: interaction.options.getString('reason'), ms, status: 'pending', at: Date.now() };
     c.loas.push(l); store.save();
     await logTo(guild, c.loaChannelId, {
@@ -244,7 +244,7 @@ async function endLoa(guild, c, l, why) {
 }
 
 const panelEmbed = () => new EmbedBuilder().setColor(0x5865f2).setTitle('⏱️ Staff Shifts')
-  .setDescription('🟢 **Start shift** when you begin moderating\n🟡 **Break** to pause (press again to come back)\n🔴 **End shift** when you are done\n⏱️ **My time** to see your hours\n\nShift time is tracked weekly. See the top staff with `/shift leaderboard`.');
+  .setDescription('🟢 **Start shift** when you begin moderating\n🟡 **Break** to pause (press again to come back)\n🔴 **End shift** when you are done\n⏱️ **My time** to see your hours\n\nShift time is tracked weekly. See the top staff with `/staff` → **Leaderboard**.');
 
 async function handleButton(interaction) {
   const [, action, answer, id] = interaction.customId.split(':');

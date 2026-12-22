@@ -62,11 +62,11 @@ async function handleCommand(interaction) {
       reviewChannelId: interaction.options.getChannel('review_channel').id,
       acceptRoleId: interaction.options.getRole('accept_role')?.id || null,
     });
-    return interaction.reply({ flags: E, content: `✅ Form **${name}** created with ${questions.length} questions. Now post it with \`/form panel name:${name}\`` });
+    return interaction.reply({ flags: E, content: `✅ Form **${name}** created with ${questions.length} questions. Now post it with \`/form\` → **Panel**` });
   }
   if (sub === 'list') {
     const names = Object.keys(all);
-    if (!names.length) return interaction.reply({ flags: E, content: 'No forms yet. Create one with `/form create`' });
+    if (!names.length) return interaction.reply({ flags: E, content: 'No forms yet. Create one with `/form` → **Create**' });
     return interaction.reply({ flags: E, content: names.map(n => `• **${n}**: ${all[n].title} (${all[n].questions.length} questions) → <#${all[n].reviewChannelId}>`).join('\n') });
   }
   const name = interaction.options.getString('name');

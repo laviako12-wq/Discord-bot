@@ -42,7 +42,7 @@ async function handleCommand(i) {
   if (sub === 'bag') {
     const u = i.options.getUser('user') || i.user, d = data(i.guildId, u.id);
     const lines = FISH.filter(f => d.bag[f.id]).map(f => `${f.emoji} ${f.name} × **${d.bag[f.id]}** (${f.price} each)`);
-    return i.reply({ flags: E, content: `🎒 **${u.username}'s bag** · ${d.caught} caught in total\n${lines.join('\n') || 'Empty. Use `/fish cast`.'}` });
+    return i.reply({ flags: E, content: `🎒 **${u.username}'s bag** · ${d.caught} caught in total\n${lines.join('\n') || 'Empty. Use `/fish` → **Cast**.'}` });
   }
   const d = data(i.guildId, i.user.id);
   if (sub === 'sell') {

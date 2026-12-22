@@ -88,7 +88,7 @@ async function restrict(member, why) {
   await member.roles.add(role, why).catch(() => {});
   c.restricted[member.id] = { at: Date.now(), why };
   store.save();
-  await member.send(`⚠️ **${member.guild.name}:** you got the **Restricted** role because of: ${why}.\nYou can still read and chat, but you can't react, send files, links, join voice, make threads or change your nickname until the staff review it.\nTo explain yourself, use \`/appeal\` in the server.`).catch(() => {});
+  await member.send(`⚠️ **${member.guild.name}:** you got the **Restricted** role because of: ${why}.\nYou can still read and chat, but you can't react, send files, links, join voice, make threads or change your nickname until the staff review it.\nTo explain yourself, use \`/cleanchat\` → **Appeal** in the server.`).catch(() => {});
   await reviewCard(member, why);
 }
 

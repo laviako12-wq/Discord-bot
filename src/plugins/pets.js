@@ -47,22 +47,22 @@ async function handleCommand(i) {
   const all = pets(i.guildId), sub = i.options.getSubcommand();
   if (sub === 'leaderboard') {
     const top = Object.entries(all).sort((a, b) => b[1].level - a[1].level || b[1].xp - a[1].xp).slice(0, 10);
-    return i.reply({ embeds: [new EmbedBuilder().setColor(0xff9ff3).setTitle('🏆 Top pets').setDescription(top.map(([u, p], k) => `**${k + 1}.** ${TYPES[p.type]} **${p.name}** · lvl ${p.level} · <@${u}>`).join('\n') || 'No pets yet. `/pet adopt`')], allowedMentions: { parse: [] } });
+    return i.reply({ embeds: [new EmbedBuilder().setColor(0xff9ff3).setTitle('🏆 Top pets').setDescription(top.map(([u, p], k) => `**${k + 1}.** ${TYPES[p.type]} **${p.name}** · lvl ${p.level} · <@${u}>`).join('\n') || 'No pets yet. `/pet` → **Adopt**')], allowedMentions: { parse: [] } });
   }
   if (sub === 'view') {
     const u = i.options.getUser('user') || i.user, p = all[u.id];
-    if (!p) return i.reply({ flags: E, content: `${u.id === i.user.id ? 'You have' : `${u.username} has`} no pet. Adopt one with \`/pet adopt\`.` });
+    if (!p) return i.reply({ flags: E, content: `${u.id === i.user.id ? 'You have' : `${u.username} has`} no pet. Adopt one with \`/pet\` → **Adopt**.` });
     decay(p); store.save();
     return i.reply({ embeds: [card(p, u)] });
   }
   if (sub === 'adopt') {
-    if (all[i.user.id]) return i.reply({ flags: E, content: `You already have ${all[i.user.id].name}. Use \`/pet release\` first.` });
+    if (all[i.user.id]) return i.reply({ flags: E, content: `You already have ${all[i.user.id].name}. Use \`/pet\` → **Release** first.` });
     all[i.user.id] = { type: i.options.getString('type'), name: i.options.getString('name'), level: 1, xp: 0, food: 80, fun: 80, updated: Date.now(), last: {} };
     store.save();
     return i.reply({ content: `🎉 You adopted ${TYPES[all[i.user.id].type]} **${all[i.user.id].name}**! Feed it and play with it every few hours.` });
   }
   const p = all[i.user.id];
-  if (!p) return i.reply({ flags: E, content: 'You have no pet. Adopt one with `/pet adopt`.' });
+  if (!p) return i.reply({ flags: E, content: 'You have no pet. Adopt one with `/pet` → **Adopt**.' });
   if (sub === 'release') { delete all[i.user.id]; store.save(); return i.reply({ content: `👋 ${p.name} went to live on a farm. Goodbye!` }); }
   decay(p);
   const wait = (p.last[sub] || 0) + 30 * 6e4 - Date.now();

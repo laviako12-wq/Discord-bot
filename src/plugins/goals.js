@@ -41,7 +41,7 @@ const commands = [
 
 async function handleCommand(i) {
   const d = data(i.guildId), sub = i.options.getSubcommand();
-  if (sub === 'list') return i.reply({ flags: E, content: Object.values(d.list).map(g => `**#${g.id}** ${g.title} · ${current(i.guild, g)}/${g.target} ${g.type}${g.done ? ' ✅' : ''} · <#${g.channelId}>`).join('\n') || 'No goals. Make one with `/goal create`.' });
+  if (sub === 'list') return i.reply({ flags: E, content: Object.values(d.list).map(g => `**#${g.id}** ${g.title} · ${current(i.guild, g)}/${g.target} ${g.type}${g.done ? ' ✅' : ''} · <#${g.channelId}>`).join('\n') || 'No goals. Make one with `/goal` → **Create**.' });
   if (sub === 'delete') {
     const g = d.list[i.options.getInteger('id')];
     if (!g) return i.reply({ flags: E, content: 'No goal with that number.' });

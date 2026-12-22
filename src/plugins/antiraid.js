@@ -37,7 +37,7 @@ async function handleCommand(i) {
   if (sub === 'lockdown' || sub === 'unlock') {
     await i.deferReply({ flags: E });
     const n = await lockdown(i.guild, sub === 'lockdown', i.user.tag);
-    return i.editReply(sub === 'lockdown' ? `🔒 Locked ${n} channels. Use \`/antiraid unlock\` when it is safe.` : `🔓 Unlocked ${n} channels.`);
+    return i.editReply(sub === 'lockdown' ? `🔒 Locked ${n} channels. Use \`/antiraid\` → **Unlock** when it is safe.` : `🔓 Unlocked ${n} channels.`);
   }
   if (sub === 'config') {
     if (o.getInteger('joins')) c.joins = o.getInteger('joins');
@@ -72,7 +72,7 @@ async function onMemberAdd(member) {
     recent.set(member.guild.id, []);
     if (!c.locked) await lockdown(member.guild, true, 'Anti-raid (automatic)');
     for (const x of list) await punish(x.member, c, 'Anti-raid: join flood');
-    await sendLog(member.guild, new EmbedBuilder().setColor(0xe74c3c).setTitle('🚨 Raid detected').setDescription(`${list.length} joins in ${c.seconds}s. The server is locked and the raiders got: **${c.action}**.\nUnlock with \`/antiraid unlock\`.`));
+    await sendLog(member.guild, new EmbedBuilder().setColor(0xe74c3c).setTitle('🚨 Raid detected').setDescription(`${list.length} joins in ${c.seconds}s. The server is locked and the raiders got: **${c.action}**.\nUnlock with \`/antiraid\` → **Unlock**.`));
   }
 }
 

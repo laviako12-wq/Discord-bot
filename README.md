@@ -112,3 +112,6 @@ Put a file in `src/plugins/` that exports `key`, `system` (name, emoji, price, d
 The bot calls the official PRC API (`https://api.erlc.gg/v2`) once a minute per server and respects its rate limits.
 
 `/config` opens a settings screen (menus and buttons) for systems without their own command. Plugins join it by exporting `settings: { cfg, fields }`. The bot is at 99 of Discord's 100 commands per server with every system, so new systems should use `/config` instead of new commands.
+
+## One command per system
+Every system has one slash command that opens a menu (for example `/giveaway` → Start, End, Reroll, List). Picking an action runs it, or opens a form with member, channel and role pickers for what it needs. Members only see the actions they have permission for. Under the hood each action calls the old command handler (`src/menus.js`), so the old subcommand definitions are still the source of every action. This keeps the bot at about 55 commands per server instead of 99.

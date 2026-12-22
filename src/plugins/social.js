@@ -44,7 +44,7 @@ async function handleCommand(i) {
   if (sub === 'bio') { s.bios[i.user.id] = i.options.getString('text'); store.save(); return i.reply({ flags: E, content: '✅ Bio saved.' }); }
   const who = u || i.user, m = s.married[who.id], counts = s.counts[who.id] || {};
   return i.reply({ embeds: [new EmbedBuilder().setColor(0xff73fa).setTitle(`👤 ${who.username}`).setThumbnail(who.displayAvatarURL())
-    .setDescription(s.bios[who.id] || '*No bio yet. Set one with `/social bio`.*')
+    .setDescription(s.bios[who.id] || '*No bio yet. Set one with `/social` → **Bio**.*')
     .addFields({ name: '💍 Married to', value: m ? `<@${m.with}> since <t:${Math.floor(m.since / 1000)}:D>` : 'Nobody', inline: true },
       { name: '🤗 Received', value: Object.entries(counts).map(([k, n]) => `${ACTIONS[k][0]} ${n}`).join(' ') || 'Nothing yet', inline: true })] });
 }

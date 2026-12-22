@@ -417,7 +417,7 @@ async function buildServer(interaction, opts) {
     if (created.erlcStatus && !(opts.sync && ec.statusMessageId)) ec.statusMessageId = null;
     store.save();
     if (created.erlcStatus && !ec.key) {
-      await post(created.erlcStatus, { embeds: [new EmbedBuilder().setColor(color).setTitle('🚓 Server Status').setDescription('The live ER:LC server status shows here once the server is connected.\n\nAdmins: run `/erlc connect` with the server key from ER:LC (Settings → ER:LC API).')] });
+      await post(created.erlcStatus, { embeds: [new EmbedBuilder().setColor(color).setTitle('🚓 Server Status').setDescription('The live ER:LC server status shows here once the server is connected.\n\nAdmins: run `/erlc` → **Connect** with the server key from ER:LC (Settings → ER:LC API).')] });
     }
     if (created.erlcSessions) {
       await post(created.erlcSessions, { embeds: [new EmbedBuilder().setColor(color).setTitle('📅 Sessions').setDescription(`Server start ups (SSU), shut downs and session votes are posted here.${roles.erlc_session ? `\nGet ${roles.erlc_session} to be pinged.` : ''}`)] });
@@ -884,7 +884,7 @@ function startWizard(interaction) {
 async function handleWizard(interaction) {
   const key = `${interaction.guildId}:${interaction.user.id}`;
   const w = wizards.get(key);
-  if (!w || Date.now() - w.at > 30 * 6e4) return interaction.update({ content: 'This setup expired. Run `/setup` again.', embeds: [], components: [] });
+  if (!w || Date.now() - w.at > 30 * 6e4) return interaction.update({ content: 'This setup expired. Run `/setup` → **Build server** again.', embeds: [], components: [] });
   w.at = Date.now();
   const o = w.opts;
   const [, , action, a1, a2] = interaction.customId.split(':');

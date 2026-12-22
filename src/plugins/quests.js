@@ -72,7 +72,7 @@ async function handleCommand(i) {
     }
     if (u.claimed.length === 3 && !u.bonus) { u.bonus = true; coins += BONUS; }
     store.save();
-    if (!n && !coins) return i.reply({ flags: E, content: '⏳ Nothing to claim yet. Check `/quest view`.' });
+    if (!n && !coins) return i.reply({ flags: E, content: '⏳ Nothing to claim yet. Check `/quest` → **View**.' });
     const got = reward(i.guild, i.user.id, coins);
     return i.reply({ content: `🎉 ${i.user} finished **${n}** quest${n === 1 ? '' : 's'}${u.bonus && u.claimed.length === 3 ? ' and got the daily bonus' : ''}!${got ? ` **+${got} coins**` : ''}` });
   }

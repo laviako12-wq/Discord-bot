@@ -41,7 +41,7 @@ async function handleCommand(i) {
     const n = i.options.getString('name').toLowerCase();
     const before = s.length;
     store.guild(i.guildId).youtube = s.filter(x => x.name.toLowerCase() !== n && x.ytId.toLowerCase() !== n); store.save();
-    return i.reply({ flags: E, content: before === store.guild(i.guildId).youtube.length ? 'Not found. Check `/youtube list`.' : '🗑️ Removed.' });
+    return i.reply({ flags: E, content: before === store.guild(i.guildId).youtube.length ? 'Not found. Check `/youtube` → **List**.' : '🗑️ Removed.' });
   }
   if (s.length >= 10) return i.reply({ flags: E, content: 'Max 10 channels per server.' });
   await i.deferReply({ flags: E });

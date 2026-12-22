@@ -38,7 +38,7 @@ async function handleCommand(interaction) {
     let hub = guild.channels.cache.get(c.hubId);
     if (!hub) hub = await guild.channels.create({ name: '➕ Join to Create', type: ChannelType.GuildVoice, parent: cat.id, userLimit: 1 });
     c.categoryId = cat.id; c.hubId = hub.id; store.save();
-    return interaction.editReply(`🔊 Done. Join ${hub} and you get your own voice channel. Control it with \`/voice\`.`);
+    return interaction.editReply(`🔊 Done. Join ${hub} and you get your own voice channel. Control it with \`/voice\` → **Name**.`);
   }
 
   const vc = interaction.member.voice.channel;
@@ -49,7 +49,7 @@ async function handleCommand(interaction) {
     c.channels[vc.id] = interaction.user.id; store.save();
     return interaction.reply({ flags: E, content: '👑 The channel is yours now.' });
   }
-  if (owned !== interaction.user.id) return interaction.reply({ flags: E, content: 'Only the channel owner can do that. If they left, use `/voice claim`.' });
+  if (owned !== interaction.user.id) return interaction.reply({ flags: E, content: 'Only the channel owner can do that. If they left, use `/voice` → **Claim**.' });
   const everyone = guild.roles.everyone;
   const user = interaction.options.getUser('user');
   if (sub === 'name') await vc.setName(interaction.options.getString('name'));

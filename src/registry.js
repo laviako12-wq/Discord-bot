@@ -9,13 +9,11 @@ function commandsFor(guild) {
   if (!license.isLicensed(guild)) return [];
   const enabled = new Set(license.enabledSystems(guild));
   const ownerGuild = license.isOwnerGuild(guild);
-  return all().map(c => (c.name === 'config' ? require('./configcmd').forGuild(guild, c) : c)).filter(c => {
-    if (!c) return false;
-    if (OWNER_COMMANDS.includes(c.name)) return ownerGuild;
-    if (CORE_COMMANDS.includes(c.name)) return true;
-    const sys = COMMAND_TO_SYSTEM[c.name];
-    return sys && enabled.has(sys);
-  });
+  // Core and owner commands as they are, plus one menu command per system
+  const base = all().filter(c => CORE_COMMANDS.includes(c.name) || (ownerGuild && OWNER_COMMANDS.includes(c.name)))
+    .map(c => (c.name === 'config' ? require('./configcmd').forGuild(guild, c) : c)).filter(Boolean);
+  const menus = require('./menus').commands().filter(c => enabled.has(COMMAND_TO_SYSTEM[c.name]));
+  return [...base, ...menus];
 }
 
 async function syncGuild(guild) {

@@ -78,7 +78,7 @@ async function onMessage(msg) {
   if (u.msgs % 25 !== 1 && u.msgs > 1) return store.save(); // check now and then, not on every message
   const fresh = check(msg.guild.id, msg.author.id, msg.member);
   if (!fresh.length) return store.save();
-  const sent = await msg.channel.send({ content: `🏆 ${msg.author} unlocked ${fresh.map(b => `${b.emoji} **${b.name}**`).join(', ')}! See \`/achievements view\`.`, allowedMentions: { users: [msg.author.id] } }).catch(() => null);
+  const sent = await msg.channel.send({ content: `🏆 ${msg.author} unlocked ${fresh.map(b => `${b.emoji} **${b.name}**`).join(', ')}! See \`/achievements\` → **View**.`, allowedMentions: { users: [msg.author.id] } }).catch(() => null);
   if (sent) setTimeout(() => sent.delete().catch(() => {}), 20e3);
 }
 

@@ -32,10 +32,10 @@ async function handleCommand(i) {
   if (sub === 'stats') return i.reply({ flags: E, content: `🟩 Played **${stats.played}** · Won **${stats.wins}** · Streak **${stats.streak}**` });
   if (sub === 'start') {
     games.set(key, { word: WORDS[Math.floor(Math.random() * WORDS.length)], guesses: [] });
-    return i.reply({ flags: E, content: '🟩 New Wordle! Guess with `/wordle guess`. You have 6 tries.\n🟩 right letter, right spot · 🟨 right letter, wrong spot · ⬛ not in the word' });
+    return i.reply({ flags: E, content: '🟩 New Wordle! Guess with `/wordle` → **Guess**. You have 6 tries.\n🟩 right letter, right spot · 🟨 right letter, wrong spot · ⬛ not in the word' });
   }
   const g = games.get(key);
-  if (!g) return i.reply({ flags: E, content: 'Start a game with `/wordle start`.' });
+  if (!g) return i.reply({ flags: E, content: 'Start a game with `/wordle` → **Start**.' });
   const w = i.options.getString('word').toLowerCase();
   if (!/^[a-z]{5}$/.test(w)) return i.reply({ flags: E, content: 'Use 5 letters A-Z.' });
   g.guesses.push(w);

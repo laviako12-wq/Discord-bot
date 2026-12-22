@@ -29,7 +29,7 @@ async function handleCommand(i) {
   }
   if (sub === 'remove') { d.users[i.user.id] = list.filter(x => x !== w); store.save(); return i.reply({ flags: E, content: `🗑️ Removed **${w}**.` }); }
   if (sub === 'clear') { delete d.users[i.user.id]; store.save(); return i.reply({ flags: E, content: '🗑️ All your words were removed.' }); }
-  return i.reply({ flags: E, content: list.length ? `🔔 Your words: ${list.map(x => `\`${x}\``).join(', ')}` : 'No words yet. Add one with `/highlight add`.' });
+  return i.reply({ flags: E, content: list.length ? `🔔 Your words: ${list.map(x => `\`${x}\``).join(', ')}` : 'No words yet. Add one with `/highlight` → **Add**.' });
 }
 
 async function onMessage(msg) {

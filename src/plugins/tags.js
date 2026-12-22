@@ -19,7 +19,7 @@ const commands = [
 async function handleCommand(i) {
   const t = tags(i.guildId), sub = i.options.getSubcommand();
   const name = (i.options.getString('name') || '').toLowerCase().trim();
-  if (sub === 'list') return i.reply({ flags: E, content: Object.keys(t).length ? Object.keys(t).sort().map(n => `\`${n}\` (${t[n].uses} uses)`).join(' · ') : 'No tags yet. Staff can make one with `/tag create`.' });
+  if (sub === 'list') return i.reply({ flags: E, content: Object.keys(t).length ? Object.keys(t).sort().map(n => `\`${n}\` (${t[n].uses} uses)`).join(' · ') : 'No tags yet. Staff can make one with `/tag` → **Create**.' });
   if (sub === 'show') {
     const tag = t[name];
     if (!tag) return i.reply({ flags: E, content: 'No tag with that name.' });
@@ -32,7 +32,7 @@ async function handleCommand(i) {
   if (Object.keys(t).length >= 200 && !t[name]) return i.reply({ flags: E, content: 'Max 200 tags.' });
   t[name] = { text: i.options.getString('text').replace(/\\n/g, '\n'), uses: t[name]?.uses || 0, by: i.user.id };
   store.save();
-  return i.reply({ flags: E, content: `✅ Tag \`${name}\` saved. Use it with \`/tag show ${name}\`.` });
+  return i.reply({ flags: E, content: `✅ Tag \`${name}\` saved. Use it with \`/tag\` → **Show**.` });
 }
 
 async function autocomplete(i) {

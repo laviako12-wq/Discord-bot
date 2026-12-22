@@ -46,7 +46,7 @@ async function onDirectMessage(msg, client) {
   }
   if (!guilds.length) return;
   let g = guilds.find(x => x.id === target()[msg.author.id]) || (guilds.length === 1 ? guilds[0] : null);
-  if (!g) return msg.reply(`📬 You are in several servers with ModMail. Run \`/modmail contact\` in the server you want to talk to, then DM me again.\n${guilds.map(x => `• ${x.name}`).join('\n')}`).catch(() => {});
+  if (!g) return msg.reply(`📬 You are in several servers with ModMail. Run \`/modmail\` → **Contact** in the server you want to talk to, then DM me again.\n${guilds.map(x => `• ${x.name}`).join('\n')}`).catch(() => {});
   const c = cfg(g.id);
   const parent = g.channels.cache.get(c.channelId);
   if (!parent) return;
@@ -57,7 +57,7 @@ async function onDirectMessage(msg, client) {
     if (!thread) return;
     c.open[msg.author.id] = thread.id; store.save();
     await thread.send({ content: c.roleId ? `<@&${c.roleId}>` : undefined, allowedMentions: { roles: c.roleId ? [c.roleId] : [] },
-      embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle('📬 New ModMail').setDescription(`From ${msg.author} (${msg.author.id})\nAccount created <t:${Math.floor(msg.author.createdTimestamp / 1000)}:R>\n\nReply in this thread and I send it to them. Close with \`/modmail close\`.`)] });
+      embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle('📬 New ModMail').setDescription(`From ${msg.author} (${msg.author.id})\nAccount created <t:${Math.floor(msg.author.createdTimestamp / 1000)}:R>\n\nReply in this thread and I send it to them. Close with \`/modmail\` → **Close**.`)] });
     await msg.reply(`📬 Your message was sent to the staff of **${g.name}**. They will answer here.`).catch(() => {});
   }
   await thread.send({ embeds: [new EmbedBuilder().setColor(0x99aab5).setAuthor({ name: msg.author.username, iconURL: msg.author.displayAvatarURL() })

@@ -24,7 +24,7 @@ async function handleCommand(i) {
     return i.reply({ flags: E, content: `🚩 Reports go to <#${c.channelId}>.` });
   }
   const ch = c.channelId && i.guild.channels.cache.get(c.channelId);
-  if (!ch) return i.reply({ flags: E, content: 'Reports are not set up yet. Ask staff to run `/report setup`.' });
+  if (!ch) return i.reply({ flags: E, content: 'Reports are not set up yet. Ask staff to run `/report` → **Setup**.' });
   const u = i.options.getUser('user');
   if (u.id === i.user.id) return i.reply({ flags: E, content: 'You can\'t report yourself.' });
   c.count++; store.save();

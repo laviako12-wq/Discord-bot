@@ -32,7 +32,7 @@ async function handleCommand(i) {
   let name, color;
   if (sub === 'pick') { name = `🎨 ${i.options.getString('color')}`; color = COLORS[i.options.getString('color')]; }
   else {
-    if (!c.custom) return i.editReply('Custom colors are off here. Use `/color pick`.');
+    if (!c.custom) return i.editReply('Custom colors are off here. Use `/color` → **Pick**.');
     const hex = i.options.getString('hex').replace('#', '').toLowerCase();
     if (!/^[0-9a-f]{6}$/.test(hex)) return i.editReply('Use a hex color like `#ff8800`.');
     name = `🎨 #${hex}`; color = parseInt(hex, 16);

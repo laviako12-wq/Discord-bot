@@ -1,5 +1,6 @@
 const { Client, GatewayIntentBits, Events, EmbedBuilder, Partials, MessageFlags, ActivityType, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
 const store = require('./storage');
+const menus = require('./menus');
 const license = require('./license');
 const registry = require('./registry');
 const { SYSTEMS, COMMAND_TO_SYSTEM, BUTTON_TO_SYSTEM, CORE_COMMANDS, OWNER_COMMANDS } = require('./systems');
@@ -128,7 +129,7 @@ client.on(Events.MessageUpdate, safe((a, b) => on(b.guild, 'automod') && setting
 function helpEmbed(guild) {
   const enabled = license.enabledSystems(guild);
   const many = enabled.length > 30; // lots of systems: names only, details are in the menu
-  const lines = enabled.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}**${many ? '' : ` · ${SYSTEMS[k].commands.length ? SYSTEMS[k].commands.map(c => `\`/${c}\``).join(' ') : 'automatic'}`}`);
+  const lines = enabled.map(k => `${SYSTEMS[k].emoji} **${SYSTEMS[k].name}**${many ? (SYSTEMS[k].commands.length ? ` \`/${menus.cmdName(k)}\`` : '') : ` · ${SYSTEMS[k].commands.length ? `\`/${menus.cmdName(k)}\`` : 'automatic'}`}`);
   lines.push('⚙️ **Settings** · `/settings` `/help`');
   if (license.isOwnerGuild(guild)) lines.push('👑 **Owner** · `/owner panel` `/owner add` `/owner remove` `/owner list` `/owner info` `/owner systems` `/owner price` `/owner currency` `/owner invite` `/pricing`');
   return new EmbedBuilder().setColor(0x5865f2).setTitle(`📖 Bot Commands · ${enabled.length} systems`)
@@ -151,6 +152,8 @@ function helpMenus(guild) {
 function systemHelp(key) {
   const s = SYSTEMS[key];
   const all = registry.allCommands();
+  const menuHelp = menus.helpLines(key);
+  if (menuHelp) return new EmbedBuilder().setColor(0x5865f2).setTitle(`${s.emoji} ${s.name}`).setDescription(`${s.desc}\n\n${menuHelp}`.slice(0, 4096));
   const lines = s.commands.map(n => {
     const c = all.find(x => x.name === n);
     if (!c) return `\`/${n}\``;
@@ -175,6 +178,7 @@ for (const n of SYSTEMS.moderation.commands) COMMANDS[n] = moderation.handleComm
 for (const n of SYSTEMS.utility.commands) COMMANDS[n] = extras.handleCommand;
 for (const n of SYSTEMS.games.commands) COMMANDS[n] = games.handleCommand;
 for (const n of SYSTEMS.economy.commands) COMMANDS[n] = economy.handleCommand;
+menus.init(COMMANDS);
 const MODALS = {};
 for (const p of plugins) {
   for (const n of p.system.commands) COMMANDS[n] = p.handleCommand;
@@ -204,7 +208,7 @@ function allowed(interaction) {
   }
   const prefix = interaction.customId.split(':')[0];
   if (prefix === 'lic') return license.isOwnerGuild(guild);
-  if (prefix === 'help' || prefix === 'cfg') return true;
+  if (prefix === 'help' || prefix === 'cfg' || prefix === 'menu') return true;
   const sys = BUTTON_TO_SYSTEM[prefix];
   return !!sys && license.has(guild, sys);
 }
@@ -224,6 +228,8 @@ client.on(Events.InteractionCreate, async interaction => {
     if (interaction.isChatInputCommand()) console.log(`${what} in ${interaction.guild.name} by ${interaction.user.tag}`);
 
     if (!interaction.isChatInputCommand() && !interaction.isAutocomplete() && interaction.customId?.startsWith('cfg:')) return await require('./configcmd').handle(interaction);
+    if (!interaction.isChatInputCommand() && !interaction.isAutocomplete() && interaction.customId?.startsWith('menu:')) return await menus.handle(interaction);
+    if (interaction.isChatInputCommand() && menus.NAME_TO_KEY()[interaction.commandName]) return await menus.open(interaction);
     if (interaction.isChatInputCommand()) {
       if (interaction.commandName === 'help') return await interaction.reply({ embeds: [helpEmbed(interaction.guild)], components: helpMenus(interaction.guild), flags: MessageFlags.Ephemeral });
       const fn = COMMANDS[interaction.commandName];

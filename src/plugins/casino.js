@@ -32,7 +32,7 @@ async function handleCommand(i) {
   if (!license.has(i.guild, 'economy')) return i.reply({ flags: E, content: 'The casino uses server coins, so the server needs the Economy system.' });
   const sub = i.options.getSubcommand(), b = i.options.getInteger('bet');
   if (sub === 'blackjack' && games.has(i.user.id)) return i.reply({ flags: E, content: 'Finish your current blackjack game first.' });
-  if (!take(i, b)) return i.reply({ flags: E, content: `You don't have ${economy.fmt(b)}. Check \`/balance\`.` });
+  if (!take(i, b)) return i.reply({ flags: E, content: `You don't have ${economy.fmt(b)}. Check \`/economy\` → **Balance**.` });
   const win = n => { economy.addCoins(i.guildId, i.user.id, n); return economy.user(i.guildId, i.user.id).coins; };
 
   if (sub === 'double') {
