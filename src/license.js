@@ -14,6 +14,7 @@ async function loadOwners(client) {
 }
 
 const isOwner = userId => ownerIds.has(userId);
+const ownerIdList = () => [...ownerIds];
 // Servers owned by the bot owner get the /owner and /pricing commands. Systems still need a license, like any server.
 const isOwnerGuild = guild => !!guild && ownerIds.has(guild.ownerId);
 
@@ -107,6 +108,6 @@ function currency() { return store.db.currency || '$'; }
 function setCurrency(c) { store.db.currency = c; store.save(); }
 
 module.exports = { set,
-  loadOwners, isOwner, isOwnerGuild, licenses, get, enabledSystems, has, isLicensed, isPremium,
+  loadOwners, isOwner, ownerIdList, isOwnerGuild, licenses, get, enabledSystems, has, isLicensed, isPremium,
   parseSystems, add, removeSystems, revoke, price, setPrice, currency, setCurrency,
 };

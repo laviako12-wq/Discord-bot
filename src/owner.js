@@ -28,7 +28,10 @@ const commands = [
     .addSubcommand(s => s.setName('currency').setDescription('Currency symbol for prices')
       .addStringOption(o => o.setName('symbol').setDescription('For example $, ₪, €').setRequired(true).setMaxLength(5)))
     .addSubcommand(s => s.setName('panel').setDescription('Create a private license panel channel with buttons'))
-    .addSubcommand(s => s.setName('invite').setDescription('Bot invite link to send to buyers')),
+    .addSubcommand(s => s.setName('invite').setDescription('Bot invite link to send to buyers'))
+    .addSubcommand(s => s.setName('backup').setDescription('Get all bot data as a file in your DMs'))
+    .addSubcommand(s => s.setName('restore').setDescription('Load bot data back from a backup file')
+      .addAttachmentOption(o => o.setName('file').setDescription('The .json backup file').setRequired(true))),
   new SlashCommandBuilder().setName('pricing').setDescription('Show the price list')
     .addBooleanOption(o => o.setName('public').setDescription('Post it in the channel for everyone (default: yes)')),
 ].map(c => c.toJSON());
@@ -75,6 +78,19 @@ async function handleCommand(interaction) {
   const o = interaction.options;
   const sub = o.getSubcommand();
   const client = interaction.client;
+  if (sub === 'backup') {
+    await interaction.deferReply({ flags: E });
+    try { await require('./backup').sendTo(interaction.user, '📦 Backup you asked for.'); } catch (e) { return interaction.editReply(`❌ ${e.message.includes('DM') || e.code === 50007 ? 'I can\'t DM you. Turn on DMs from server members.' : e.message}`); }
+    return interaction.editReply('💾 Sent the backup to your DMs.');
+  }
+  if (sub === 'restore') {
+    await interaction.deferReply({ flags: E });
+    try {
+      const s = await require('./backup').restore(o.getAttachment('file'), interaction.user);
+      for (const g of client.guilds.cache.values()) await registry.syncGuild(g);
+      return interaction.editReply(`♻️ Restored: ${s}. Your old data was sent to your DMs first. Press Ctrl+R in Discord.`);
+    } catch (e) { return interaction.editReply(`❌ ${e.message}`); }
+  }
   const id = ['add', 'remove', 'info'].includes(sub) ? (o.getString('server_id') || interaction.guildId).trim() : '';
   if (id && !/^\d{15,22}$/.test(id)) return interaction.reply({ flags: E, content: '❌ That is not a valid server ID. Right click the server → Copy Server ID (turn on Developer Mode in Discord settings).' });
 

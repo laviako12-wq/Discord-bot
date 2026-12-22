@@ -61,6 +61,7 @@ client.once(Events.ClientReady, async c => {
   giveaways.startTimer(c);
   reminders.startTimer(c);
   panel.refresh(c).catch(() => {});
+  require('./backup').start(c);
   for (const p of plugins) if (p.start) Promise.resolve(p.start(c, g => license.has(g, p.key))).catch(e => console.error(`${p.key} start error:`, e));
   economy.startVoiceTimer(c, g => license.has(g, 'economy'));
   // Licenses with an expiry: re-sync every 10 minutes so expired servers lose their commands
