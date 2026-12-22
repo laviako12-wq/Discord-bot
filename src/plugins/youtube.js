@@ -11,7 +11,7 @@ const commands = [
       .addStringOption(o => o.setName('channel').setDescription('YouTube channel link (youtube.com/@name or /channel/UC...)').setRequired(true))
       .addChannelOption(o => o.setName('post_in').setDescription('Discord channel').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true))
       .addRoleOption(o => o.setName('ping').setDescription('Role to ping'))
-      .addStringOption(o => o.setName('message').setDescription('Your own text. You can use {channel} {title} {link}').setMaxLength(500)))
+      .addStringOption(o => o.setName('message').setDescription('Your own text. You can use {channel} {title} {link} and \\n for a new line').setMaxLength(500)))
     .addSubcommand(s => s.setName('remove').setDescription('Stop following').addStringOption(o => o.setName('name').setDescription('Channel name from /youtube list').setRequired(true)))
     .addSubcommand(s => s.setName('list').setDescription('Followed channels')),
 ].map(c => c.toJSON());
@@ -69,7 +69,7 @@ function start(client, enabled) {
         const ch = g.channels.cache.get(x.channelId);
         for (const v of fresh.slice(-3)) {
           const link = `https://www.youtube.com/watch?v=${v.id}`, title = unescape(v.title);
-          const text = x.message ? x.message.replaceAll('{channel}', x.name).replaceAll('{title}', title).replaceAll('{link}', link) + (x.message.includes('{link}') ? '' : `\n${link}`)
+          const text = x.message ? x.message.replaceAll('\\n', '\n').replaceAll('{channel}', x.name).replaceAll('{title}', title).replaceAll('{link}', link) + (x.message.includes('{link}') ? '' : `\n${link}`)
             : `📺 **${x.name}** uploaded a new video!\n**${title}**\n${link}`;
           await ch?.send({ content: `${x.roleId ? `<@&${x.roleId}> ` : ''}${text}`, allowedMentions: { roles: x.roleId ? [x.roleId] : [] } }).catch(() => {});
         }
