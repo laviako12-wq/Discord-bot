@@ -1,6 +1,6 @@
 // Licenses: which servers may use the bot and which systems are turned on for each.
 const store = require('./storage');
-const { SYSTEMS, KEYS } = require('./systems');
+const sysmod = () => require('./systems'); // read lazily: systems loads plugins that load this file
 
 let ownerIds = new Set((process.env.OWNER_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
 
@@ -37,10 +37,10 @@ const has = (guild, system) => enabledSystems(guild).includes(system);
 const isLicensed = guild => isOwnerGuild(guild) || !!get(guild.id);
 
 function parseSystems(text) {
-  if (!text || text.trim().toLowerCase() === 'all') return { systems: [...KEYS], bad: [] };
+  if (!text || text.trim().toLowerCase() === 'all') return { systems: [...sysmod().KEYS], bad: [] };
   const wanted = text.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-  const bad = wanted.filter(w => !SYSTEMS[w]);
-  return { systems: wanted.filter(w => SYSTEMS[w]), bad };
+  const bad = wanted.filter(w => !sysmod().SYSTEMS[w]);
+  return { systems: wanted.filter(w => sysmod().SYSTEMS[w]), bad };
 }
 
 function add(guildId, systems, { days, note, by } = {}) {
@@ -89,7 +89,7 @@ function revoke(guildId) {
 
 function price(key) {
   const p = store.db.prices?.[key];
-  return p ?? SYSTEMS[key]?.price ?? 0;
+  return p ?? sysmod().SYSTEMS[key]?.price ?? 0;
 }
 
 function setPrice(key, value) {

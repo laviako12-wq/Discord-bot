@@ -208,7 +208,7 @@ async function wipeGuild(guild, log) {
 
 async function buildServer(interaction, opts) {
   const guild = interaction.guild;
-  const template = TEMPLATES[opts.template];
+  const template = { ...TEMPLATES[opts.template] }; // copy: Test Lab builds its categories on the fly
   const color = opts.color;
   const log = [];
 
@@ -339,6 +339,8 @@ async function buildServer(interaction, opts) {
       if (chDef.orders) created.orders = ch;
       if (chDef.faq) created.faq = ch;
       if (chDef.earn) created.earn = ch;
+      if (chDef.testFor) (created.tests ||= {})[chDef.testFor] = ch;
+      if (chDef.testChecklist) created.testChecklist = ch;
       for (const k of ['erlcStatus', 'erlcSessions', 'erlcLogs', 'staffShifts', 'staffInfractions', 'staffPromotions', 'staffLoa']) if (chDef[k]) created[k] = ch;
       if (chDef.name.includes('suggestions')) created.suggest = ch;
       if (chDef.giveaways || (opts.giveaways && chDef.name.includes('giveaways'))) created.giveaways = ch;
@@ -452,6 +454,26 @@ async function buildServer(interaction, opts) {
     store.save();
     if (created.staffShifts) await post(created.staffShifts, { embeds: [plug.panelEmbed()], components: [plug.shiftButtons()] });
     log.push(`👮 Staff: shift panel in ${created.staffShifts || '-'}, infractions, promotions and leave requests channels are set.`);
+  }
+  // ---- Test Lab: guides in every system channel, a few systems wired to their channel, and the checklist ----
+  if (created.tests) {
+    const lab = require('./testlab');
+    const all = require('./registry').allCommands();
+    const g = store.guild(guild.id);
+    const wire = { counting: 'counting', wordchain: 'wordchain', confessions: 'confessions', starboard: 'starboard' };
+    for (const [key, ch] of Object.entries(created.tests)) {
+      await post(ch, { embeds: [lab.guide(key, has(key), all)] });
+      if (wire[key] && has(key)) {
+        const cur = g[wire[key]];
+        if (key === 'starboard') { g.starboard ||= { threshold: 1, emoji: '⭐', posts: {} }; if (!alive(g.starboard.channelId)) g.starboard.channelId = ch.id; }
+        else if (key === 'counting') { if (!cur || !alive(cur.channelId)) g.counting = { channelId: ch.id, current: 0, lastUser: null, best: cur?.best || 0, counts: cur?.counts || {} }; }
+        else if (key === 'wordchain') { if (!cur || !alive(cur.channelId)) g.wordchain = { channelId: ch.id, last: null, lastUser: null, used: [], chain: 0, best: cur?.best || 0 }; }
+        else if (key === 'confessions') { if (!cur || !alive(cur.channelId)) g.confessions = { channelId: ch.id, logId: created.log?.id || null, count: cur?.count || 0, banned: cur?.banned || [] }; }
+      }
+    }
+    store.save();
+    if (created.testChecklist) await post(created.testChecklist, { embeds: lab.checklist(Object.fromEntries(Object.entries(created.tests).map(([k, c]) => [k, c.id])), has) });
+    log.push(`🧪 Test Lab: ${Object.keys(created.tests).length} test channels with guides. Start in ${created.testChecklist || 'the checklist channel'}.`);
   }
   if (created.giveaways) log.push(`🎉 Start giveaways with /giveaway start in ${created.giveaways}.`);
 
@@ -639,6 +661,9 @@ async function handleInteraction(interaction) {
         refreshPanels: interaction.options.getBoolean('refresh_panels') ?? true,
         removeExtra: interaction.options.getBoolean('remove_extra') ?? false,
       };
+      if (TEMPLATES[template]?.ownerOnly && !(license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild))) {
+        return interaction.reply({ flags: MessageFlags.Ephemeral, content: '🔒 That template is only for the bot owner, in their own server.' });
+      }
       pending.set(`${interaction.guildId}:${interaction.user.id}`, { opts, at: Date.now() });
       const t = TEMPLATES[template];
       return interaction.reply({
@@ -681,6 +706,9 @@ async function handleInteraction(interaction) {
         forms: interaction.options.getBoolean('forms') ?? true,
         automod: interaction.options.getBoolean('automod') ?? true,
       };
+      if (TEMPLATES[opts.template]?.ownerOnly && !(license.isOwner(interaction.user.id) && license.isOwnerGuild(interaction.guild))) {
+        return interaction.reply({ flags: MessageFlags.Ephemeral, content: '🔒 The Test Lab template is only for the bot owner, in their own server.' });
+      }
       const key = `${interaction.guildId}:${interaction.user.id}`;
       pending.set(key, { opts, at: Date.now() });
 
