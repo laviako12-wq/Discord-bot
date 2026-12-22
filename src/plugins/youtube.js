@@ -11,7 +11,8 @@ const commands = [
       .addStringOption(o => o.setName('channel').setDescription('YouTube channel link (youtube.com/@name or /channel/UC...)').setRequired(true))
       .addChannelOption(o => o.setName('post_in').setDescription('Discord channel').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true))
       .addRoleOption(o => o.setName('ping').setDescription('Role to ping'))
-      .addStringOption(o => o.setName('message').setDescription('Your own text. You can use {channel} {title} {link} and \\n for a new line').setMaxLength(500)))
+      .addStringOption(o => o.setName('message').setDescription('Your own text. You can use {channel} {title} {link} and \\n for a new line').setMaxLength(500))
+      .addBooleanOption(o => o.setName('post_old').setDescription('Also post your older long videos now (up to 15, no Shorts)')))
     .addSubcommand(s => s.setName('remove').setDescription('Stop following').addStringOption(o => o.setName('name').setDescription('Channel name from /youtube list').setRequired(true)))
     .addSubcommand(s => s.setName('list').setDescription('Followed channels')),
 ].map(c => c.toJSON());
@@ -33,6 +34,17 @@ async function feed(ytId) {
   const videos = [...xml.matchAll(/<entry>[\s\S]*?<yt:videoId>([\w-]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>/g)].map(m => ({ id: m[1], title: m[2] }));
   return { name, videos };
 }
+// YouTube keeps a list of a channel's long videos without Shorts: its id is the channel id with UULF in front
+async function longVideos(ytId) {
+  const xml = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=UULF${ytId.slice(2)}`, { headers: UA, signal: AbortSignal.timeout(10000) }).then(r => (r.ok ? r.text() : '')).catch(() => '');
+  return [...xml.matchAll(/<entry>[\s\S]*?<yt:videoId>([\w-]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>/g)].map(m => ({ id: m[1], title: m[2] }));
+}
+function alertText(x, v) {
+  const link = `https://www.youtube.com/watch?v=${v.id}`, title = unescape(v.title);
+  const text = x.message ? x.message.replaceAll('\\n', '\n').replaceAll('{channel}', x.name).replaceAll('{title}', title).replaceAll('{link}', link) + (x.message.includes('{link}') ? '' : `\n${link}`)
+    : `📺 **${x.name}** uploaded a new video!\n**${title}**\n${link}`;
+  return { content: `${x.roleId ? `<@&${x.roleId}> ` : ''}${text}`, allowedMentions: { roles: x.roleId ? [x.roleId] : [] } };
+}
 const unescape = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 async function handleCommand(i) {
@@ -52,7 +64,12 @@ async function handleCommand(i) {
   if (!f?.name) return i.editReply('❌ I could not read that channel\'s videos. Try again later.');
   s.push({ ytId, name: unescape(f.name), channelId: i.options.getChannel('post_in').id, roleId: i.options.getRole('ping')?.id || null, last: f.videos[0]?.id || null, message: i.options.getString('message') || null });
   store.save();
-  return i.editReply(`✅ Following **${unescape(f.name)}**. New videos are posted in ${i.options.getChannel('post_in')} (checked every 10 minutes).`);
+  let old = 0;
+  if (i.options.getBoolean('post_old')) {
+    const x = s[s.length - 1], ch = i.options.getChannel('post_in');
+    for (const v of (await longVideos(ytId)).reverse()) { if (await ch.send(alertText(x, v)).then(() => true).catch(() => false)) old++; }
+  }
+  return i.editReply(`✅ Following **${unescape(f.name)}**. New videos are posted in ${i.options.getChannel('post_in')} (checked every 10 minutes).${i.options.getBoolean('post_old') ? `\n📼 Posted ${old} older long videos.` : ''}`);
 }
 
 function start(client, enabled) {
@@ -68,10 +85,7 @@ function start(client, enabled) {
         x.last = f.videos[0].id; store.save();
         const ch = g.channels.cache.get(x.channelId);
         for (const v of fresh.slice(-3)) {
-          const link = `https://www.youtube.com/watch?v=${v.id}`, title = unescape(v.title);
-          const text = x.message ? x.message.replaceAll('\\n', '\n').replaceAll('{channel}', x.name).replaceAll('{title}', title).replaceAll('{link}', link) + (x.message.includes('{link}') ? '' : `\n${link}`)
-            : `📺 **${x.name}** uploaded a new video!\n**${title}**\n${link}`;
-          await ch?.send({ content: `${x.roleId ? `<@&${x.roleId}> ` : ''}${text}`, allowedMentions: { roles: x.roleId ? [x.roleId] : [] } }).catch(() => {});
+          await ch?.send(alertText(x, v)).catch(() => {});
         }
       }
     }
