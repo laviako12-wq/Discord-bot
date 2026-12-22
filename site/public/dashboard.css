@@ -24,6 +24,9 @@ main .btn:disabled{opacity:.55;cursor:default}
 .servers{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:20px 0 36px}
 .server{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;background:var(--panel);text-decoration:none}
 .server b{flex:1;overflow-wrap:anywhere}
+.server small{display:block;color:var(--dim);font-size:15px;font-weight:400}
+.top>.buttons{flex:none}
+.buttons{display:flex;flex-wrap:wrap;gap:10px}
 .server .go{color:#ffa294;font-weight:500;white-space:nowrap}
 a.server:hover{background:var(--raise)}
 

@@ -9,7 +9,7 @@
 
   const TEXT = {
     out: 'Sign out', title: 'Dashboard', welcome: 'Manage the bot from your browser', intro: 'Sign in with Discord, pick a server and change its settings. You only see servers where you have Manage Server.', login: 'Sign in with Discord', privacy: 'Discord only shares your name, picture and server list.',
-    servers: 'Your servers', pick: 'Pick a server to manage', manage: 'Manage', add: 'Add the bot', without: 'Servers without the bot', noServers: 'We found no server with the bot where you have Manage Server.', refresh: 'Refresh the list', all: 'All servers',
+    servers: 'Your servers', pick: 'Pick a server to manage', manage: 'Manage', add: 'Add the bot', without: 'Servers without the bot', noServers: 'You are not in any server', noServersText: 'We only show servers where you have Manage Server. Create a server in Discord or ask for that permission, then refresh the list.', noBot: 'The bot is not in any of your servers yet. Add it below.', botServers: 'Servers with the bot', botCount: (n, m) => `${n} ${n === 1 ? 'server' : 'servers'}, ${m} members in total`, refresh: 'Refresh the list', all: 'All servers',
     home: 'Overview', members: 'Members', tickets: 'Open tickets', giveaways: 'Active giveaways', active: 'Systems on', search: 'Search systems', none: 'No system matches that.', recent: 'Recent changes', noLog: 'Nothing was changed here yet.',
     settings: 'Settings', actions: 'Actions', back: 'All systems', noPanel: 'This system has nothing to set up. It works by itself in Discord.', offNote: 'This system is off in this server. Turn it on to change its settings.', builder: 'You build the server inside Discord: type /setup and answer the questions.',
     setupFirst: 'Set the system up with the action below first, then its settings show here.', 'erlc-on': 'Your game server is connected.', 'erlc-off': 'Your game server is not connected yet. Use the Connect action.',
@@ -92,6 +92,7 @@
   // ---------- State ----------
   let me = null;      // who is signed in
   let guild = null;   // the server being managed
+  let botServers = null; // every server with the bot, for the bot owner only
   let sys = null;     // the open system
   let failure = null;
   let ready = false;  // nothing is shown until we know whether you are signed in
@@ -110,6 +111,10 @@
         const s = key ? await api(`guild/${encodeURIComponent(id)}/system/${encodeURIComponent(key)}`) : null;
         if (mine !== loads) return;
         sys = s;
+      } else if (page === 'owner' && me.owner) {
+        const r = await api('owner');
+        if (mine !== loads) return;
+        botServers = r.servers;
       }
     } catch (e) {
       if (mine !== loads) return;
@@ -125,9 +130,9 @@
     $('#brand').textContent = SITE.name;
     $('#user').replaceChildren(...(me ? [picture('avatars', me), h('b', {}, me.name), h('button', { type: 'button', class: 'link', onclick: signOut }, t('out'))] : []));
     const { page, key } = route();
-    app.replaceChildren(...(!ready ? [h('p', { class: 'dim' }, t('loading'))] : failure ? failed() : !me ? hello() : page === 'server' && guild ? shell(key && sys?.key === key && find(key) ? systemPage() : overview()) : servers()));
+    app.replaceChildren(...(!ready ? [h('p', { class: 'dim' }, t('loading'))] : failure ? failed() : !me ? hello() : page === 'server' && guild ? shell(key && sys?.key === key && find(key) ? systemPage() : overview()) : page === 'owner' && botServers ? ownerPage() : servers()));
   }
-  async function signOut() { try { await api('logout', {}); } catch { /* already signed out */ } me = null; guild = null; location.hash = ''; draw(); }
+  async function signOut() { try { await api('logout', {}); } catch { /* already signed out */ } me = null; guild = null; botServers = null; location.hash = ''; draw(); }
 
   const failed = () => [h('div', { class: 'hello' }, mascot(), h('h1', {}, errorText(failure)), h('a', { class: 'btn', href: '#/', onclick: () => { if (!location.hash || location.hash === '#/') load(); } }, me ? t('all') : t('refresh')))];
   const hello = () => [h('div', { class: 'hello' }, mascot(), h('h1', {}, t('welcome')), h('p', {}, t('intro')), h('button', { type: 'button', class: 'btn', onclick: signIn }, t('login')), h('p', {}, t('privacy')))];
@@ -135,11 +140,21 @@
   function servers() {
     const has = me.guilds.filter(g => g.bot), no = me.guilds.filter(g => !g.bot);
     const invite = g => `${SITE.botInvite}&guild_id=${g.id}&disable_guild_select=true`;
+    const buttons = [me.owner && h('a', { class: 'btn quiet', href: '#/owner' }, t('botServers')), h('button', { type: 'button', class: 'btn quiet', onclick: signIn }, t('refresh'))].filter(Boolean);
+    if (!me.guilds.length) return [h('div', { class: 'hello' }, mascot(), h('h1', {}, t('noServers')), h('p', {}, t('noServersText')), buttons)];
     return [
-      h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('servers')), h('p', {}, has.length ? t('pick') : t('noServers'))),
-        h('button', { type: 'button', class: 'btn quiet', onclick: signIn }, t('refresh'))),
+      h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('servers')), h('p', {}, has.length ? t('pick') : t('noBot'))), h('div', { class: 'buttons' }, buttons)),
       h('div', { class: 'servers' }, has.map(g => h('a', { class: 'server', href: link(g.id) }, picture('icons', g, 'sq'), h('b', {}, h('bdi', {}, g.name)), h('span', { class: 'go' }, t('manage'))))),
       ...(no.length ? [h('h2', {}, t('without')), h('div', { class: 'servers' }, no.map(g => h('a', { class: 'server', href: invite(g), target: '_blank', rel: 'noopener' }, picture('icons', g, 'sq'), h('b', {}, h('bdi', {}, g.name)), h('span', { class: 'go' }, t('add')))))] : []),
+    ];
+  }
+
+  // Only for the bot owner: every server the bot is in. Settings still open only where the owner has Manage Server.
+  function ownerPage() {
+    const mine = new Set(me.guilds.map(g => g.id)), members = botServers.reduce((n, g) => n + g.members, 0);
+    return [
+      h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('botServers')), h('p', {}, t('botCount')(botServers.length, members))), h('a', { class: 'btn quiet', href: '#/' }, t('servers'))),
+      h('div', { class: 'servers' }, botServers.map(g => h(mine.has(g.id) ? 'a' : 'div', { class: 'server', href: mine.has(g.id) ? link(g.id) : null }, picture('icons', g, 'sq'), h('b', {}, h('bdi', {}, g.name), h('small', {}, `${g.members} ${t('members').toLowerCase()}`)), mine.has(g.id) ? h('span', { class: 'go' }, t('manage')) : null))),
     ];
   }
 

@@ -207,6 +207,10 @@ async function route(req, res, { client, commands, handlers }) {
   if (method === 'GET' && parts[0] === 'me') {
     return { id: session.userId, name: session.name, avatar: session.avatar, owner, guilds: session.guilds.map(g => ({ ...g, bot: client.guilds.cache.has(g.id) })) };
   }
+  if (method === 'GET' && parts[0] === 'owner') {
+    if (!owner) bad('no-access');
+    return { servers: [...client.guilds.cache.values()].sort((a, b) => b.memberCount - a.memberCount).map(g => ({ id: g.id, name: g.name, icon: g.icon, members: g.memberCount })) };
+  }
   if (parts[0] === 'guild') {
     if (maintenance.isOn() && !owner) bad('updating', maintenance.state().message); // same rule as in Discord
     const ctx = await access(client, session, parts[1]);
