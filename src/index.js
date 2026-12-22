@@ -132,7 +132,17 @@ function allowed(interaction) {
 
 client.on(Events.InteractionCreate, async interaction => {
   try {
-    if (!interaction.inGuild() || !allowed(interaction)) return;
+    if (!interaction.inGuild()) return;
+    const what = interaction.isChatInputCommand() ? `/${interaction.commandName}` : interaction.customId || interaction.type;
+    if (!allowed(interaction)) {
+      console.log(`Blocked ${what} in ${interaction.guild?.name} (${interaction.guildId}) by ${interaction.user.tag}: system not active`);
+      // Unlicensed servers get nothing. Licensed servers get a short note (usually an old command Discord still shows).
+      if (license.isLicensed(interaction.guild) && interaction.isRepliable() && !interaction.isAutocomplete()) {
+        await interaction.reply({ content: 'This system is not active in this server. If you just got access, press Ctrl+R to refresh Discord.', flags: MessageFlags.Ephemeral }).catch(() => {});
+      }
+      return;
+    }
+    if (interaction.isChatInputCommand()) console.log(`${what} in ${interaction.guild.name} by ${interaction.user.tag}`);
 
     if (interaction.isChatInputCommand()) {
       if (interaction.commandName === 'help') return await interaction.reply({ embeds: [helpEmbed(interaction.guild)], flags: MessageFlags.Ephemeral });

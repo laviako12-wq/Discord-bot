@@ -278,7 +278,7 @@ async function buildServer(interaction, opts) {
     }
     roles[def.key] = await guild.roles.create({
       name: def.name,
-      color: def.color,
+      colors: { primaryColor: def.color },
       hoist: !!def.hoist,
       mentionable: !def.muted,
       permissions: new PermissionsBitField((def.perms || []).map((p) => P[p])),
