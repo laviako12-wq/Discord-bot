@@ -202,6 +202,51 @@
   }
   const chips = (list, name, remove) => h('div', { class: 'tags' }, list.map(x => h('button', { type: 'button', onclick: e => remove(x, e.currentTarget) }, h('bdi', {}, name(x)))));
 
+  Object.assign(TEXT, { upload: 'Upload a picture', uploadHint: '1024x400 fits best', previewAlt: 'How the welcome picture looks' });
+  TEXT.err['bad-picture'] = 'This picture could not be read. Try a PNG, JPG or WebP.';
+
+  // Any picture the browser can open becomes a small JPEG, so the bot never gets a big file
+  async function shrink(file) {
+    let img;
+    try { img = await createImageBitmap(file); } catch { throw Object.assign(new Error('bad-picture'), { code: 'bad-picture' }); }
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = h('canvas', { width: Math.max(1, Math.round(img.width * k)), height: Math.max(1, Math.round(img.height * k)) }), x = c.getContext('2d');
+    x.fillStyle = '#1b1b1d';
+    x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(img, 0, 0, c.width, c.height);
+    let url;
+    for (const q of [0.9, 0.75, 0.5]) { url = c.toDataURL('image/jpeg', q); if (url.length < 1500000) break; }
+    return url.split(',')[1];
+  }
+
+  // The welcome picture: what it shows, an upload button for your own picture, and how it looks now
+  function pictureSetting(f, id, send) {
+    const img = h('img', { class: 'shot', alt: t('previewAlt'), hidden: true });
+    let turn = 0;
+    const preview = async () => {
+      const mine = ++turn;
+      const r = await api(`guild/${guild.id}/welcome-picture`).catch(() => null);
+      if (mine !== turn) return;
+      img.hidden = !r?.image;
+      if (r?.image) img.src = r.image;
+    };
+    const select = h('select', { id, onchange: async e => { if (await send(e.target, e.target.value)) { f.value = e.target.value; preview(); } else e.target.value = f.value; } }, f.choices.map(c => h('option', { value: c.value }, c.label)));
+    select.value = f.value;
+    const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true, onchange: async () => {
+      const picked = file.files[0];
+      file.value = '';
+      if (!picked) return;
+      const r = await busy(btn, async () => api(`guild/${guild.id}/welcome-picture`, { system: sys.key, image: await shrink(picked) }));
+      if (!r) return;
+      sys = r.system;
+      select.value = f.value = sys.fields.find(x => x.id === f.id).value;
+      toast(t('saved'));
+      preview();
+    } });
+    const btn = h('button', { type: 'button', class: 'btn quiet', onclick: () => file.click() }, t('upload'));
+    preview();
+    return [select, file, btn, h('small', {}, t('uploadHint')), img];
+  }
+
   function setting(f) {
     const id = `f-${f.id}`;
     const send = async (el, value) => {
@@ -218,6 +263,7 @@
     if (f.type === 'toggle') ctl = h('input', { type: 'checkbox', role: 'switch', class: 'switch', id, checked: !!f.value, onchange: async e => { if (!await send(e.target, e.target.checked)) e.target.checked = !e.target.checked; } });
     else if (f.type === 'channel') ctl = channelSelect(f.value, { id, kinds: f.kind === 'category' ? [4] : TEXTY, onchange: e => revert(e, () => f.value) });
     else if (f.type === 'role') ctl = roleSelect(f.value, { id, grant: f.grant, onchange: e => revert(e, () => f.value) });
+    else if (f.type === 'choice' && f.picture) ctl = pictureSetting(f, id, send);
     else if (f.type === 'choice') { ctl = h('select', { id, onchange: e => revert(e, () => f.value) }, f.choices.map(c => h('option', { value: c.value }, c.label))); ctl.value = f.value; } else if (f.type === 'channels') {
       const name = c => { const x = guild.channels.find(y => y.id === c); return x ? `#${x.name}` : t('hidden'); };
       ctl = [chips(f.value, name, (c, b) => redraw(b, f.value.filter(x => x !== c))), channelSelect('', { id, empty: f.value.length ? t('addCh') : t('allCh'), onchange: e => e.target.value && redraw(e.target, [...f.value, e.target.value]) })];
