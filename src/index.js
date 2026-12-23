@@ -71,13 +71,18 @@ client.once(Events.ClientReady, async c => {
   reminders.startTimer(c);
   panel.refresh(c).catch(() => {});
   require('./backup').start(c);
+  require('./plus').start(c).catch(e => console.error('Plus error:', e));
+  require('./partner').start(c).catch(e => console.error('Partner reward error:', e));
   for (const p of plugins) if (p.start) Promise.resolve(p.start(c, g => license.has(g, p.key))).catch(e => console.error(`${p.key} start error:`, e));
   economy.startVoiceTimer(c, g => license.has(g, 'economy'));
   // Licenses with an expiry: re-sync every 10 minutes so expired servers lose their commands
   setInterval(() => { for (const g of c.guilds.cache.values()) { const l = store.db.licenses?.[g.id]; if (l?.expiresAt && l.expiresAt < Date.now() && !l.expiredSynced) { l.expiredSynced = true; registry.syncGuild(g); } } }, 10 * 6e4);
 });
 
-client.on(Events.GuildCreate, guild => registry.syncGuild(guild));
+client.on(Events.GuildCreate, guild => { registry.syncGuild(guild); require('./partner').onGuildCreate(guild).catch(e => console.error('Partner reward error:', e)); });
+client.on(Events.GuildDelete, guild => require('./partner').onGuildDelete(guild).catch(e => console.error('Partner reward error:', e)));
+client.on(Events.GuildMemberAdd, m => Promise.resolve(require('./plus').onMemberAdd(m)).catch(() => {}));
+client.on(Events.GuildMemberAdd, m => require('./partner').onMemberAdd(m).catch(e => console.error('Partner reward error:', e)));
 
 // ---------- Events (each one only runs when the server has that system) ----------
 const safe = fn => (...args) => Promise.resolve(fn(...args)).catch(e => console.error('event error:', e));
@@ -145,7 +150,7 @@ function helpEmbed(guild) {
   lines.push('⚙️ **Settings** · `/settings` `/help`');
   if (license.isOwnerGuild(guild)) lines.push('👑 **Owner** · `/owner panel` `/owner add` `/owner remove` `/owner list` `/owner info` `/owner systems` `/owner price` `/owner currency` `/owner invite` `/pricing`');
   return new EmbedBuilder().setColor(0x5865f2).setTitle(`🤖 PixelBot Commands · ${enabled.length} systems`)
-    .setDescription(lines.join(enabled.length > 30 ? ' · ' : '\n').slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
+    .setDescription(`${lines.join(enabled.length > 30 ? ' · ' : '\n')}${(t => (t.length ? `\n\n🙏 **Thanks to:** ${t.join(', ')}` : ''))(require('./plus').thanksList())}`.slice(0, 4096)).setFooter({ text: 'Pick a system in the menu to see what every command does' });
 }
 
 function helpMenus(guild) {
@@ -184,6 +189,7 @@ const COMMANDS = {
   config: require('./configcmd').handleCommand, setup: builder.handleInteraction, 'update-server': builder.handleInteraction, form: forms.handleCommand, settings: settings.handleCommand,
   owner: owner.handleCommand, pricing: owner.handleCommand, rolepanel: buttonroles.handleCommand,
   autoresponse: autoresponder.handleCommand, remind: reminders.handleCommand, reminders: reminders.handleCommand,
+  plus: require('./plus').handleCommand, creator: require('./plus').handleCommand, updates: require('./plus').handleCommand,
   shop: shop.handleCommand, rank: levels.handleCommand, levels: levels.handleCommand, levelrole: levels.handleCommand,
 };
 for (const n of SYSTEMS.moderation.commands) COMMANDS[n] = moderation.handleCommand;
@@ -191,7 +197,7 @@ for (const n of SYSTEMS.utility.commands) COMMANDS[n] = extras.handleCommand;
 for (const n of SYSTEMS.games.commands) COMMANDS[n] = games.handleCommand;
 for (const n of SYSTEMS.economy.commands) COMMANDS[n] = economy.handleCommand;
 menus.init(COMMANDS);
-const MODALS = {};
+const MODALS = { creator: require('./plus').handleModal };
 for (const p of plugins) {
   for (const n of p.system.commands) COMMANDS[n] = p.handleCommand;
   for (const b of p.system.buttons) { if (p.handleModal) MODALS[b] = p.handleModal; }
@@ -204,7 +210,7 @@ const AUTOCOMPLETE = { form: forms.autocomplete, owner: owner.autocomplete, eco:
 const BUTTONS = {
   ticket: tickets.handleButton, giveaway: giveaways.join, setup: builder.handleInteraction, verify: builder.handleInteraction,
   selfrole: builder.handleInteraction, form: forms.handleButton, vote: extras.handleButton, game: games.handleButton,
-  rr: buttonroles.handleButton, shop: shop.handleButton, lic: panel.handleButton,
+  rr: buttonroles.handleButton, shop: shop.handleButton, lic: panel.handleButton, creator: require('./plus').handleButton,
 };
 for (const p of plugins) if (p.handleButton) for (const b of p.system.buttons) BUTTONS[b] = p.handleButton;
 
@@ -220,6 +226,7 @@ function allowed(interaction) {
   }
   const prefix = interaction.customId.split(':')[0];
   if (prefix === 'lic') return license.isOwnerGuild(guild);
+  if (prefix === 'creator') return true; // review buttons check for the owner themselves
   if (prefix === 'help' || prefix === 'cfg' || prefix === 'menu') return true;
   const sys = BUTTON_TO_SYSTEM[prefix];
   return !!sys && license.has(guild, sys);

@@ -55,4 +55,5 @@ module.exports = [
   ...require('./shop').commands,
   ...require('./plugins').flatMap(p => p.commands),
   ...require('./configcmd').commands,
+  ...require('./plus').commands,
 ];

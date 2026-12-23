@@ -29,7 +29,8 @@ async function handleCommand(i) {
   }
   if (!i.memberPermissions.has(P.ManageMessages)) return i.reply({ flags: E, content: 'You need Manage Messages for that.' });
   if (sub === 'delete') { const had = !!t[name]; delete t[name]; store.save(); return i.reply({ flags: E, content: had ? `🗑️ Deleted \`${name}\`.` : 'No tag with that name.' }); }
-  if (Object.keys(t).length >= 200 && !t[name]) return i.reply({ flags: E, content: 'Max 200 tags.' });
+  const max = require('../plus').limit(i.guild, 200, 500);
+  if (Object.keys(t).length >= max && !t[name]) return i.reply({ flags: E, content: `Max ${max} tags.${max === 200 ? ' ⭐ Plus servers get 500.' : ''}` });
   t[name] = { text: i.options.getString('text').replace(/\\n/g, '\n'), uses: t[name]?.uses || 0, by: i.user.id };
   store.save();
   return i.reply({ flags: E, content: `✅ Tag \`${name}\` saved. Use it with \`/tag\` → **Show**.` });

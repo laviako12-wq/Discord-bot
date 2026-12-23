@@ -38,7 +38,7 @@ All bot text is in English.
 | `giveaways` | Giveaways | $3 | `/giveaway` |
 | `moderation` | Moderation | $5 | `/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/clear` `/slowmode` `/lock` `/unlock` |
 | `automod` | AutoMod & Logs | $4 | automatic, set with `/settings automod` `/settings logs` |
-| `welcome` | Welcome | $2 | automatic, set with `/settings welcome` `/settings goodbye` `/settings autorole` |
+| `welcome` | Welcome | $2 | automatic, set with `/settings welcome` `/settings welcome-image` `/settings welcome-test` `/settings goodbye` `/settings autorole` |
 | `forms` | Forms | $4 | `/form` · spam answers are blocked and staff see a seriousness score |
 | `utility` | Utility | $2 | `/suggest` `/poll` `/announce` `/serverinfo` `/userinfo` |
 | `games` | Games | $4 | `/rps` `/tictactoe` `/trivia` `/guess` `/slots` `/8ball` `/coinflip` `/dice` |

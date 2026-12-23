@@ -37,7 +37,7 @@ async function onMessage(msg) {
   const u = user(msg.guild.id, msg.author.id);
   if (Date.now() - u.last < 60000) return;
   u.last = Date.now();
-  const gain = 15 + Math.floor(Math.random() * 11);
+  const gain = (15 + Math.floor(Math.random() * 11)) * (require('./plus').xpBoosted(msg.guild.id) ? 2 : 1);
   u.xp += gain;
   u.total += gain;
   let leveled = false;
@@ -65,7 +65,7 @@ async function handleCommand(interaction) {
     const sorted = Object.entries(data(gid).users).sort((a, b) => b[1].total - a[1].total);
     const pos = sorted.findIndex(([id]) => id === t.id) + 1;
     return interaction.reply({ embeds: [new EmbedBuilder().setColor(0x5865f2).setAuthor({ name: t.tag, iconURL: t.displayAvatarURL() })
-      .setDescription(`**Level ${u.level}** · Rank #${pos || '-'}\n${progressBar(u.xp, need(u.level))}\n${u.xp} / ${need(u.level)} XP`)] });
+      .setDescription(`**Level ${u.level}** · Rank #${pos || '-'}\n${progressBar(u.xp, need(u.level))}\n${u.xp} / ${need(u.level)} XP${(b => (b.length ? `\n\n🏅 ${b.join(' · ')}` : ''))(require('./plus').badgesOf(t.id))}${require('./plus').xpBoosted(gid) ? '\n⚡ 2x XP is on in this server!' : ''}`)] });
   }
   if (interaction.commandName === 'levels') {
     const top = Object.entries(data(gid).users).sort((a, b) => b[1].total - a[1].total).slice(0, 10);

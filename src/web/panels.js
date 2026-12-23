@@ -4,6 +4,7 @@
 const { ChannelType: C, PermissionFlagsBits: P } = require('discord.js');
 const store = require('../storage');
 const plugins = require('../plugins');
+const welcomeCard = require('../welcomecard');
 
 const KINDS = {
   text: [C.GuildText, C.GuildAnnouncement],
@@ -21,6 +22,12 @@ const PANELS = {
     toggle('welcomeOn', 'Welcome message', { get: c => !c.welcomeOff, set: (c, v) => { if (v) delete c.welcomeOff; else c.welcomeOff = true; } }),
     channel('welcomeChannelId', 'Welcome channel'),
     { id: 'welcomeMessage', type: 'text', long: true, max: 1000, label: 'Welcome text', hint: 'You can use {user} {server} {count}' },
+    { id: 'welcomeImage', type: 'choice', label: 'Welcome picture', picture: true, choices: welcomeCard.CHOICES,
+      get: c => c.welcomeImage || 'off',
+      set: (c, v, guild) => {
+        c.welcomeImage = v;
+        return welcomeCard.isOwn(v) && !welcomeCard.hasOwn(guild.id) ? 'Saved. Now upload your picture.' : undefined;
+      } },
     channel('goodbyeChannelId', 'Goodbye channel'),
     role('autoRoleId', 'Role for every new member', { grant: true }),
   ] },
@@ -90,7 +97,7 @@ function view(key, guild) {
   if (!c) return { fields: [], needsSetup: !!panel };
   return {
     status: panel.status?.(c),
-    fields: panel.fields.map(f => ({ id: f.id, type: f.type, label: f.label, hint: f.hint, min: f.min, max: f.max, long: f.long, required: f.required, kind: f.kind || 'text', grant: f.grant, choices: f.choices, value: read(f, c) })),
+    fields: panel.fields.map(f => ({ id: f.id, type: f.type, label: f.label, hint: f.hint, min: f.min, max: f.max, long: f.long, required: f.required, kind: f.kind || 'text', grant: f.grant, choices: f.choices, picture: f.picture, value: read(f, c) })),
   };
 }
 
