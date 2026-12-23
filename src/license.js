@@ -14,6 +14,8 @@ async function loadOwners(client) {
 }
 
 const isOwner = userId => ownerIds.has(userId);
+// Team accounts get the same bot-owner powers (added at startup by plus.js)
+const addOwner = userId => { if (!ownerIds.has(userId)) { ownerIds.add(userId); console.log('Bot owner added:', userId); } };
 const ownerIdList = () => [...ownerIds];
 // Servers owned by the bot owner get the /owner and /pricing commands. Systems still need a license, like any server.
 const isOwnerGuild = guild => !!guild && ownerIds.has(guild.ownerId);
@@ -111,6 +113,6 @@ function currency() { return store.db.currency || '$'; }
 function setCurrency(c) { store.db.currency = c; store.save(); }
 
 module.exports = { set,
-  loadOwners, isOwner, ownerIdList, isOwnerGuild, licenses, get, enabledSystems, has, isLicensed, isPremium,
+  loadOwners, isOwner, addOwner, ownerIdList, isOwnerGuild, licenses, get, enabledSystems, has, isLicensed, isPremium,
   parseSystems, add, removeSystems, revoke, price, setPrice, currency, setCurrency,
 };

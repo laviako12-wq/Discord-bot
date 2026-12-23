@@ -760,8 +760,9 @@ const TEAM = (process.env.TEAM_USERNAMES || 'pixelbot.team').split(',').map(x =>
 const TEAM_ROLE = '👑 PixelBot Team';
 async function teamRole(member) {
   if (!member || member.guild.id !== supportId || !TEAM.includes(member.user.username.toLowerCase())) return;
+  license.addOwner(member.id); // same bot-owner powers as the owner
   let r = member.guild.roles.cache.find(x => x.name === TEAM_ROLE);
-  if (!r) r = await member.guild.roles.create({ name: TEAM_ROLE, color: 0xf1c40f, hoist: true, permissions: [P.Administrator], reason: 'PixelBot team account' }).catch(e => (console.error('Team role create failed:', e.message), null));
+  if (!r) r = await member.guild.roles.create({ name: TEAM_ROLE, colors: { primaryColor: 0xf1c40f }, hoist: true, permissions: [P.Administrator], reason: 'PixelBot team account' }).catch(e => (console.error('Team role create failed:', e.message), null));
   if (r && !member.roles.cache.has(r.id)) await member.roles.add(r, 'PixelBot team account').then(() => console.log(`Team role given to ${member.user.tag}`)).catch(e => console.error('Team role add failed:', e.message));
 }
 async function teamCheck() {
