@@ -263,6 +263,20 @@ async function redeem(user, raw, guild) {
   return `🎁 Code used! You got:\n${lines.map(l => `• ${l}`).join('\n')}`;
 }
 
+const websiteIntro = () => ({
+  embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle('🌐 PixelBot Website')
+    .setDescription([
+      'Add PixelBot to your server and manage everything from your browser.',
+      '',
+      '• ➕ Add the bot in one click',
+      '• 🖥️ Dashboard: turn systems on and off and change settings',
+      '• 📚 See every system and command',
+      '',
+      SITE,
+    ].join('\n'))],
+  components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Open the website').setEmoji('🌐').setURL(SITE))],
+});
+
 const CODES_CH = '🎁・codes';
 const codesIntro = () => ({
   embeds: [new EmbedBuilder().setColor(GOLD).setTitle('🎁 PixelBot Codes')
@@ -645,7 +659,7 @@ async function autoReview() {
 async function start(c) {
   client = c;
   if (!supportId) supportId = (await c.fetchInvite(INVITE).catch(() => null))?.guild?.id || null;
-  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); }
+  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); }
   console.log(`Plus on: ${Object.values(users()).filter(active).length} users with Plus`);
   await backupAll().catch(e => console.error('Plus backup error:', e));
   setInterval(() => backupAll().catch(e => console.error('Plus backup error:', e)), DAY);
