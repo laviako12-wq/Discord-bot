@@ -13,4 +13,9 @@ module.exports = [
       '🧪 **Try it:** `/settings welcome-test` sends the welcome message as if you just joined.',
     ].join('\n'),
   },
+  {
+    id: '2026-12-23-status-room',
+    title: 'Live bot status',
+    text: 'The status room in the support server now shows if PixelBot is online or getting an update. The message updates by itself, so check there first when the bot does not answer.',
+  },
 ];

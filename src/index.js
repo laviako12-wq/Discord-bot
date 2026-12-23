@@ -296,9 +296,10 @@ client.on(Events.ShardResume, id => console.log(`Reconnected to Discord (shard $
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.once(sig, () => {
     console.log(`${sig} received, saving data and shutting down`);
+    const exit = () => { store.flush(); process.exit(0); };
     store.flush();
-    client.destroy().finally(() => process.exit(0));
-    setTimeout(() => process.exit(0), 3000).unref();
+    setTimeout(exit, 4000);
+    require('./status').stop().finally(() => client.destroy()).finally(exit);
   });
 }
 
