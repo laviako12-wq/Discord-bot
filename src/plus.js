@@ -744,7 +744,7 @@ async function start(c) {
   client = c;
   if (!supportId) supportId = (await c.fetchInvite(INVITE).catch(() => null))?.guild?.id || null;
   if (support()) await require('./status').start(support());
-  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); await updatesRoom(); await postNews(); }
+  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); await updatesRoom(); await postNews(); await teamCheck().catch(e => console.error('Team check error:', e)); }
   console.log(`Plus on: ${Object.values(users()).filter(active).length} users with Plus`);
   await backupAll().catch(e => console.error('Plus backup error:', e));
   setInterval(() => backupAll().catch(e => console.error('Plus backup error:', e)), DAY);
@@ -755,6 +755,25 @@ async function start(c) {
   setInterval(async () => { for (const id of Object.keys(users())) await syncRoles(id).catch(() => {}); }, 6 * 36e5);
 }
 
-const onMemberAdd = m => (m.guild.id === supportId && users()[m.id] ? syncRoles(m.id) : null);
+// Team accounts (by username) get an admin role in the support server
+const TEAM = (process.env.TEAM_USERNAMES || 'pixelbot.team').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+const TEAM_ROLE = '👑 PixelBot Team';
+async function teamRole(member) {
+  if (!member || member.guild.id !== supportId || !TEAM.includes(member.user.username.toLowerCase())) return;
+  let r = member.guild.roles.cache.find(x => x.name === TEAM_ROLE);
+  if (!r) r = await member.guild.roles.create({ name: TEAM_ROLE, color: 0xf1c40f, hoist: true, permissions: [P.Administrator], reason: 'PixelBot team account' }).catch(e => (console.error('Team role create failed:', e.message), null));
+  if (r && !member.roles.cache.has(r.id)) await member.roles.add(r, 'PixelBot team account').then(() => console.log(`Team role given to ${member.user.tag}`)).catch(e => console.error('Team role add failed:', e.message));
+}
+async function teamCheck() {
+  const g = support();
+  if (!g) return;
+  for (const name of TEAM) {
+    const found = await g.members.fetch({ query: name, limit: 5 }).catch(() => null);
+    const m = found?.find(x => x.user.username.toLowerCase() === name);
+    if (m) await teamRole(m); else console.log(`Team account ${name} is not in the support server yet`);
+  }
+}
+
+const onMemberAdd = m => { teamRole(m).catch(() => {}); return m.guild.id === supportId && users()[m.id] ? syncRoles(m.id) : null; };
 
 module.exports = { badgesOf, xpBoosted, thanksList, videoInfo, commands, handleCommand, handleButton, handleModal, start, onMemberAdd, isPlus, limit, PERKS };
