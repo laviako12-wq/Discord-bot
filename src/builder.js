@@ -20,6 +20,7 @@ const tickets = require('./tickets');
 const forms = require('./forms');
 const store = require('./storage');
 const license = require('./license');
+const welcomeCard = require('./welcomecard');
 
 
 // Fixed names the bot uses to find things again after a restart.
@@ -668,21 +669,16 @@ async function onMemberAdd(member) {
     (c) => c.type === ChannelType.GuildText && c.name.includes(WELCOME_CHANNEL_MARK),
   );
   if (welcome && !store.settings(guild.id).welcomeOff) {
-    await welcome
-      .send({
-        content: `${member}`,
-        embeds: [
-          new EmbedBuilder()
-            .setColor(0x5865f2)
-            .setTitle(`👋 Welcome to ${guild.name}!`)
-            .setDescription(
-              verifyChannel ? `To get started, go to ${verifyChannel} and click "Verify me".` : 'Have fun!',
-            )
-            .setThumbnail(member.user.displayAvatarURL())
-            .setFooter({ text: `You are member #${guild.memberCount}` }),
-        ],
-      })
-      .catch(() => {});
+    const embed = new EmbedBuilder()
+      .setColor(0x5865f2)
+      .setTitle(`👋 Welcome to ${guild.name}!`)
+      .setDescription(
+        verifyChannel ? `To get started, go to ${verifyChannel} and click "Verify me".` : 'Have fun!',
+      )
+      .setThumbnail(member.user.displayAvatarURL())
+      .setFooter({ text: `You are member #${guild.memberCount}` });
+    const files = await welcomeCard.decorate(member, embed);
+    await welcome.send({ content: `${member}`, embeds: [embed], files }).catch(() => {});
   }
 }
 
