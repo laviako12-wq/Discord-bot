@@ -3,6 +3,7 @@ const { SlashCommandBuilder, PermissionFlagsBits: P, ChannelType, EmbedBuilder, 
 const store = require('./storage');
 const { sendLog, ok, err } = require('./util');
 const welcomeCard = require('./welcomecard');
+const license = require('./license');
 
 const E = MessageFlags.Ephemeral;
 const onOff = (o, name, desc) => o.addBooleanOption(x => x.setName(name).setDescription(desc));
@@ -20,6 +21,7 @@ const commands = [
       .addStringOption(o => o.setName('picture').setDescription('What the picture shows').setRequired(true)
         .addChoices(...welcomeCard.CHOICES.map(c => ({ name: c.label, value: c.value }))))
       .addAttachmentOption(o => o.setName('file').setDescription('Your own picture (PNG, JPG or WebP). 1024x400 fits best')))
+    .addSubcommand(s => s.setName('welcome-test').setDescription('Send the welcome message now, as if you just joined'))
     .addSubcommand(s => s.setName('goodbye').setDescription('Message when someone leaves')
       .addChannelOption(o => o.setName('channel').setDescription('Channel (empty = off)').addChannelTypes(ChannelType.GuildText)))
     .addSubcommand(s => s.setName('autorole').setDescription('Role every new member gets automatically')
@@ -58,6 +60,7 @@ async function handleCommand(interaction) {
     )] });
   }
   if (sub === 'welcome-image') return welcomeImage(interaction, s);
+  if (sub === 'welcome-test') return welcomeTest(interaction, s);
   if (sub === 'logs') {
     s.logChannelId = o.getChannel('channel').id;
     s.modLogChannelId = o.getChannel('mod_channel')?.id || null;
@@ -97,6 +100,23 @@ async function welcomeImage(interaction, s) {
   else if (!s.welcomeChannelId) notes.push('⚠️ Pick a welcome channel too, with `/settings welcome`.');
   const { embeds, files } = await welcomeMessage(interaction.member);
   return interaction.editReply({ content: notes.join('\n'), embeds, files });
+}
+
+// Post the real welcome message in the real channel, for the manager who asks
+async function welcomeTest(interaction, s) {
+  await interaction.deferReply({ flags: E });
+  const reply = embed => interaction.editReply({ embeds: [embed] });
+  if (!license.has(interaction.guild, 'welcome')) return reply(err('The Welcome system is off in this server.'));
+  if (s.welcomeOff) return reply(err('The welcome message is off in this server.'));
+  const channel = interaction.guild.channels.cache.get(s.welcomeChannelId);
+  if (!channel) return reply(err('Pick a welcome channel first, with `/settings welcome`.'));
+  try {
+    const sent = await channel.send(await welcomeMessage(interaction.member));
+    return reply(ok(`✅ Sent to ${channel}: ${sent.url}\nNew members get the same message.`));
+  } catch (e) {
+    console.error('Welcome test failed:', e.message);
+    return reply(err(`I could not send it to ${channel}. Give me **View Channel**, **Send Messages**, **Embed Links** and **Attach Files** there.`));
+  }
 }
 
 // ---------- Events ----------

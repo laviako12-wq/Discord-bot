@@ -60,6 +60,7 @@ a.server:hover{background:var(--raise)}
 .set label,.opt label{font-weight:500}
 .set small,.opt small{display:block;color:var(--dim);font-size:15px;font-weight:400}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shot{display:block;width:100%;height:auto;border-radius:10px}.shot[hidden]{display:none}
 .box select,.box input:not(.switch),.box textarea{flex:1 1 180px;width:100%;min-height:46px;padding:9px 12px;border:1px solid #70707a;border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
 .box textarea{min-height:104px;resize:vertical}
 .box select[aria-invalid=true],.box input[aria-invalid=true]{border-color:#ff7b84}

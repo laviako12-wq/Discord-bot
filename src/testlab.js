@@ -37,7 +37,7 @@ const TIPS = {
   tickets: ['Press the button in the open ticket channel', 'Claim and close the ticket, check the transcript in logs'],
   giveaways: ['`/giveaway` → **Start**', 'Press Join, wait 1 minute, then `/giveaway` → **Reroll**'],
   forms: ['Fill the staff application in the apply channel', 'Accept it in the applications channel'],
-  welcome: ['`/settings welcome` to set a message', '`/settings welcome-image` to pick a picture and see a preview', 'Invite an alt account and see the welcome'],
+  welcome: ['`/settings welcome` to set a message', '`/settings welcome-image` to pick a picture and see a preview', '`/settings welcome-test` to send the welcome as if you just joined', 'Invite an alt account and see the welcome'],
   automod: ['Send a Discord invite link, it should be deleted', 'Edit and delete a message, check the logs'],
   moderation: ['`/mod` → **Warn** an alt, then `/mod` → **Warnings**', '`/mod` → **Timeout**, `/mod` → **Clear**, `/mod` → **Lock** and `/mod` → **Unlock** this channel'],
   antiraid: ['`/antiraid` → **Status**', '`/antiraid` → **Lockdown** then `/antiraid` → **Unlock**', 'Mention someone and delete it fast (ghost ping)'],

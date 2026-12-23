@@ -32,14 +32,7 @@ async function download(url) {
   return loadImage(Buffer.from(await r.arrayBuffer()));
 }
 
-// Save the picture a manager uploaded. Discord's link to it stops working after a while, so the bot keeps a copy.
-// Returns an error text, or null when it was saved.
-async function saveOwn(guildId, file) {
-  if (!/^image\/(png|jpe?g|webp)/.test(file.contentType || '')) return 'The file must be a PNG, JPG or WebP picture.';
-  if (file.size > MAX_FILE) return 'The picture is too big. The limit is 8 MB.';
-  if (!file.width || !file.height || file.width > MAX_SIDE || file.height > MAX_SIDE) return `The picture can be up to ${MAX_SIDE} pixels on each side.`;
-  let img;
-  try { img = await download(file.url); } catch (e) { console.error('Welcome picture failed:', e.message); return 'I could not read this picture. Try another one.'; }
+async function keep(guildId, img) {
   const k = Math.min(1, 1600 / Math.max(img.width, img.height));
   const c = createCanvas(Math.max(1, Math.round(img.width * k)), Math.max(1, Math.round(img.height * k)));
   const x = c.getContext('2d');
@@ -48,7 +41,38 @@ async function saveOwn(guildId, file) {
   x.drawImage(img, 0, 0, c.width, c.height);
   fs.mkdirSync(DIR, { recursive: true });
   fs.writeFileSync(fileOf(guildId), await c.encode('jpeg', 90));
+}
+
+// Save the picture a manager uploaded in Discord. Its link stops working after a while, so the bot keeps a copy.
+// Returns an error text, or null when it was saved.
+async function saveOwn(guildId, file) {
+  if (!/^image\/(png|jpe?g|webp)/.test(file.contentType || '')) return 'The file must be a PNG, JPG or WebP picture.';
+  if (file.size > MAX_FILE) return 'The picture is too big. The limit is 8 MB.';
+  if (!file.width || !file.height || file.width > MAX_SIDE || file.height > MAX_SIDE) return `The picture can be up to ${MAX_SIDE} pixels on each side.`;
+  try { await keep(guildId, await download(file.url)); } catch (e) { console.error('Welcome picture failed:', e.message); return 'I could not read this picture. Try another one.'; }
   return null;
+}
+
+// Width and height from a JPEG's header, so a huge picture is refused before it is unpacked
+function jpegSize(b) {
+  if (b.length < 4 || b.readUInt16BE(0) !== 0xffd8) return null;
+  for (let i = 2; i + 9 < b.length;) {
+    if (b[i] !== 0xff) return null;
+    const m = b[i + 1];
+    if (m === 0xff) { i++; continue; }
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { height: b.readUInt16BE(i + 5), width: b.readUInt16BE(i + 7) };
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
+// Save the picture from the dashboard, which always sends a small JPEG. Returns false when it isn't one.
+async function saveJpeg(guildId, base64) {
+  if (typeof base64 !== 'string') return false;
+  const data = Buffer.from(base64, 'base64'), size = jpegSize(data);
+  if (!size || !size.width || !size.height || size.width > 2000 || size.height > 2000) return false;
+  try { await keep(guildId, await loadImage(data)); } catch (e) { console.error('Welcome picture failed:', e.message); return false; }
+  return true;
 }
 
 // The font has Latin, Cyrillic and Hebrew letters. A name with anything else would show empty boxes.
@@ -152,4 +176,4 @@ async function decorate(member, embed) {
   }
 }
 
-module.exports = { CHOICES, isOwn, hasOwn, saveOwn, decorate };
+module.exports = { CHOICES, isOwn, hasOwn, saveOwn, saveJpeg, render, decorate };

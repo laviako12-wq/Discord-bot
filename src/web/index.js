@@ -117,8 +117,18 @@ function overview({ guild, member }) {
 const system = ({ guild, member }, key) => ({ ...entry(key, guild), ...panels.view(key, guild), actions: actions.list(key, guild, member) });
 
 // ---------- Routes ----------
+const welcomeCard = require('../welcomecard');
+
+// How the welcome picture looks for the manager who is asking
+async function welcomePreview(member) {
+  limit(`preview:${member.id}`, 20, 6e4);
+  const pic = await welcomeCard.render(member);
+  return { image: pic && `data:image/${pic.name.endsWith('.png') ? 'png' : 'jpeg'};base64,${pic.data.toString('base64')}` };
+}
+
 async function guildRoute(ctx, method, parts, body, url) {
   const { guild, member } = ctx, [what, key] = parts;
+  if (method === 'GET' && what === 'welcome-picture') return welcomePreview(member);
   if (method === 'GET') {
     if (!what) return overview(ctx);
     if (what === 'system' && Object.hasOwn(SYSTEMS, key)) return system(ctx, key);
@@ -147,6 +157,16 @@ async function guildRoute(ctx, method, parts, body, url) {
     const r = await panels.save(sys, body.field, body.value, guild, member);
     note(guild, member, 'set', `${SYSTEMS[sys].name}: ${r.label}`);
     return { ...r, system: system(ctx, sys) };
+  }
+  if (what === 'welcome-picture') {
+    if (sys !== 'welcome') bad('not-found');
+    limit(`picture:${member.id}`, 10, 6e4);
+    if (!await welcomeCard.saveJpeg(guild.id, body.image)) bad('bad-picture');
+    const s = store.settings(guild.id);
+    if (!welcomeCard.isOwn(s.welcomeImage)) s.welcomeImage = 'custom';
+    store.save();
+    note(guild, member, 'set', `${SYSTEMS[sys].name}: Welcome picture`);
+    return { system: system(ctx, sys) };
   }
   if (what === 'run') {
     const r = body.modal
@@ -182,7 +202,7 @@ async function ownerSet(client, session, body) {
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const parts = []; let size = 0;
-    req.on('data', d => { size += d.length; if (size > MAX_BODY) { req.pause(); try { bad('too-long'); } catch (e) { reject(e); } } else parts.push(d); });
+    req.on('data', d => { size += d.length; if (size > (req.maxBody || MAX_BODY)) { req.pause(); try { bad('too-long'); } catch (e) { reject(e); } } else parts.push(d); });
     req.on('end', () => {
       try {
         const b = JSON.parse(Buffer.concat(parts).toString() || '{}');
@@ -204,6 +224,8 @@ async function route(req, res, { client, commands, handlers }) {
   // Another site's form can't send this header, so it can't act for a signed-in manager
   if (method === 'POST' && req.headers['x-dashboard'] !== '1') bad('no-access');
   limit(`ip:${req.headers['x-client-ip'] || req.socket.remoteAddress}`, 240, 6e4);
+  // Only a signed-in manager may send something as big as a picture
+  if (parts[0] === 'guild' && parts[2] === 'welcome-picture' && sessionOf(req)) req.maxBody = 2 * 1024 * 1024;
   const body = method === 'POST' ? await readBody(req) : {};
 
   if (method === 'POST' && parts[0] === 'login') {
