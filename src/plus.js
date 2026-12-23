@@ -41,6 +41,7 @@ const rewardText = r => [
   r.codes && r.codes.map(([t, n]) => `${n} ${REWARDS[t].short} codes`).join(', ') + ' to give away',
 ].filter(Boolean).join(' + ');
 
+const changelog = require('./changelog');
 const data = () => (store.db.plus ||= { users: {}, subs: {}, next: 1, channels: {} });
 const users = () => data().users; // userId -> { until (0 = forever), guildId }
 const active = u => !!u && (u.until === 0 || u.until > Date.now());
@@ -369,6 +370,36 @@ async function updatesRoom() {
   return ch;
 }
 
+const updateEmbed = (title, text) => new EmbedBuilder().setColor(0x5865f2).setTitle(`📢 ${title}`).setDescription(text).setFooter({ text: 'PixelBot updates' }).setTimestamp();
+
+// Post in the updates room and in every server that follows it. Returns how many servers got it straight from the bot.
+async function postUpdate(src, emb) {
+  const msg = await src.send({ embeds: [emb] });
+  let sent = 0;
+  if (src.type === ChannelType.GuildAnnouncement) await msg.crosspost().catch(e => console.error('Crosspost failed:', e.message));
+  for (const [gid, cid] of Object.entries(data().followers || {})) {
+    const ch = client.channels.cache.get(cid);
+    if (ch && await ch.send({ embeds: [emb] }).catch(() => null)) sent++;
+    else if (!client.guilds.cache.has(gid)) delete data().followers[gid];
+  }
+  store.save();
+  return sent;
+}
+
+// After every bot update: post what's new, once
+async function postNews() {
+  const posted = data().posted ||= [];
+  const news = changelog.filter(x => !posted.includes(x.id));
+  const src = news.length ? await updatesRoom() : null;
+  if (!src) return;
+  for (const x of news) {
+    try { await postUpdate(src, updateEmbed(x.title, x.text)); } catch (e) { console.error(`Update post ${x.id} failed:`, e.message); return; } // tried again on the next start
+    posted.push(x.id);
+    store.flush();
+    console.log(`Update posted: ${x.id}`);
+  }
+}
+
 async function updates(i, sub) {
   if (sub === 'follow') {
     if (!i.memberPermissions.has(P.ManageGuild)) return i.reply({ flags: E, content: 'You need Manage Server.' });
@@ -388,18 +419,9 @@ async function updates(i, sub) {
   if (!src) return i.reply({ flags: E, content: 'Could not find or make the updates room in the support server.' });
   await i.deferReply({ flags: E });
   const img = i.options.getAttachment('image');
-  const emb = new EmbedBuilder().setColor(0x5865f2).setTitle(`📢 ${i.options.getString('title')}`)
-    .setDescription(i.options.getString('message').replace(/\\n/g, '\n')).setFooter({ text: 'PixelBot updates' }).setTimestamp();
+  const emb = updateEmbed(i.options.getString('title'), i.options.getString('message').replace(/\\n/g, '\n'));
   if (img && /^image\//.test(img.contentType || '')) emb.setImage(img.url);
-  const msg = await src.send({ embeds: [emb] });
-  let sent = 0;
-  if (src.type === ChannelType.GuildAnnouncement) await msg.crosspost().catch(e => console.error('Crosspost failed:', e.message));
-  for (const [gid, cid] of Object.entries(data().followers || {})) {
-    const ch = client.channels.cache.get(cid);
-    if (ch && await ch.send({ embeds: [emb] }).catch(() => null)) sent++;
-    else if (!client.guilds.cache.has(gid)) delete data().followers[gid];
-  }
-  store.save();
+  const sent = await postUpdate(src, emb);
   return i.editReply(`📢 Posted in ${src}${src.type === ChannelType.GuildAnnouncement ? ' and sent to every server that follows it' : ''}.${sent ? ` Also sent to ${sent} server${sent > 1 ? 's' : ''}.` : ''}`);
 }
 
@@ -721,7 +743,7 @@ async function autoReview() {
 async function start(c) {
   client = c;
   if (!supportId) supportId = (await c.fetchInvite(INVITE).catch(() => null))?.guild?.id || null;
-  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); await updatesRoom(); }
+  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); await updatesRoom(); await postNews(); }
   console.log(`Plus on: ${Object.values(users()).filter(active).length} users with Plus`);
   await backupAll().catch(e => console.error('Plus backup error:', e));
   setInterval(() => backupAll().catch(e => console.error('Plus backup error:', e)), DAY);
