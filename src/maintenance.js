@@ -7,11 +7,13 @@ const license = require('./license');
 const state = () => store.db.maintenance || {};
 const isOn = () => process.env.MAINTENANCE === '1' || !!state().on;
 const DEFAULT = 'The bot is getting an update right now. It will be back in a few minutes!';
+const message = () => state().message || DEFAULT;
 
 function set(on, message, client) {
   store.db.maintenance = on ? { on: true, message: message || DEFAULT, at: Date.now() } : { on: false };
   store.flush();
   presence(client);
+  require('./status').refresh(); // read lazily: status loads this file
 }
 
 function presence(client) {
@@ -21,7 +23,7 @@ function presence(client) {
 }
 
 const notice = () => new EmbedBuilder().setColor(0xf1c40f).setTitle('🛠️ Update in progress')
-  .setDescription(`${state().message || DEFAULT}${state().at ? `\nStarted <t:${Math.floor(state().at / 1000)}:R>.` : ''}`);
+  .setDescription(`${message()}${state().at ? `\nStarted <t:${Math.floor(state().at / 1000)}:R>.` : ''}`);
 
 // Returns true when the interaction was answered with the notice (the caller then stops)
 async function block(interaction) {
@@ -31,4 +33,4 @@ async function block(interaction) {
   return true;
 }
 
-module.exports = { isOn, set, presence, block, state };
+module.exports = { isOn, set, presence, block, state, message };
