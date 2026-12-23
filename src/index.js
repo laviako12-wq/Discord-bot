@@ -79,7 +79,8 @@ client.once(Events.ClientReady, async c => {
   setInterval(() => { for (const g of c.guilds.cache.values()) { const l = store.db.licenses?.[g.id]; if (l?.expiresAt && l.expiresAt < Date.now() && !l.expiredSynced) { l.expiredSynced = true; registry.syncGuild(g); } } }, 10 * 6e4);
 });
 
-client.on(Events.GuildCreate, guild => { registry.syncGuild(guild); require('./partner').onGuildCreate(guild).catch(e => console.error('Partner reward error:', e)); });
+client.on(Events.GuildCreate, guild => { registry.syncGuild(guild); require('./security').log(`➕ Added to **${guild.name}** (\`${guild.id}\`), ${guild.memberCount} members. Now in ${guild.client.guilds.cache.size} servers.`); require('./partner').onGuildCreate(guild).catch(e => console.error('Partner reward error:', e)); });
+client.on(Events.GuildDelete, guild => guild.available !== false && require('./security').log(`➖ Removed from **${guild.name}** (\`${guild.id}\`). Now in ${guild.client.guilds.cache.size} servers.`));
 client.on(Events.GuildDelete, guild => require('./partner').onGuildDelete(guild).catch(e => console.error('Partner reward error:', e)));
 client.on(Events.GuildMemberAdd, m => Promise.resolve(require('./plus').onMemberAdd(m)).catch(() => {}));
 client.on(Events.GuildMemberAdd, m => require('./partner').onMemberAdd(m).catch(e => console.error('Partner reward error:', e)));
@@ -236,6 +237,8 @@ client.on(Events.InteractionCreate, async interaction => {
   try {
     if (!interaction.inGuild()) return;
     if (await maintenance.block(interaction)) return;
+    if (await require('./security').rateLimited(interaction)) return;
+    require('./security').audit(interaction);
     const what = interaction.isChatInputCommand() ? `/${interaction.commandName}` : interaction.customId || interaction.type;
     if (!allowed(interaction)) {
       console.log(`Blocked ${what} in ${interaction.guild?.name} (${interaction.guildId}) by ${interaction.user.tag}: system not active`);

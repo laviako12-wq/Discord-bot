@@ -249,9 +249,16 @@ function makeCodes(reward, n, uses, owner) {
 }
 
 // Use a code. Returns the text to show.
+const fails = new Map(); // userId -> [times of wrong codes]
 async function redeem(user, raw, guild) {
+  const now = Date.now(), f = (fails.get(user.id) || []).filter(t => now - t < 15 * 6e4);
+  if (f.length >= 5) return `🔒 Too many wrong codes. Try again <t:${Math.ceil((f[0] + 15 * 6e4) / 1000)}:R>.`;
   const code = String(raw || '').trim().toUpperCase(), c = codes()[code];
-  if (!c) return '❌ That code does not exist. Check the spelling.';
+  if (!c) {
+    f.push(now); fails.set(user.id, f);
+    if (f.length === 5) { console.log(`Code guard: ${user.tag} locked after 5 wrong codes`); require('./security').log(`🔒 **Code guard:** ${user.tag} (\`${user.id}\`) typed 5 wrong codes in 15 minutes and was locked for 15 minutes.`); }
+    return '❌ That code does not exist. Check the spelling.';
+  }
   if (c.used.includes(user.id)) return 'You already used this code.';
   if (c.owner === user.id) return '🎁 This is one of your codes to give away. Give it to a viewer or use it in a giveaway!';
   if (c.used.length >= c.uses) return '❌ This code was already used up.';
@@ -744,7 +751,7 @@ async function start(c) {
   client = c;
   if (!supportId) supportId = (await c.fetchInvite(INVITE).catch(() => null))?.guild?.id || null;
   if (support()) await require('./status').start(support());
-  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); await updatesRoom(); await postNews(); await teamCheck().catch(e => console.error('Team check error:', e)); }
+  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); await updatesRoom(); await postNews(); await teamCheck().catch(e => console.error('Team check error:', e)); await securityLog(`✅ PixelBot started. In ${client.guilds.cache.size} servers. Owners: ${license.ownerIdList().length}.`); }
   console.log(`Plus on: ${Object.values(users()).filter(active).length} users with Plus`);
   await backupAll().catch(e => console.error('Plus backup error:', e));
   setInterval(() => backupAll().catch(e => console.error('Plus backup error:', e)), DAY);
@@ -760,6 +767,10 @@ const TEAM = (process.env.TEAM_USERNAMES || 'pixelbot.team').split(',').map(x =>
 const TEAM_ROLE = '👑 PixelBot Team';
 async function teamRole(member) {
   if (!member || member.guild.id !== supportId || !TEAM.includes(member.user.username.toLowerCase())) return;
+  // Lock each team name to the first account that had it, so a new account with that name later gets nothing
+  const ids = (data().teamIds ||= {}), name = member.user.username.toLowerCase();
+  if (ids[name] && ids[name] !== member.id) { securityLog(`🚨 **${member.user.tag}** (\`${member.id}\`) has the team name **${name}** but is not the real team account. No access given.`); return; }
+  if (!ids[name]) { ids[name] = member.id; store.save(); }
   license.addOwner(member.id); // same bot-owner powers as the owner
   let r = member.guild.roles.cache.find(x => x.name === TEAM_ROLE);
   if (!r) r = await member.guild.roles.create({ name: TEAM_ROLE, colors: { primaryColor: 0xf1c40f }, hoist: true, permissions: [P.Administrator], reason: 'PixelBot team account' }).catch(e => (console.error('Team role create failed:', e.message), null));
@@ -775,6 +786,12 @@ async function teamCheck() {
   }
 }
 
+// Private security log in the support server (only admins see it)
+async function securityLog(text) {
+  const ch = await room('security', '🔒・bot-security', true).catch(() => null);
+  if (ch) await ch.send({ content: `${text.slice(0, 1900)} · <t:${Math.floor(Date.now() / 1000)}:t>`, allowedMentions: { parse: [] } }).catch(() => {});
+}
+
 const onMemberAdd = m => { teamRole(m).catch(() => {}); return m.guild.id === supportId && users()[m.id] ? syncRoles(m.id) : null; };
 
-module.exports = { badgesOf, xpBoosted, thanksList, videoInfo, commands, handleCommand, handleButton, handleModal, start, onMemberAdd, isPlus, limit, PERKS };
+module.exports = { securityLog, badgesOf, xpBoosted, thanksList, videoInfo, commands, handleCommand, handleButton, handleModal, start, onMemberAdd, isPlus, limit, PERKS };
