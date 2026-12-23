@@ -189,7 +189,7 @@ const COMMANDS = {
   config: require('./configcmd').handleCommand, setup: builder.handleInteraction, 'update-server': builder.handleInteraction, form: forms.handleCommand, settings: settings.handleCommand,
   owner: owner.handleCommand, pricing: owner.handleCommand, rolepanel: buttonroles.handleCommand,
   autoresponse: autoresponder.handleCommand, remind: reminders.handleCommand, reminders: reminders.handleCommand,
-  plus: require('./plus').handleCommand, creator: require('./plus').handleCommand,
+  plus: require('./plus').handleCommand, creator: require('./plus').handleCommand, updates: require('./plus').handleCommand,
   shop: shop.handleCommand, rank: levels.handleCommand, levels: levels.handleCommand, levelrole: levels.handleCommand,
 };
 for (const n of SYSTEMS.moderation.commands) COMMANDS[n] = moderation.handleCommand;

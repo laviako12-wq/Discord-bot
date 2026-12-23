@@ -28,7 +28,7 @@ const FREE = Object.keys(SYSTEMS).filter(k => !PAID.includes(k) && !OWNER_ONLY.i
 
 const KEYS = Object.keys(SYSTEMS);
 const PREMIUM_KEYS = KEYS.filter(k => SYSTEMS[k].premium);
-const CORE_COMMANDS = ['help', 'settings', 'config', 'plus', 'creator']; // every licensed server gets these
+const CORE_COMMANDS = ['help', 'settings', 'config', 'plus', 'creator', 'updates']; // every licensed server gets these
 const OWNER_COMMANDS = ['owner', 'pricing']; // only in servers owned by the bot owner
 
 const MENU_NAMES = {

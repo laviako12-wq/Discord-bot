@@ -325,6 +325,13 @@ const commands = [
       .addUserOption(o => o.setName('user').setDescription('User').setRequired(true))
       .addStringOption(o => o.setName('time').setDescription('How long').setRequired(true).addChoices(
         { name: '1 month', value: '30' }, { name: '3 months', value: '90' }, { name: '1 year', value: '365' }, { name: 'Forever', value: '0' }, { name: 'Remove', value: 'remove' }))),
+  new SlashCommandBuilder().setName('updates').setDescription('📢 PixelBot news and updates')
+    .addSubcommand(s => s.setName('follow').setDescription('Get PixelBot updates in a channel of this server')
+      .addChannelOption(o => o.setName('channel').setDescription('Where updates are posted').addChannelTypes(ChannelType.GuildText).setRequired(true)))
+    .addSubcommand(s => s.setName('post').setDescription('Owner: post an update to every server that follows')
+      .addStringOption(o => o.setName('title').setDescription('Title').setRequired(true).setMaxLength(200))
+      .addStringOption(o => o.setName('message').setDescription('Text, \\n for a new line').setRequired(true).setMaxLength(3500))
+      .addAttachmentOption(o => o.setName('image').setDescription('Picture (optional)'))),
   new SlashCommandBuilder().setName('creator').setDescription('🎬 Creator program: make a video, win Plus')
     .addSubcommand(s => s.setName('info').setDescription('How the creator program works'))
     .addSubcommand(s => s.setName('submit').setDescription('Send your video about PixelBot')
@@ -342,8 +349,63 @@ const PERKS = [
   `⭐ **The ${PLUS_ROLE} role** in the support server`,
 ].join('\n');
 
+// The updates room: an Announcement channel in the support server that other servers follow
+async function updatesRoom() {
+  const g = support();
+  if (!g) return null;
+  let ch = g.channels.cache.get(data().channels.updates);
+  if (ch) return ch;
+  ch = g.channels.cache.find(c => c.type === ChannelType.GuildAnnouncement && /update/i.test(c.name));
+  if (!ch) {
+    const opts = { name: '📢・pixelbot-updates', topic: 'PixelBot news. Get these in your server with /updates follow', permissionOverwrites: [
+      { id: g.roles.everyone.id, deny: [P.SendMessages, P.CreatePublicThreads, P.CreatePrivateThreads] },
+      { id: client.user.id, allow: [P.ViewChannel, P.SendMessages, P.EmbedLinks, P.ManageMessages] }], reason: 'PixelBot updates room' };
+    ch = await g.channels.create({ ...opts, type: ChannelType.GuildAnnouncement }).catch(() => null)
+      || await g.channels.create({ ...opts, type: ChannelType.GuildText }).catch(e => (console.error('Updates room create failed:', e.message), null));
+    if (ch) await ch.send({ embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle('📢 PixelBot Updates')
+      .setDescription('New systems, fixes and news about PixelBot are posted here.\n\n**Get them in your own server:** run `/updates follow` and pick a channel.' + (ch.type === ChannelType.GuildAnnouncement ? ' You can also press **Follow** above.' : ''))] }).catch(() => {});
+  }
+  if (ch) { data().channels.updates = ch.id; store.save(); console.log(`Updates room: #${ch.name} (${ch.type === ChannelType.GuildAnnouncement ? 'announcement' : 'text'})`); }
+  return ch;
+}
+
+async function updates(i, sub) {
+  if (sub === 'follow') {
+    if (!i.memberPermissions.has(P.ManageGuild)) return i.reply({ flags: E, content: 'You need Manage Server.' });
+    const target = i.options.getChannel('channel');
+    const src = await updatesRoom();
+    if (!src) return i.reply({ flags: E, content: 'The updates room is not ready right now. Try again later.' });
+    if (src.type === ChannelType.GuildAnnouncement) {
+      const ok = await src.addFollower(target, `Followed by ${i.user.tag}`).then(() => true).catch(e => (console.error('Follow failed:', e.message), false));
+      if (!ok) return i.reply({ flags: E, content: `I could not follow in ${target}. Give me the **Manage Webhooks** permission there and try again.` });
+    } else {
+      (data().followers ||= {})[i.guildId] = target.id; store.save();
+    }
+    return i.reply({ flags: E, content: `📢 Done! PixelBot updates will be posted in ${target}.` });
+  }
+  if (!license.isOwner(i.user.id)) return i.reply({ flags: E, content: 'Only the bot owner can post updates.' });
+  const src = await updatesRoom();
+  if (!src) return i.reply({ flags: E, content: 'Could not find or make the updates room in the support server.' });
+  await i.deferReply({ flags: E });
+  const img = i.options.getAttachment('image');
+  const emb = new EmbedBuilder().setColor(0x5865f2).setTitle(`📢 ${i.options.getString('title')}`)
+    .setDescription(i.options.getString('message').replace(/\\n/g, '\n')).setFooter({ text: 'PixelBot updates' }).setTimestamp();
+  if (img && /^image\//.test(img.contentType || '')) emb.setImage(img.url);
+  const msg = await src.send({ embeds: [emb] });
+  let sent = 0;
+  if (src.type === ChannelType.GuildAnnouncement) await msg.crosspost().catch(e => console.error('Crosspost failed:', e.message));
+  for (const [gid, cid] of Object.entries(data().followers || {})) {
+    const ch = client.channels.cache.get(cid);
+    if (ch && await ch.send({ embeds: [emb] }).catch(() => null)) sent++;
+    else if (!client.guilds.cache.has(gid)) delete data().followers[gid];
+  }
+  store.save();
+  return i.editReply(`📢 Posted in ${src}${src.type === ChannelType.GuildAnnouncement ? ' and sent to every server that follows it' : ''}.${sent ? ` Also sent to ${sent} server${sent > 1 ? 's' : ''}.` : ''}`);
+}
+
 async function handleCommand(i) {
   const sub = i.options.getSubcommand();
+  if (i.commandName === 'updates') return updates(i, sub);
   if (i.commandName === 'creator') return creator(i, sub);
   const me = users()[i.user.id];
 
@@ -659,7 +721,7 @@ async function autoReview() {
 async function start(c) {
   client = c;
   if (!supportId) supportId = (await c.fetchInvite(INVITE).catch(() => null))?.guild?.id || null;
-  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); }
+  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); await updatesRoom(); }
   console.log(`Plus on: ${Object.values(users()).filter(active).length} users with Plus`);
   await backupAll().catch(e => console.error('Plus backup error:', e));
   setInterval(() => backupAll().catch(e => console.error('Plus backup error:', e)), DAY);
