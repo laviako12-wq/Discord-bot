@@ -118,10 +118,11 @@ Every system has one slash command that opens a menu (for example `/giveaway` â†
 
 ## Website
 
-`site/` is the bot's website (English, no dependencies). Run it with `npm start --prefix site`.
+`site/` is the bot's website (no dependencies). Run it with `npm start --prefix site`.
 - `site/public/config.js`: the site's name, the bot invite link, and the support server link.
 - `card.png` is the picture shown when the link is shared, and `icon.png` is the tab icon. If the name or the address changes, also change the `og:` lines at the top of `index.html` and `dashboard.html`.
 - System names, texts and commands come from the bot's code. After changing them run `npm run site:data`. The site never mentions Server Builder or prices, and the dashboard shows it only to the bot owner.
+- Languages: English is written in `index.html`, the others are in `site/public/lang-<code>.json`, and the list is in `lang.js`. After changing an English text, change it in those files too. `npm run site:data` tells which languages miss a text. The dashboard is in English.
 - Only the systems listed under `GROUPS` in `site/public/groups.js` are shown. To show another one, add its key to a group there.
 - To host it on Railway, add a separate service from this repository with root directory `/site`.
 
