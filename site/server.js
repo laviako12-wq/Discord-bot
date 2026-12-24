@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, 'public');
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json' };
 const BOT_API = process.env.BOT_API; // the bot's private address, for example http://discord-bot.railway.internal:8081
 const SAFE = {
   'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',
@@ -14,7 +14,7 @@ const SAFE = {
 // Only the files that exist at startup can be served, so no request path ever reaches the disk.
 const files = new Map(fs.readdirSync(ROOT).map(name => [`/${name}`, {
   body: fs.readFileSync(path.join(ROOT, name)),
-  type: `${TYPES[path.extname(name)] || 'application/octet-stream'}; charset=utf-8`,
+  type: `${TYPES[path.extname(name)] || 'application/octet-stream'}${name.endsWith('.png') ? '' : '; charset=utf-8'}`,
 }]));
 files.set('/', files.get('/index.html'));
 files.set('/dashboard', files.get('/dashboard.html'));
@@ -45,11 +45,23 @@ function forward(req, res) {
   return req.pipe(up);
 }
 
+// Tells the bot that someone opened a page, so its owner can see how many visits the site gets. Link previews and bots don't count.
+const ROBOT = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slack|curl|wget|python|node|claude-user|headless/i;
+function countVisit(req, file) {
+  const agent = req.headers['user-agent'] || '';
+  if (!BOT_API || req.method !== 'GET' || !file.type.startsWith('text/html') || !agent || ROBOT.test(agent)) return;
+  const up = http.request(new URL('/api/visit', BOT_API), { method: 'POST', timeout: 5000, headers: { 'x-dashboard': '1', 'x-site-visit': '1', 'x-client-ip': req.headers['x-real-ip'] || req.socket.remoteAddress } }, r => r.resume());
+  up.on('timeout', () => up.destroy());
+  up.on('error', () => {}); // a missed count must never break the page
+  up.end();
+}
+
 http.createServer((req, res) => {
   if (/^\/api\/[\w/?=&%.+-]*$/.test(req.url)) return forward(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
   const file = files.get(req.url.split('?')[0]);
   if (!file) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
+  countVisit(req, file);
   res.writeHead(200, { 'Content-Type': file.type, 'Content-Length': file.body.length, 'Cache-Control': 'public, max-age=300', ...SAFE });
   return res.end(req.method === 'HEAD' ? undefined : file.body);
 }).listen(process.env.PORT || 3000, () => console.log('Website is up'));

@@ -6,9 +6,11 @@ const { PermissionFlagsBits: P } = require('discord.js');
 const store = require('../storage');
 const license = require('../license');
 const registry = require('../registry');
-const { SYSTEMS, PREMIUM_KEYS } = require('../systems');
+const maintenance = require('../maintenance');
+const { SYSTEMS } = require('../systems');
 const panels = require('./panels');
 const actions = require('./actions');
+const visits = require('./visits');
 const { bad, Bad } = panels;
 
 const DISCORD = 'https://discord.com/api/v10';
@@ -63,8 +65,10 @@ async function login(client, body) {
   const info = await discord('/oauth2/@me', body.token);
   if (info.application?.id !== client.application.id || !info.user?.id) bad('login-failed');
   const guilds = await discord('/users/@me/guilds', body.token);
+  const user = { userId: info.user.id, name: info.user.global_name || info.user.username, avatar: info.user.avatar || null };
+  visits.seen(user, true);
   return newSession({
-    userId: info.user.id, name: info.user.global_name || info.user.username, avatar: info.user.avatar || null,
+    ...user,
     guilds: guilds.filter(manages).slice(0, 200).map(g => ({ id: g.id, name: g.name, icon: g.icon || null })),
   });
 }
@@ -93,11 +97,15 @@ function syncSoon(guild) {
 }
 
 const entry = (key, guild) => {
-  const s = SYSTEMS[key], owned = !PREMIUM_KEYS.includes(key) || license.get(guild.id)?.systems.includes(key);
-  return { key, name: s.name, emoji: s.emoji, desc: s.desc, paid: PREMIUM_KEYS.includes(key), owned: !!owned, on: license.has(guild, key), price: PREMIUM_KEYS.includes(key) ? license.price(key) : undefined };
+  const s = SYSTEMS[key];
+  return { key, name: s.name, emoji: s.emoji, desc: s.desc, on: license.has(guild, key) };
 };
 
-function overview({ guild, member }) {
+// Owner only systems (Server Builder) are shown only to the bot owner, in the owner's own servers
+const visible = (key, { guild, owner }) => !SYSTEMS[key].ownerOnly || (owner && license.isOwnerGuild(guild));
+
+function overview(ctx) {
+  const { guild, member } = ctx;
   const g = store.guild(guild.id);
   return {
     id: guild.id, name: guild.name, icon: guild.icon,
@@ -106,7 +114,7 @@ function overview({ guild, member }) {
       tickets: Object.keys(g.tickets.open).filter(id => guild.channels.cache.has(id)).length,
       giveaways: Object.values(store.db.giveaways).filter(x => x.guildId === guild.id && !x.ended).length,
     },
-    systems: Object.keys(SYSTEMS).map(k => entry(k, guild)),
+    systems: Object.keys(SYSTEMS).filter(k => visible(k, ctx)).map(k => entry(k, guild)),
     channels: [...guild.channels.cache.values()].filter(c => !c.isThread() && panels.canSee(member, c)).sort((a, b) => a.rawPosition - b.rawPosition).map(c => ({ id: c.id, name: c.name, type: c.type, parent: c.parent?.name })),
     roles: [...guild.roles.cache.values()].filter(r => r.id !== guild.id).sort((a, b) => b.position - a.position)
       .map(r => ({ id: r.id, name: r.name, color: r.hexColor, managed: r.managed, grant: panels.grantable(guild, member, r) })),
@@ -131,7 +139,7 @@ async function guildRoute(ctx, method, parts, body, url) {
   if (method === 'GET' && what === 'welcome-picture') return welcomePreview(member);
   if (method === 'GET') {
     if (!what) return overview(ctx);
-    if (what === 'system' && Object.hasOwn(SYSTEMS, key)) return system(ctx, key);
+    if (what === 'system' && Object.hasOwn(SYSTEMS, key) && visible(key, ctx)) return system(ctx, key);
     if (what === 'members') {
       const q = (url.searchParams.get('q') || '').trim().slice(0, 32);
       if (!q) return [];
@@ -140,12 +148,11 @@ async function guildRoute(ctx, method, parts, body, url) {
     }
     return bad('not-found');
   }
-  if (!Object.hasOwn(SYSTEMS, body.system || '')) bad('not-found');
+  if (!Object.hasOwn(SYSTEMS, body.system || '') || !visible(body.system, ctx)) bad('not-found');
   const sys = body.system;
   if (what === 'toggle') {
     if (typeof body.on !== 'boolean') bad('bad-value');
     const g = store.guild(guild.id);
-    if (!entry(sys, guild).owned) bad('paid');
     g.off = (g.off || []).filter(k => k !== sys);
     if (!body.on) g.off.push(sys);
     note(guild, member, body.on ? 'on' : 'off', SYSTEMS[sys].name);
@@ -178,27 +185,6 @@ async function guildRoute(ctx, method, parts, body, url) {
   return bad('not-found');
 }
 
-// The bot owner's page: which servers have the paid systems
-function ownerView(client) {
-  return {
-    paid: PREMIUM_KEYS.map(k => ({ key: k, name: SYSTEMS[k].name, price: license.price(k), currency: license.currency() })),
-    servers: [...client.guilds.cache.values()].sort((a, b) => b.memberCount - a.memberCount).map(g => {
-      const l = license.get(g.id);
-      return { id: g.id, name: g.name, icon: g.icon, members: g.memberCount, paid: PREMIUM_KEYS.filter(k => l?.systems.includes(k)), until: l?.expiresAt || null };
-    }),
-  };
-}
-async function ownerSet(client, session, body) {
-  const guild = client.guilds.cache.get(body.guild);
-  if (!guild || !PREMIUM_KEYS.includes(body.system) || typeof body.on !== 'boolean') bad('bad-value');
-  const days = body.days ?? 0;
-  if (!Number.isInteger(days) || days < 0 || days > 3650) bad('bad-number', '0-3650');
-  if (body.on) license.set(guild.id, [...(license.get(guild.id)?.systems || []), body.system], { days, by: session.userId });
-  else license.removeSystems(guild.id, [body.system]);
-  syncSoon(guild);
-  return ownerView(client);
-}
-
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const parts = []; let size = 0;
@@ -214,7 +200,7 @@ function readBody(req) {
   });
 }
 
-const STATUS = { 'not-found': 404, 'no-access': 403, 'no-permission': 403, 'signed-out': 401, 'login-failed': 401, 'too-many': 429, starting: 503 };
+const STATUS = { 'not-found': 404, 'no-access': 403, 'no-permission': 403, 'signed-out': 401, 'login-failed': 401, 'too-many': 429, starting: 503, updating: 503 };
 
 async function route(req, res, { client, commands, handlers }) {
   const url = new URL(req.url, 'http://bot'), parts = url.pathname.split('/').slice(2).map(decodeURIComponent);
@@ -233,6 +219,8 @@ async function route(req, res, { client, commands, handlers }) {
     res.setHeader('Set-Cookie', cookie(await login(client, body), WEEK / 1000));
     return { ok: true };
   }
+  // Only the website's own server sends x-site-visit: it never passes that header on from a visitor
+  if (method === 'POST' && parts[0] === 'visit' && req.headers['x-site-visit'] === '1') { visits.visit(req.headers['x-client-ip'] || ''); return { ok: true }; }
   const session = sessionOf(req);
   if (!session) bad('signed-out');
   limit(`user:${session.userId}`, 120, 6e4);
@@ -244,16 +232,22 @@ async function route(req, res, { client, commands, handlers }) {
     return { ok: true };
   }
   if (method === 'GET' && parts[0] === 'me') {
-    return { id: session.userId, name: session.name, avatar: session.avatar, owner, guilds: session.guilds.map(g => ({ ...g, bot: client.guilds.cache.has(g.id) })) };
+    visits.seen(session, false);
+    return { id: session.userId, name: session.name, avatar: session.avatar, owner, visitors: owner, guilds: session.guilds.map(g => ({ ...g, bot: client.guilds.cache.has(g.id) })) };
   }
-  if (parts[0] === 'owner') {
+  if (method === 'GET' && parts[0] === 'visitors') {
     if (!owner) bad('no-access');
-    return method === 'GET' ? ownerView(client) : ownerSet(client, session, body);
+    return visits.view();
+  }
+  if (method === 'GET' && parts[0] === 'owner') {
+    if (!owner) bad('no-access');
+    return { servers: [...client.guilds.cache.values()].sort((a, b) => b.memberCount - a.memberCount).map(g => ({ id: g.id, name: g.name, icon: g.icon, members: g.memberCount })) };
   }
   if (parts[0] === 'guild') {
+    if (maintenance.isOn() && !owner) bad('updating', maintenance.state().message); // same rule as in Discord
     const ctx = await access(client, session, parts[1]);
     if (method === 'POST') limit(`write:${session.userId}`, 60, 6e4);
-    return guildRoute({ ...ctx, commands, handlers }, method, parts.slice(2), body, url);
+    return guildRoute({ ...ctx, owner, commands, handlers }, method, parts.slice(2), body, url);
   }
   return bad('not-found');
 }

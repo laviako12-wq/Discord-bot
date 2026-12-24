@@ -118,9 +118,11 @@ Every system has one slash command that opens a menu (for example `/giveaway` â†
 
 ## Website
 
-`site/` is the bot's website (English, no dependencies). Run it with `npm start --prefix site`.
+`site/` is the bot's website (no dependencies). Run it with `npm start --prefix site`.
 - `site/public/config.js`: the site's name, the bot invite link, and the support server link.
-- System names, texts, commands, templates, prices and which systems are Premium come from the bot's code. After changing them run `npm run site:data`. Prices changed with `/owner price` are not read by the site.
+- `card.png` is the picture shown when the link is shared, and `icon.png` is the tab icon. If the name or the address changes, also change the `og:` lines at the top of `index.html` and `dashboard.html`.
+- System names, texts and commands come from the bot's code. After changing them run `npm run site:data`. The site never mentions Server Builder or prices, and the dashboard shows it only to the bot owner.
+- Languages: English is written in `index.html`, the others are in `site/public/lang-<code>.json`, and the list is in `lang.js`. After changing an English text, change it in those files too. `npm run site:data` tells which languages miss a text. The dashboard is in English.
 - Only the systems listed under `GROUPS` in `site/public/groups.js` are shown. To show another one, add its key to a group there.
 - To host it on Railway, add a separate service from this repository with root directory `/site`.
 
@@ -130,6 +132,7 @@ Every system has one slash command that opens a menu (for example `/giveaway` â†
 - In the Discord Developer Portal, OAuth2, Redirects, add `https://<website address>/dashboard.html`. No client secret is needed.
 - Discord permissions are checked on every request. New commands show up by themselves when they have a default permission; the lists in `src/web/actions.js` add, hide or mark others. Settings are in `src/web/panels.js`, plus every plugin that exports `settings`.
 - A new system also needs its key in a group under `DASH_GROUPS` in `site/public/groups.js`.
+- The bot owner's Visitors page (`src/web/visits.js`) shows visits per day and who signed in, kept for 90 days. The website reports each opened page to the bot. Addresses are never saved.
 - A system turned off in the dashboard is stored in the server's `off` list, which `license.enabledSystems()` leaves out.
 
 ## Free and Premium

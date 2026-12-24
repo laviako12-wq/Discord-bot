@@ -8,16 +8,15 @@
   };
 
   const TEXT = {
-    out: 'Sign out', title: 'Dashboard', welcome: 'Manage the bot from your browser', intro: 'Sign in with Discord, pick a server and change its settings. You only see servers where you have Manage Server.', login: 'Sign in with Discord', privacy: 'Discord only shares your name, picture and server list.',
-    servers: 'Your servers', pick: 'Pick a server to manage', manage: 'Manage', add: 'Add the bot', without: 'Servers without the bot', noServers: 'We found no server with the bot where you have Manage Server.', refresh: 'Refresh the list', owner: 'Bot owner', all: 'All servers',
+    out: 'Sign out', title: 'Dashboard', welcome: 'Manage the bot from your browser', intro: 'Sign in with Discord, pick a server and change its settings. You only see servers where you have Manage Server.', login: 'Sign in with Discord', privacy: 'Discord only shares your name, picture and server list. The bot owner can see who signed in and when.',
+    servers: 'Your servers', pick: 'Pick a server to manage', manage: 'Manage', add: 'Add the bot', without: 'Servers without the bot', noServers: 'You are not in any server', noServersText: 'We only show servers where you have Manage Server. Create a server in Discord or ask for that permission, then refresh the list.', noBot: 'The bot is not in any of your servers yet. Add it below.', botServers: 'Servers with the bot', visitors: 'Visitors', visitorsText: 'Only people who sign in to the dashboard have a name here. Everyone else is just counted.', today: 'Visits today', month: 'Visits in 30 days', people: 'People who signed in', perDay: 'Visits per day', signedIn: 'Signed in to the dashboard', nobody: 'Nobody has signed in yet.', times: n => n === 1 ? 'signed in once' : `signed in ${n} times`, botCount: (n, m) => `${n} ${n === 1 ? 'server' : 'servers'}, ${m} members in total`, refresh: 'Refresh the list', all: 'All servers',
     home: 'Overview', members: 'Members', tickets: 'Open tickets', giveaways: 'Active giveaways', active: 'Systems on', search: 'Search systems', none: 'No system matches that.', recent: 'Recent changes', noLog: 'Nothing was changed here yet.',
-    settings: 'Settings', actions: 'Actions', back: 'All systems', noPanel: 'This system has nothing to set up. It works by itself in Discord.', offNote: 'This system is off in this server. Turn it on to change its settings.', paid: 'This is the only paid system, and it is not active in this server.', builder: 'You build the server inside Discord: type /setup and answer the questions.', buy: 'Get Server Builder',
+    settings: 'Settings', actions: 'Actions', back: 'All systems', noPanel: 'This system has nothing to set up. It works by itself in Discord.', offNote: 'This system is off in this server. Turn it on to change its settings.', builder: 'You build the server inside Discord: type /setup and answer the questions.',
     setupFirst: 'Set the system up with the action below first, then its settings show here.', 'erlc-on': 'Your game server is connected.', 'erlc-off': 'Your game server is not connected yet. Use the Connect action.',
     nothing: 'Not set', allCh: 'All channels', choose: 'Choose', addCh: 'Add a channel', addOne: 'Add', save: 'Save', send: 'Run', next: 'Continue', sure: 'Are you sure? Press again to run', where: 'In which channel', optional: 'optional', findUser: 'Search by name or ID', noUser: 'No member like that', yes: 'Yes', no: 'No', hidden: 'A channel or role you can\'t see', high: ' (too high)', noItems: 'Nothing here yet',
     saved: 'Saved', on: 'is on', off: 'is off', posted: 'Sent to the channel.', done: 'Done.', running: 'Still running. The bot will finish it.', loading: 'Loading…', slow: 'The command list in Discord updates within a few seconds.',
     log: { on: 'Turned on ', off: 'Turned off ', set: 'Changed ', run: 'Ran ' },
-    ownerIntro: 'Give Server Builder to a server or take it back. 0 days = no time limit.', days: 'Days', until: d => `until ${d}`, forever: 'no time limit', price: (n, p) => `${n}: ${p}`,
-    err: { 'signed-out': 'Please sign in again.', 'login-failed': 'Sign in did not work. Try again.', cancelled: 'Sign in was cancelled.', 'no-access': 'You don\'t have Manage Server there, or the bot is not in it.', 'no-permission': 'You don\'t have the Discord permission for this action.', 'too-many': 'Too many requests. Try again in a minute.', offline: 'The bot is not answering right now. Try again in a moment.', starting: 'The bot is starting. Try again in a moment.', 'bad-channel': 'Choose a channel that fits.', 'bad-role': 'That role no longer exists.', 'role-too-high': 'That role is above yours or the bot\'s.', 'bad-number': d => `Enter a whole number, ${d}.`, 'too-long': d => (d ? `Too long. Up to ${d} characters.` : 'Too long.'), required: 'Something required is missing.', 'bad-option': 'One of the fields is not valid.', 'system-off': 'This system is off in this server.', paid: 'This is a paid system.', expired: 'The form expired. Open it again.', 'need-sessions-channel': 'Choose a sessions channel in the settings above first.', failed: d => `That did not work${d ? `: ${d}` : '.'}`, other: 'Something went wrong. Try again.' },
+    err: { updating: d => d || 'The bot is getting an update right now. It will be back in a few minutes!', 'signed-out': 'Please sign in again.', 'login-failed': 'Sign in did not work. Try again.', cancelled: 'Sign in was cancelled.', 'no-access': 'You don\'t have Manage Server there, or the bot is not in it.', 'no-permission': 'You don\'t have the Discord permission for this action.', 'too-many': 'Too many requests. Try again in a minute.', offline: 'The bot is not answering right now. Try again in a moment.', starting: 'The bot is starting. Try again in a moment.', 'bad-channel': 'Choose a channel that fits.', 'bad-role': 'That role no longer exists.', 'role-too-high': 'That role is above yours or the bot\'s.', 'bad-number': d => `Enter a whole number, ${d}.`, 'too-long': d => (d ? `Too long. Up to ${d} characters.` : 'Too long.'), required: 'Something required is missing.', 'bad-option': 'One of the fields is not valid.', 'system-off': 'This system is off in this server.', expired: 'The form expired. Open it again.', 'need-sessions-channel': 'Choose a sessions channel in the settings above first.', failed: d => `That did not work${d ? `: ${d}` : '.'}`, other: 'Something went wrong. Try again.' },
   };
   const t = k => TEXT[k];
   const errorText = e => { const x = t('err')[e.code] || t('err').other; return typeof x === 'function' ? x(e.detail) : x; };
@@ -93,6 +92,8 @@
   // ---------- State ----------
   let me = null;      // who is signed in
   let guild = null;   // the server being managed
+  let visitors = null;   // visits and who signed in, for the bot owner only
+  let botServers = null; // every server with the bot, for the bot owner only
   let sys = null;     // the open system
   let failure = null;
   let ready = false;  // nothing is shown until we know whether you are signed in
@@ -111,6 +112,14 @@
         const s = key ? await api(`guild/${encodeURIComponent(id)}/system/${encodeURIComponent(key)}`) : null;
         if (mine !== loads) return;
         sys = s;
+      } else if (page === 'owner' && me.owner) {
+        const r = await api('owner');
+        if (mine !== loads) return;
+        botServers = r.servers;
+      } else if (page === 'visitors' && me.visitors) {
+        const r = await api('visitors');
+        if (mine !== loads) return;
+        visitors = r;
       }
     } catch (e) {
       if (mine !== loads) return;
@@ -126,9 +135,9 @@
     $('#brand').textContent = SITE.name;
     $('#user').replaceChildren(...(me ? [picture('avatars', me), h('b', {}, me.name), h('button', { type: 'button', class: 'link', onclick: signOut }, t('out'))] : []));
     const { page, key } = route();
-    app.replaceChildren(...(!ready ? [h('p', { class: 'dim' }, t('loading'))] : failure ? failed() : !me ? hello() : page === 'server' && guild ? shell(key && sys?.key === key ? systemPage() : overview()) : page === 'owner' && me.owner ? ownerPage() : servers()));
+    app.replaceChildren(...(!ready ? [h('p', { class: 'dim' }, t('loading'))] : failure ? failed() : !me ? hello() : page === 'server' && guild ? shell(key && sys?.key === key && find(key) ? systemPage() : overview()) : page === 'owner' && botServers ? ownerPage() : page === 'visitors' && visitors ? visitorsPage() : servers()));
   }
-  async function signOut() { try { await api('logout', {}); } catch { /* already signed out */ } me = null; guild = null; location.hash = ''; draw(); }
+  async function signOut() { try { await api('logout', {}); } catch { /* already signed out */ } me = null; guild = null; botServers = null; visitors = null; location.hash = ''; draw(); }
 
   const failed = () => [h('div', { class: 'hello' }, mascot(), h('h1', {}, errorText(failure)), h('a', { class: 'btn', href: '#/', onclick: () => { if (!location.hash || location.hash === '#/') load(); } }, me ? t('all') : t('refresh')))];
   const hello = () => [h('div', { class: 'hello' }, mascot(), h('h1', {}, t('welcome')), h('p', {}, t('intro')), h('button', { type: 'button', class: 'btn', onclick: signIn }, t('login')), h('p', {}, t('privacy')))];
@@ -136,11 +145,36 @@
   function servers() {
     const has = me.guilds.filter(g => g.bot), no = me.guilds.filter(g => !g.bot);
     const invite = g => `${SITE.botInvite}&guild_id=${g.id}&disable_guild_select=true`;
+    const buttons = [me.owner && h('a', { class: 'btn quiet', href: '#/owner' }, t('botServers')), me.visitors && h('a', { class: 'btn quiet', href: '#/visitors' }, t('visitors')), h('button', { type: 'button', class: 'btn quiet', onclick: signIn }, t('refresh'))].filter(Boolean);
+    if (!me.guilds.length) return [h('div', { class: 'hello' }, mascot(), h('h1', {}, t('noServers')), h('p', {}, t('noServersText')), buttons)];
     return [
-      h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('servers')), h('p', {}, has.length ? t('pick') : t('noServers'))),
-        me.owner && h('a', { class: 'btn quiet', href: '#/owner' }, t('owner')), h('button', { type: 'button', class: 'btn quiet', onclick: signIn }, t('refresh'))),
+      h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('servers')), h('p', {}, has.length ? t('pick') : t('noBot'))), h('div', { class: 'buttons' }, buttons)),
       h('div', { class: 'servers' }, has.map(g => h('a', { class: 'server', href: link(g.id) }, picture('icons', g, 'sq'), h('b', {}, h('bdi', {}, g.name)), h('span', { class: 'go' }, t('manage'))))),
       ...(no.length ? [h('h2', {}, t('without')), h('div', { class: 'servers' }, no.map(g => h('a', { class: 'server', href: invite(g), target: '_blank', rel: 'noopener' }, picture('icons', g, 'sq'), h('b', {}, h('bdi', {}, g.name)), h('span', { class: 'go' }, t('add')))))] : []),
+    ];
+  }
+
+  // Only for the bot owner: every server the bot is in. Settings still open only where the owner has Manage Server.
+  function ownerPage() {
+    const mine = new Set(me.guilds.map(g => g.id)), members = botServers.reduce((n, g) => n + g.members, 0);
+    return [
+      h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('botServers')), h('p', {}, t('botCount')(botServers.length, members))), h('a', { class: 'btn quiet', href: '#/' }, t('servers'))),
+      h('div', { class: 'servers' }, botServers.map(g => h(mine.has(g.id) ? 'a' : 'div', { class: 'server', href: mine.has(g.id) ? link(g.id) : null }, picture('icons', g, 'sq'), h('b', {}, h('bdi', {}, g.name), h('small', {}, `${g.members} ${t('members').toLowerCase()}`)), mine.has(g.id) ? h('span', { class: 'go' }, t('manage')) : null))),
+    ];
+  }
+
+  const number = (n, label, id) => h('div', {}, h('b', { id }, String(n)), h('span', {}, label));
+  const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short' });
+  function visitorsPage() {
+    const { days, month, people, total } = visitors, most = Math.max(1, ...days.map(d => d.visits));
+    const date = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return [
+      h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('visitors')), h('p', {}, t('visitorsText'))), h('a', { class: 'btn quiet', href: '#/' }, t('servers'))),
+      h('div', { class: 'nums' }, number(days[0].visits, t('today')), number(month, t('month')), number(total, t('people'))),
+      h('h2', {}, t('perDay')),
+      h('ol', { class: 'days' }, [...days].reverse().map(d => h('li', {}, h('b', {}, String(d.visits)), h('i', { style: `height:${Math.round(d.visits / most * 120)}px` }), h('span', {}, date(d.day))))),
+      h('h2', {}, t('signedIn')),
+      people.length ? h('ul', { class: 'log' }, people.map(p => h('li', { class: 'person' }, picture('avatars', p), h('div', {}, h('bdi', {}, p.name), h('small', {}, t('times')(p.signIns))), h('time', {}, when.format(p.last))))) : h('p', { class: 'dim' }, t('nobody')),
     ];
   }
 
@@ -152,31 +186,29 @@
     requestAnimationFrame(() => { side.scrollTop = y; });
     return [h('div', { class: 'shell' }, side, h('div', {}, content))];
   }
-  const find = k => guild.systems.find(s => s.key === k);
+  const find = k => guild.systems.find(s => s.key === k && (s.key !== 'builder' || me.owner)); // only the bot owner has Server Builder
 
   function flip(s, label) {
-    return h('input', { type: 'checkbox', role: 'switch', class: 'switch', checked: s.on, disabled: !s.owned, 'aria-label': label || s.name, onchange: async e => {
+    return h('input', { type: 'checkbox', role: 'switch', class: 'switch', checked: s.on, 'aria-label': label || s.name, onchange: async e => {
       const el = e.target, r = await busy(el, () => api(`guild/${guild.id}/toggle`, { system: s.key, on: el.checked }));
       if (!r) { el.checked = s.on; return; }
       Object.assign(find(s.key), r);
       toast(`${s.name} ${r.on ? t('on') : t('off')}. ${t('slow')}`);
-      if (sys?.key === s.key && route().key) await load(); else { s.on = r.on; el.closest('.card')?.classList.toggle('off', !r.on); $('#active').textContent = guild.systems.filter(x => x.on).length; }
+      if (sys?.key === s.key && route().key) await load(); else { s.on = r.on; el.closest('.card')?.classList.toggle('off', !r.on); $('#active').textContent = guild.systems.filter(x => x.on && find(x.key)).length; }
     } });
   }
 
   function overview() {
     const cards = h('div', {});
-    const card = s => h('div', { class: `card${s.on ? '' : ' off'}` }, icon(s.key), h('div', {}, h('a', { href: link(guild.id, s.key) }, h('bdi', {}, s.name)), s.paid && !s.owned ? [' ', h('span', { class: 'tag' }, `$${s.price}`)] : null, h('p', {}, about(s))), flip(s));
+    const card = s => h('div', { class: `card${s.on ? '' : ' off'}` }, icon(s.key), h('div', {}, h('a', { href: link(guild.id, s.key) }, h('bdi', {}, s.name)), h('p', {}, about(s))), flip(s));
     const fill = q => {
       const groups = DASH_GROUPS.map(g => [g.name, g.keys.map(find).filter(s => s && `${s.name} ${about(s)} ${s.desc}`.toLowerCase().includes(q))]).filter(([, l]) => l.length);
       cards.replaceChildren(...(groups.length ? groups.flatMap(([name, l]) => [h('h2', { class: 'group' }, name), h('div', { class: 'cards' }, l.map(card))]) : [h('p', { role: 'status' }, t('none'))]));
     };
     fill('');
-    const number = (n, label, id) => h('div', {}, h('b', { id }, String(n)), h('span', {}, label));
-    const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short' });
     return [
       h('div', { class: 'top' }, picture('icons', guild, 'sq'), h('div', {}, h('h1', {}, h('bdi', {}, guild.name))), h('a', { class: 'btn quiet', href: '#/' }, t('all'))),
-      h('div', { class: 'nums' }, number(guild.stats.members, t('members')), number(guild.stats.tickets, t('tickets')), number(guild.stats.giveaways, t('giveaways')), number(guild.systems.filter(s => s.on).length, t('active'), 'active')),
+      h('div', { class: 'nums' }, number(guild.stats.members, t('members')), number(guild.stats.tickets, t('tickets')), number(guild.stats.giveaways, t('giveaways')), number(guild.systems.filter(s => s.on && find(s.key)).length, t('active'), 'active')),
       h('input', { type: 'search', class: 'find', placeholder: t('search'), 'aria-label': t('search'), oninput: e => fill(e.target.value.trim().toLowerCase()) }),
       cards,
       h('h2', { class: 'group' }, t('recent')),
@@ -406,7 +438,6 @@
   function systemPage() {
     const s = sys, parts = [h('a', { class: 'link', href: link(guild.id), style: 'display:inline-block;line-height:44px' }, t('back')),
       h('div', { class: `top card${s.on ? '' : ' off'}`, style: 'background:none;padding:0' }, icon(s.key), h('div', {}, h('h1', { style: 'font-size:30px' }, h('bdi', {}, s.name)), h('p', {}, about(s))), flip(s))];
-    if (!s.owned) return [...parts, h('div', { class: 'msgbar' }, h('p', {}, `${t('paid')} ($${s.price})`)), /^https:/.test(SITE.discordInvite) ? h('a', { class: 'btn', href: SITE.discordInvite, target: '_blank', rel: 'noopener' }, t('buy')) : null].filter(Boolean);
     if (!s.on) return [...parts, h('p', { class: 'msgbar' }, t('offNote'))];
     if (s.key === 'builder') return [...parts, h('p', { class: 'msgbar' }, t('builder'))];
     if (s.status) parts.push(h('p', { class: 'msgbar' }, t(s.status)));
@@ -415,27 +446,6 @@
     if (s.actions.length) parts.push(h('h2', {}, t('actions')), h('div', { class: 'box' }, s.actions.map(action)));
     if (!s.fields.length && !s.actions.length) parts.push(h('p', { class: 'msgbar' }, t('noPanel')));
     return parts;
-  }
-
-  // ---------- Bot owner ----------
-  function ownerPage() {
-    const list = h('div', { class: 'box' }, h('p', { style: 'padding:14px 0' }, t('loading')));
-    const prices = h('p', {});
-    const fill = d => {
-      const p = d.paid[0];
-      if (!p) return;
-      prices.textContent = d.paid.map(x => t('price')(x.name, `${x.currency}${x.price}`)).join(' · ');
-      list.replaceChildren(...d.servers.map(g => {
-        const on = g.paid.includes(p.key), days = h('input', { type: 'number', min: 0, max: 3650, 'aria-label': t('days'), placeholder: t('days'), hidden: on });
-        return h('div', { class: 'own' }, picture('icons', g), h('div', {}, h('b', {}, h('bdi', {}, g.name)), h('p', { class: 'dim' }, `${g.members} ${t('members')}${on ? ` · ${g.until ? t('until')(new Date(g.until).toLocaleDateString('en-GB')) : t('forever')}` : ''}`)), days,
-          h('input', { type: 'checkbox', role: 'switch', class: 'switch', checked: on, 'aria-label': `${p.name}: ${g.name}`, onchange: async e => {
-            const el = e.target, r = await busy(el, () => api('owner', { guild: g.id, system: p.key, on: el.checked, days: Number(days.value) || 0 }));
-            if (r) { fill(r); toast(t('saved')); } else el.checked = on;
-          } }));
-      }));
-    };
-    api('owner').then(fill, e => list.replaceChildren(h('p', { style: 'padding:14px 0' }, errorText(e))));
-    return [h('div', { class: 'top' }, h('div', {}, h('h1', {}, t('owner')), h('p', {}, t('ownerIntro')), prices), h('a', { class: 'btn quiet', href: '#/' }, t('all'))), list];
   }
 
   addEventListener('hashchange', () => { scrollTo(0, 0); load(); });
