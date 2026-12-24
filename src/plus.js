@@ -256,7 +256,7 @@ async function redeem(user, raw, guild) {
   const code = String(raw || '').trim().toUpperCase(), c = codes()[code];
   if (!c) {
     f.push(now); fails.set(user.id, f);
-    if (f.length === 5) { console.log(`Code guard: ${user.tag} locked after 5 wrong codes`); require('./security').log(`🔒 **Code guard:** ${user.tag} (\`${user.id}\`) typed 5 wrong codes in 15 minutes and was locked for 15 minutes.`); }
+    if (f.length === 5) { if (guild) require('./security').strike(guild, `code guessing by ${user.tag}`); console.log(`Code guard: ${user.tag} locked after 5 wrong codes`); require('./security').log(`🔒 **Code guard:** ${user.tag} (\`${user.id}\`) typed 5 wrong codes in 15 minutes and was locked for 15 minutes.`); }
     return '❌ That code does not exist. Check the spelling.';
   }
   if (c.used.includes(user.id)) return 'You already used this code.';
@@ -787,9 +787,9 @@ async function teamCheck() {
 }
 
 // Private security log in the support server (only admins see it)
-async function securityLog(text) {
+async function securityLog(text, components) {
   const ch = await room('security', '🔒・bot-security', true).catch(() => null);
-  if (ch) await ch.send({ content: `${text.slice(0, 1900)} · <t:${Math.floor(Date.now() / 1000)}:t>`, allowedMentions: { parse: [] } }).catch(() => {});
+  if (ch) await ch.send({ content: `${text.slice(0, 1900)} · <t:${Math.floor(Date.now() / 1000)}:t>`, ...(components ? { components } : {}), allowedMentions: { parse: [] } }).catch(() => {});
 }
 
 const onMemberAdd = m => { teamRole(m).catch(() => {}); return m.guild.id === supportId && users()[m.id] ? syncRoles(m.id) : null; };

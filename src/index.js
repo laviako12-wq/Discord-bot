@@ -113,6 +113,7 @@ client.on(Events.GuildMemberRemove, safe(async m => {
 }));
 client.on(Events.MessageCreate, safe(async msg => {
   if (maintenance.isOn()) return; // update mode: the bot stays quiet
+  if (msg.guild && require('./security').isLocked(msg.guild.id)) return; // locked for misuse
   if (!msg.guild) {
     if (msg.author.bot) return;
     for (const p of plugins) if (p.onDirectMessage) await Promise.resolve(p.onDirectMessage(msg, client)).catch(e => console.error(`${p.key} DM error:`, e));
@@ -237,8 +238,12 @@ client.on(Events.InteractionCreate, async interaction => {
   try {
     if (!interaction.inGuild()) return;
     if (await maintenance.block(interaction)) return;
+    if (interaction.isChatInputCommand() && interaction.commandName === 'pixelbot') return await require('./security').handleCommand(interaction);
+    if (!interaction.isChatInputCommand() && !interaction.isAutocomplete() && interaction.customId?.startsWith('sec:')) return await require('./security').handleButton(interaction);
+    if (await require('./security').gate(interaction)) return;
     if (await require('./security').rateLimited(interaction)) return;
     require('./security').audit(interaction);
+    require('./security').track(interaction);
     const what = interaction.isChatInputCommand() ? `/${interaction.commandName}` : interaction.customId || interaction.type;
     if (!allowed(interaction)) {
       console.log(`Blocked ${what} in ${interaction.guild?.name} (${interaction.guildId}) by ${interaction.user.tag}: system not active`);
