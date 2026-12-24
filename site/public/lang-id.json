@@ -40,7 +40,8 @@
   "server": "Server bantuan",
   "top": "Kembali ke atas",
   "title": "Tiket, giveaway, level, dan lainnya, gratis",
-  "language": "Bahasa"
+  "language": "Bahasa",
+  "settings": "Pengaturan"
  },
  "systems": {
   "welcome": ["Sambutan", "Pesan sambutan dan perpisahan sendiri, serta role otomatis untuk anggota baru."],

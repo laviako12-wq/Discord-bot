@@ -40,7 +40,8 @@
   "server": "Servidor de soporte",
   "top": "Volver arriba",
   "title": "Tickets, sorteos, niveles y más, gratis",
-  "language": "Idioma"
+  "language": "Idioma",
+  "settings": "Ajustes"
  },
  "systems": {
   "welcome": ["Bienvenida", "Mensajes de bienvenida y despedida personalizados, y un rol automático para los nuevos miembros."],

@@ -40,7 +40,8 @@
   "server": "Destek sunucusu",
   "top": "Başa dön",
   "title": "Ücretsiz destek talepleri, çekilişler, seviyeler ve daha fazlası",
-  "language": "Dil"
+  "language": "Dil",
+  "settings": "Ayarlar"
  },
  "systems": {
   "welcome": ["Karşılama", "Kendi karşılama ve veda mesajların ve yeni üyelere otomatik rol."],

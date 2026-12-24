@@ -40,7 +40,8 @@
   "server": "Server di supporto",
   "top": "Torna su",
   "title": "Ticket, giveaway, livelli e altro, gratis",
-  "language": "Lingua"
+  "language": "Lingua",
+  "settings": "Impostazioni"
  },
  "systems": {
   "welcome": ["Benvenuto", "Messaggi di benvenuto e addio personalizzati e un ruolo automatico per i nuovi membri."],

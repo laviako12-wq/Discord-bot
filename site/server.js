@@ -1,5 +1,6 @@
 // Serves public/ and forwards /api/ to the bot. No dependencies.
 const http = require('http');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -16,6 +17,13 @@ const files = new Map(fs.readdirSync(ROOT).map(name => [`/${name}`, {
   body: fs.readFileSync(path.join(ROOT, name)),
   type: `${TYPES[path.extname(name)] || 'application/octet-stream'}${name.endsWith('.png') ? '' : '; charset=utf-8'}`,
 }]));
+// Every address in the pages carries a mark of the file's content. A browser that kept an old style.css
+// would otherwise show the new page with the old design.
+const mark = name => crypto.createHash('sha256').update(files.get(`/${name}`).body).digest('hex').slice(0, 10);
+for (const [name, file] of files) {
+  if (!name.endsWith('.html')) continue;
+  file.body = Buffer.from(file.body.toString().replace(/(href|src)="([\w-]+\.(?:css|js|png))"/g, (all, attr, to) => (files.has(`/${to}`) ? `${attr}="${to}?v=${mark(to)}"` : all)));
+}
 files.set('/', files.get('/index.html'));
 files.set('/dashboard', files.get('/dashboard.html'));
 
@@ -62,6 +70,6 @@ http.createServer((req, res) => {
   const file = files.get(req.url.split('?')[0]);
   if (!file) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
   countVisit(req, file);
-  res.writeHead(200, { 'Content-Type': file.type, 'Content-Length': file.body.length, 'Cache-Control': 'public, max-age=300', ...SAFE });
+  res.writeHead(200, { 'Content-Type': file.type, 'Content-Length': file.body.length, 'Cache-Control': file.type.startsWith('text/html') || file.type.startsWith('application/json') ? 'no-cache' : 'public, max-age=300', ...SAFE });
   return res.end(req.method === 'HEAD' ? undefined : file.body);
 }).listen(process.env.PORT || 3000, () => console.log('Website is up'));

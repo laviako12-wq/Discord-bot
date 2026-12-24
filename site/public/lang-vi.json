@@ -40,7 +40,8 @@
   "server": "Máy chủ hỗ trợ",
   "top": "Lên đầu trang",
   "title": "Ticket, giveaway, cấp độ và nhiều hơn nữa, miễn phí",
-  "language": "Ngôn ngữ"
+  "language": "Ngôn ngữ",
+  "settings": "Cài đặt"
  },
  "systems": {
   "welcome": ["Chào mừng", "Lời chào và tạm biệt tùy chỉnh, cùng vai trò tự động cho thành viên mới."],

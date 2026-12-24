@@ -40,7 +40,8 @@
   "server": "Supportserver",
   "top": "Terug naar boven",
   "title": "Gratis tickets, giveaways, levels en meer",
-  "language": "Taal"
+  "language": "Taal",
+  "settings": "Instellingen"
  },
  "systems": {
   "welcome": ["Welkom", "Eigen welkomst- en afscheidsberichten en een automatische rol voor nieuwe leden."],

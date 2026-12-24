@@ -40,7 +40,8 @@
   "server": "Support-Server",
   "top": "Nach oben",
   "title": "Kostenlose Tickets, Giveaways, Level und mehr",
-  "language": "Sprache"
+  "language": "Sprache",
+  "settings": "Einstellungen"
  },
  "systems": {
   "welcome": ["Begrüßung", "Eigene Willkommens- und Abschiedsnachrichten und eine automatische Rolle für neue Mitglieder."],

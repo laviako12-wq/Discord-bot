@@ -40,7 +40,8 @@
   "server": "Serwer pomocy",
   "top": "Do góry",
   "title": "Darmowe tickety, giveawaye, poziomy i więcej",
-  "language": "Język"
+  "language": "Język",
+  "settings": "Ustawienia"
  },
  "systems": {
   "welcome": ["Powitania", "Własne wiadomości powitalne i pożegnalne oraz automatyczna rola dla nowych członków."],

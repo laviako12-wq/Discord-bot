@@ -40,7 +40,8 @@
   "server": "지원 서버",
   "top": "맨 위로",
   "title": "무료 티켓, 추첨, 레벨 등",
-  "language": "언어"
+  "language": "언어",
+  "settings": "설정"
  },
  "systems": {
   "welcome": ["환영", "직접 쓰는 환영 및 작별 메시지와 새 멤버 자동 역할."],

@@ -40,7 +40,8 @@
   "server": "Serveur d'assistance",
   "top": "Haut de page",
   "title": "Tickets, giveaways, niveaux et plus, gratuitement",
-  "language": "Langue"
+  "language": "Langue",
+  "settings": "Paramètres"
  },
  "systems": {
   "welcome": ["Accueil", "Messages d'arrivée et de départ personnalisés, et rôle automatique pour les nouveaux membres."],

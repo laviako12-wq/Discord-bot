@@ -57,7 +57,7 @@
       } catch { code = 'en'; file = {}; } // the page still works in English
     }
     if (mine !== turn) return;
-    const { font, rtl, name } = LANGS[code], root = document.documentElement;
+    const { font, rtl } = LANGS[code], root = document.documentElement;
     // Keeps a command such as /say in one piece inside a right-to-left sentence
     if (rtl) file = JSON.parse(JSON.stringify(file).replace(/\/[a-z][ \w]*\w/g, '\u2066$&\u2069'));
     words = file.text || {}; names = file.systems || {};
@@ -71,13 +71,18 @@
     english.forEach((text, el) => { el.textContent = say(el.dataset.t, text); });
     $('#q').placeholder = say('search', 'Search systems');
     $('#q').setAttribute('aria-label', say('search', 'Search systems'));
-    picker.setAttribute('aria-label', say('language', 'Language'));
+    $('#gear').setAttribute('aria-label', say('settings', 'Settings'));
     picker.value = code;
-    $('#langname').textContent = name;
     document.title = `${SITE.name} · ${say('title', 'Free tickets, giveaways, levels and more')}`;
     drawFilters(); drawList();
     root.classList.remove('wait');
   }
+  const gear = $('#gear'), panel = $('#settings');
+  const open = on => { panel.hidden = !on; gear.setAttribute('aria-expanded', on); };
+  gear.onclick = () => open(panel.hidden);
+  document.addEventListener('click', e => { if (!e.target.closest('.settings')) open(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { open(false); gear.focus(); } });
+
   picker.onchange = () => {
     try { localStorage.setItem('lang', picker.value); } catch { /* not remembered */ }
     speak(picker.value);
