@@ -60,9 +60,12 @@ function log(text, components) {
 const locked = () => (store.db.locked ||= {}); // guildId -> { at, reason, by, name }
 const isLocked = guildId => !!guildId && !!locked()[guildId];
 
-async function lock(guild, reason, by) {
+// manual = the team locked it by hand: any server can be locked except the support server.
+// Automatic locks skip the owner's own servers.
+async function lock(guild, reason, by, manual = false) {
   if (!guild || isLocked(guild.id)) return false;
-  if (require('./license').isOwnerGuild(guild)) return false; // never lock the owner's own servers
+  if (guild.id === require('./plus').supportGuildId?.()) return false;
+  if (!manual && require('./license').isOwnerGuild(guild)) return false;
   locked()[guild.id] = { at: Date.now(), reason, by, name: guild.name };
   store.save();
   console.log(`Server locked: ${guild.name} (${guild.id}) by ${by}: ${reason}`);
@@ -122,7 +125,9 @@ function strike(guild, why) {
 // ---------- /pixelbot (bot team only) ----------
 const commands = [
   new SlashCommandBuilder().setName('pixelbot').setDescription('PixelBot team tools')
-    .addSubcommand(s => s.setName('lock').setDescription('Team: lock the bot in this server').addStringOption(o => o.setName('reason').setDescription('Why').setMaxLength(300)))
+    .addSubcommand(s => s.setName('lock').setDescription('Team: lock the bot in this server, or another by its ID')
+      .addStringOption(o => o.setName('reason').setDescription('Why').setMaxLength(300))
+      .addStringOption(o => o.setName('server_id').setDescription('Server ID (default: this server)').setMaxLength(25)))
     .addSubcommand(s => s.setName('unlock').setDescription('Team: unlock this server, or another by its ID').addStringOption(o => o.setName('server_id').setDescription('Server ID (default: this server)').setMaxLength(25)))
     .addSubcommand(s => s.setName('locked').setDescription('Team: list locked servers')),
 ].map(c => c.toJSON());
@@ -131,9 +136,13 @@ async function handleCommand(i) {
   if (!isOwner(i.user.id)) return i.reply({ flags: MessageFlags.Ephemeral, content: 'This command is only for the PixelBot team.' });
   const sub = i.options.getSubcommand();
   if (sub === 'lock') {
-    if (require('./license').isOwnerGuild(i.guild)) return i.reply({ flags: MessageFlags.Ephemeral, content: 'This is one of your own servers, so it can\'t be locked.' });
-    const ok = await lock(i.guild, i.options.getString('reason') || 'Locked by the PixelBot team', i.user.tag);
-    return i.reply({ flags: MessageFlags.Ephemeral, content: ok ? `🔒 PixelBot is locked in **${i.guild.name}**. Members see a "locked" message. Unlock with \`/pixelbot unlock\` or the button in the security room.` : 'This server is already locked.' });
+    const id = (i.options.getString('server_id') || i.guildId).trim();
+    const g = i.client.guilds.cache.get(id);
+    if (!g) return i.reply({ flags: MessageFlags.Ephemeral, content: 'PixelBot is not in a server with that ID.' });
+    if (g.id === require('./plus').supportGuildId?.()) return i.reply({ flags: MessageFlags.Ephemeral, content: 'The support server can\'t be locked.' });
+    if (isLocked(g.id)) return i.reply({ flags: MessageFlags.Ephemeral, content: `**${g.name}** is already locked.` });
+    await lock(g, i.options.getString('reason') || 'Locked by the PixelBot team', i.user.tag, true);
+    return i.reply({ flags: MessageFlags.Ephemeral, content: `🔒 PixelBot is locked in **${g.name}**. Members see a "locked" message. Unlock with \`/pixelbot unlock\` or the button in the security room.` });
   }
   if (sub === 'unlock') {
     const id = (i.options.getString('server_id') || i.guildId).trim();
