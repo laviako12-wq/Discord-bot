@@ -21,6 +21,6 @@ module.exports = [
   {
     id: '2026-12-24-site-languages',
     title: 'The website speaks 21 languages',
-    text: 'Pick your language with the 🌐 button at the top of the website. It opens in the language of your browser when we have it. The dashboard and the bot itself are still in English.',
+    text: 'Pick your language with the 🌐 button at the top of the website. The website remembers your choice. The dashboard and the bot itself are still in English.',
   },
 ];

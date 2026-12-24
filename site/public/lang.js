@@ -23,12 +23,11 @@ window.LANGS = {
   ja: { name: '日本語', font: 'Noto Sans JP' },
   ko: { name: '한국어', font: 'Noto Sans KR' },
 };
-// The language they picked, or else the first language of their browser that we have
+// English, until they pick another language with the button
 window.pickedLang = () => {
   let saved = null;
   try { saved = localStorage.getItem('lang'); } catch { /* blocked storage only means the choice is not remembered */ }
-  const wanted = [saved, ...(navigator.languages || [])].filter(Boolean).map(l => l.toLowerCase().split('-')[0]);
-  return wanted.map(l => (l === 'iw' ? 'he' : l === 'in' ? 'id' : l)).find(l => Object.hasOwn(window.LANGS, l)) || 'en';
+  return saved && Object.hasOwn(window.LANGS, saved) ? saved : 'en';
 };
 // Hides the page for a moment, so it doesn't show in English first. app.js shows it again.
 if (window.pickedLang() !== 'en') document.documentElement.classList.add('wait');
