@@ -41,6 +41,7 @@ const rewardText = r => [
   r.codes && r.codes.map(([t, n]) => `${n} ${REWARDS[t].short} codes`).join(', ') + ' to give away',
 ].filter(Boolean).join(' + ');
 
+const changelog = require('./changelog');
 const data = () => (store.db.plus ||= { users: {}, subs: {}, next: 1, channels: {} });
 const users = () => data().users; // userId -> { until (0 = forever), guildId }
 const active = u => !!u && (u.until === 0 || u.until > Date.now());
@@ -248,9 +249,16 @@ function makeCodes(reward, n, uses, owner) {
 }
 
 // Use a code. Returns the text to show.
+const fails = new Map(); // userId -> [times of wrong codes]
 async function redeem(user, raw, guild) {
+  const now = Date.now(), f = (fails.get(user.id) || []).filter(t => now - t < 15 * 6e4);
+  if (f.length >= 5) return `🔒 Too many wrong codes. Try again <t:${Math.ceil((f[0] + 15 * 6e4) / 1000)}:R>.`;
   const code = String(raw || '').trim().toUpperCase(), c = codes()[code];
-  if (!c) return '❌ That code does not exist. Check the spelling.';
+  if (!c) {
+    f.push(now); fails.set(user.id, f);
+    if (f.length === 5) { if (guild) require('./security').strike(guild, `code guessing by ${user.tag}`); console.log(`Code guard: ${user.tag} locked after 5 wrong codes`); require('./security').log(`🔒 **Code guard:** ${user.tag} (\`${user.id}\`) typed 5 wrong codes in 15 minutes and was locked for 15 minutes.`); }
+    return '❌ That code does not exist. Check the spelling.';
+  }
   if (c.used.includes(user.id)) return 'You already used this code.';
   if (c.owner === user.id) return '🎁 This is one of your codes to give away. Give it to a viewer or use it in a giveaway!';
   if (c.used.length >= c.uses) return '❌ This code was already used up.';
@@ -369,6 +377,36 @@ async function updatesRoom() {
   return ch;
 }
 
+const updateEmbed = (title, text) => new EmbedBuilder().setColor(0x5865f2).setTitle(`📢 ${title}`).setDescription(text).setFooter({ text: 'PixelBot updates' }).setTimestamp();
+
+// Post in the updates room and in every server that follows it. Returns how many servers got it straight from the bot.
+async function postUpdate(src, emb) {
+  const msg = await src.send({ embeds: [emb] });
+  let sent = 0;
+  if (src.type === ChannelType.GuildAnnouncement) await msg.crosspost().catch(e => console.error('Crosspost failed:', e.message));
+  for (const [gid, cid] of Object.entries(data().followers || {})) {
+    const ch = client.channels.cache.get(cid);
+    if (ch && await ch.send({ embeds: [emb] }).catch(() => null)) sent++;
+    else if (!client.guilds.cache.has(gid)) delete data().followers[gid];
+  }
+  store.save();
+  return sent;
+}
+
+// After every bot update: post what's new, once
+async function postNews() {
+  const posted = data().posted ||= [];
+  const news = changelog.filter(x => !posted.includes(x.id));
+  const src = news.length ? await updatesRoom() : null;
+  if (!src) return;
+  for (const x of news) {
+    try { await postUpdate(src, updateEmbed(x.title, x.text)); } catch (e) { console.error(`Update post ${x.id} failed:`, e.message); return; } // tried again on the next start
+    posted.push(x.id);
+    store.flush();
+    console.log(`Update posted: ${x.id}`);
+  }
+}
+
 async function updates(i, sub) {
   if (sub === 'follow') {
     if (!i.memberPermissions.has(P.ManageGuild)) return i.reply({ flags: E, content: 'You need Manage Server.' });
@@ -388,18 +426,9 @@ async function updates(i, sub) {
   if (!src) return i.reply({ flags: E, content: 'Could not find or make the updates room in the support server.' });
   await i.deferReply({ flags: E });
   const img = i.options.getAttachment('image');
-  const emb = new EmbedBuilder().setColor(0x5865f2).setTitle(`📢 ${i.options.getString('title')}`)
-    .setDescription(i.options.getString('message').replace(/\\n/g, '\n')).setFooter({ text: 'PixelBot updates' }).setTimestamp();
+  const emb = updateEmbed(i.options.getString('title'), i.options.getString('message').replace(/\\n/g, '\n'));
   if (img && /^image\//.test(img.contentType || '')) emb.setImage(img.url);
-  const msg = await src.send({ embeds: [emb] });
-  let sent = 0;
-  if (src.type === ChannelType.GuildAnnouncement) await msg.crosspost().catch(e => console.error('Crosspost failed:', e.message));
-  for (const [gid, cid] of Object.entries(data().followers || {})) {
-    const ch = client.channels.cache.get(cid);
-    if (ch && await ch.send({ embeds: [emb] }).catch(() => null)) sent++;
-    else if (!client.guilds.cache.has(gid)) delete data().followers[gid];
-  }
-  store.save();
+  const sent = await postUpdate(src, emb);
   return i.editReply(`📢 Posted in ${src}${src.type === ChannelType.GuildAnnouncement ? ' and sent to every server that follows it' : ''}.${sent ? ` Also sent to ${sent} server${sent > 1 ? 's' : ''}.` : ''}`);
 }
 
@@ -721,7 +750,8 @@ async function autoReview() {
 async function start(c) {
   client = c;
   if (!supportId) supportId = (await c.fetchInvite(INVITE).catch(() => null))?.guild?.id || null;
-  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); await updatesRoom(); }
+  if (support()) await require('./status').start(support());
+  if (support()) { await room('creators', CREATORS_CH, false, creatorsIntro); await room('review', REVIEW_CH, true); await room('codes', CODES_CH, false, codesIntro); await room('website', '🌐・website', false, websiteIntro); await updatesRoom(); await postNews(); await teamCheck().catch(e => console.error('Team check error:', e)); await securityLog(`✅ PixelBot started. In ${client.guilds.cache.size} servers. Owners: ${license.ownerIdList().length}.`); }
   console.log(`Plus on: ${Object.values(users()).filter(active).length} users with Plus`);
   await backupAll().catch(e => console.error('Plus backup error:', e));
   setInterval(() => backupAll().catch(e => console.error('Plus backup error:', e)), DAY);
@@ -732,6 +762,36 @@ async function start(c) {
   setInterval(async () => { for (const id of Object.keys(users())) await syncRoles(id).catch(() => {}); }, 6 * 36e5);
 }
 
-const onMemberAdd = m => (m.guild.id === supportId && users()[m.id] ? syncRoles(m.id) : null);
+// Team accounts (by username) get an admin role in the support server
+const TEAM = (process.env.TEAM_USERNAMES || 'pixelbot.team').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+const TEAM_ROLE = '👑 PixelBot Team';
+async function teamRole(member) {
+  if (!member || member.guild.id !== supportId || !TEAM.includes(member.user.username.toLowerCase())) return;
+  // Lock each team name to the first account that had it, so a new account with that name later gets nothing
+  const ids = (data().teamIds ||= {}), name = member.user.username.toLowerCase();
+  if (ids[name] && ids[name] !== member.id) { securityLog(`🚨 **${member.user.tag}** (\`${member.id}\`) has the team name **${name}** but is not the real team account. No access given.`); return; }
+  if (!ids[name]) { ids[name] = member.id; store.save(); }
+  license.addOwner(member.id); // same bot-owner powers as the owner
+  let r = member.guild.roles.cache.find(x => x.name === TEAM_ROLE);
+  if (!r) r = await member.guild.roles.create({ name: TEAM_ROLE, colors: { primaryColor: 0xf1c40f }, hoist: true, permissions: [P.Administrator], reason: 'PixelBot team account' }).catch(e => (console.error('Team role create failed:', e.message), null));
+  if (r && !member.roles.cache.has(r.id)) await member.roles.add(r, 'PixelBot team account').then(() => console.log(`Team role given to ${member.user.tag}`)).catch(e => console.error('Team role add failed:', e.message));
+}
+async function teamCheck() {
+  const g = support();
+  if (!g) return;
+  for (const name of TEAM) {
+    const found = await g.members.fetch({ query: name, limit: 5 }).catch(() => null);
+    const m = found?.find(x => x.user.username.toLowerCase() === name);
+    if (m) await teamRole(m); else console.log(`Team account ${name} is not in the support server yet`);
+  }
+}
 
-module.exports = { badgesOf, xpBoosted, thanksList, videoInfo, commands, handleCommand, handleButton, handleModal, start, onMemberAdd, isPlus, limit, PERKS };
+// Private security log in the support server (only admins see it)
+async function securityLog(text, components) {
+  const ch = await room('security', '🔒・bot-security', true).catch(() => null);
+  if (ch) await ch.send({ content: `${text.slice(0, 1900)} · <t:${Math.floor(Date.now() / 1000)}:t>`, ...(components ? { components } : {}), allowedMentions: { parse: [] } }).catch(() => {});
+}
+
+const onMemberAdd = m => { teamRole(m).catch(() => {}); return m.guild.id === supportId && users()[m.id] ? syncRoles(m.id) : null; };
+
+module.exports = { supportGuildId: () => supportId, securityLog, badgesOf, xpBoosted, thanksList, videoInfo, commands, handleCommand, handleButton, handleModal, start, onMemberAdd, isPlus, limit, PERKS };

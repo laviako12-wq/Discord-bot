@@ -79,7 +79,8 @@ client.once(Events.ClientReady, async c => {
   setInterval(() => { for (const g of c.guilds.cache.values()) { const l = store.db.licenses?.[g.id]; if (l?.expiresAt && l.expiresAt < Date.now() && !l.expiredSynced) { l.expiredSynced = true; registry.syncGuild(g); } } }, 10 * 6e4);
 });
 
-client.on(Events.GuildCreate, guild => { registry.syncGuild(guild); require('./partner').onGuildCreate(guild).catch(e => console.error('Partner reward error:', e)); });
+client.on(Events.GuildCreate, guild => { registry.syncGuild(guild); require('./security').log(`➕ Added to **${guild.name}** (\`${guild.id}\`), ${guild.memberCount} members. Now in ${guild.client.guilds.cache.size} servers.`); require('./partner').onGuildCreate(guild).catch(e => console.error('Partner reward error:', e)); });
+client.on(Events.GuildDelete, guild => guild.available !== false && require('./security').log(`➖ Removed from **${guild.name}** (\`${guild.id}\`). Now in ${guild.client.guilds.cache.size} servers.`));
 client.on(Events.GuildDelete, guild => require('./partner').onGuildDelete(guild).catch(e => console.error('Partner reward error:', e)));
 client.on(Events.GuildMemberAdd, m => Promise.resolve(require('./plus').onMemberAdd(m)).catch(() => {}));
 client.on(Events.GuildMemberAdd, m => require('./partner').onMemberAdd(m).catch(e => console.error('Partner reward error:', e)));
@@ -112,6 +113,7 @@ client.on(Events.GuildMemberRemove, safe(async m => {
 }));
 client.on(Events.MessageCreate, safe(async msg => {
   if (maintenance.isOn()) return; // update mode: the bot stays quiet
+  if (msg.guild && require('./security').isLocked(msg.guild.id)) return; // locked for misuse
   if (!msg.guild) {
     if (msg.author.bot) return;
     for (const p of plugins) if (p.onDirectMessage) await Promise.resolve(p.onDirectMessage(msg, client)).catch(e => console.error(`${p.key} DM error:`, e));
@@ -236,6 +238,12 @@ client.on(Events.InteractionCreate, async interaction => {
   try {
     if (!interaction.inGuild()) return;
     if (await maintenance.block(interaction)) return;
+    if (interaction.isChatInputCommand() && interaction.commandName === 'pixelbot') return await require('./security').handleCommand(interaction);
+    if (!interaction.isChatInputCommand() && !interaction.isAutocomplete() && interaction.customId?.startsWith('sec:')) return await require('./security').handleButton(interaction);
+    if (await require('./security').gate(interaction)) return;
+    if (await require('./security').rateLimited(interaction)) return;
+    require('./security').audit(interaction);
+    require('./security').track(interaction);
     const what = interaction.isChatInputCommand() ? `/${interaction.commandName}` : interaction.customId || interaction.type;
     if (!allowed(interaction)) {
       console.log(`Blocked ${what} in ${interaction.guild?.name} (${interaction.guildId}) by ${interaction.user.tag}: system not active`);
@@ -296,9 +304,10 @@ client.on(Events.ShardResume, id => console.log(`Reconnected to Discord (shard $
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.once(sig, () => {
     console.log(`${sig} received, saving data and shutting down`);
+    const exit = () => { store.flush(); process.exit(0); };
     store.flush();
-    client.destroy().finally(() => process.exit(0));
-    setTimeout(() => process.exit(0), 3000).unref();
+    setTimeout(exit, 4000);
+    require('./status').stop().finally(() => client.destroy()).finally(exit);
   });
 }
 
