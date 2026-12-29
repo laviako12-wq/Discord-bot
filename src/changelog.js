@@ -18,4 +18,9 @@ module.exports = [
     title: 'Live bot status',
     text: 'The status room in the support server now shows if PixelBot is online or getting an update. The message updates by itself, so check there first when the bot does not answer.',
   },
+  {
+    id: '2026-12-24-site-languages',
+    title: 'The website speaks 21 languages',
+    text: 'Open ⚙️ **Settings** at the top of the website and pick your language. The website remembers your choice. The dashboard and the bot itself are still in English.',
+  },
 ];
