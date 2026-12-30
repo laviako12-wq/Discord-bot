@@ -14,6 +14,10 @@ description: Make a vertical (9:16) "What if…?" Minecraft-style science short 
 - The character uses the skin of Lavi121213. On-screen counters are plain text, no boxes.
 - `scene8.html` is the newest scene (forest, path, corrected cow model). Start new videos from it. The local server on port 8765 stops between turns: start it before rendering.
 
+## Placing narration
+
+ElevenLabs word timestamps are up to 0.3 s off, and cutting by them chops words. Record the whole script in one take, convert it to a 44.1 kHz mono WAV, then run `template/audio/place.py in.wav out.wav <total> <t0> <t1> ...`: it cuts at the real silences and places each phrase. `cut.py` lists the phrases it finds.
+
 ## What the style is (from the channel's Shorts)
 
 Studied from the titles and three frames each of: "What if the Nether Had ONE Hole in the Bottom?", "How Much Knockback Sends a Cow Around Minecraft?", "Could Every Mountain Fill Every Ocean?". Only stills were available (YouTube blocks video downloads from cloud IPs), so motion, pacing and audio below are inferred, not observed.
