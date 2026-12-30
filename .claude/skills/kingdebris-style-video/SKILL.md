@@ -42,7 +42,7 @@ cd mcassets && git sparse-checkout set assets/minecraft/textures/block assets/mi
 # copy block/<name>.png for every name in the IMG list, and entity/cow/cow.png -> tex/cow.png
 ```
 
-Grass/leaves/ferns are grey in the pack and need the biome tint (grass 145,189,89; oak leaves 119,171,47). The cow uses the vanilla 64x32 UV layout (`boxUV`). The player skin is custom (his skin is not in the game files). `template/scene3_painted.html` is the older version with hand-painted textures; only use it if the real assets cannot be fetched.
+Grass/leaves/ferns are grey in the pack and need the biome tint (grass 145,189,89; oak leaves 119,171,47). The cow uses the vanilla 64x32 UV layout (`boxUV`). The player uses a 64x64 skin PNG at `tex/skin.png` (UV-mapped with `boxUV`). The HUD is plain outlined text, not a tooltip box (user's instruction). `template/scene3_painted.html` is the older version with hand-painted textures; only use it if the real assets cannot be fetched.
 
 ## Texture notes (from the user's reference frames)
 
