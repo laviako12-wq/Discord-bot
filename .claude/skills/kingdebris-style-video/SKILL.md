@@ -1,0 +1,37 @@
+---
+name: kingdebris-style-video
+description: Make a vertical (9:16) "What if…?" Minecraft-style science short in the style of the YouTube channel King Debris, rendered from code (three.js + Playwright + ffmpeg). Use when asked for a KingDebris-style video, a Minecraft "what if / how much" short, or a 3D voxel explainer clip.
+---
+
+# KingDebris-style short
+
+## What the style is (from the channel's Shorts)
+
+Studied from the titles and three frames each of: "What if the Nether Had ONE Hole in the Bottom?", "How Much Knockback Sends a Cow Around Minecraft?", "Could Every Mountain Fill Every Ocean?". Only stills were available (YouTube blocks video downloads from cloud IPs), so motion, pacing and audio below are inferred, not observed.
+
+- **Format:** vertical 1080x1920, 20-45 s, one question as the whole premise.
+- **Title:** an "What if…?" / "How much…?" / "Could every…?" question, absurdly large in scale.
+- **Look:** real vanilla Minecraft, bright daytime, flowers and grass, a dark-skinned player with a small gold crown (the channel's character), often holding a diamond sword. Not a flat or toy look: textures are Minecraft-accurate.
+- **Subtitles:** small, white, Minecraft pixel font with a thin dark shadow, centred around 60 % of the height, a few words at a time (e.g. "lake's empty,", "to see how much", "ONE block farther."). Key words are emphasised by capitals ("ONE"). Do NOT use huge outlined captions.
+- **Counters:** Minecraft item-tooltip style tags (dark panel, purple border, small icon, label + number) near the top centre, e.g. "Water left 1,080,835", "Blocks to spare 59,213". The number ticks as the experiment runs.
+- **Structure:** premise → set up a tiny version of the experiment → scale it up step by step with a visible running number → massive final scene (huge debris field, giant pyramid, sky full of cows) → payoff number or twist.
+- **Camera:** close third-person shots, strong motion blur on fast movement, falling block debris, quick cuts between set-ups.
+- **Audio:** voice-over narration in short lowercase-style phrases, matching the subtitles, plus Minecraft-like sound effects.
+
+## Pipeline that works in this environment
+
+`template/` holds a working renderer. Everything is deterministic: `window.setT(t)` draws the frame for time `t`.
+
+1. `npm i three` next to `template/index.html`, then `python3 -m http.server 8765` in that folder (ES modules need http, not file://).
+2. Edit the timeline block in `index.html` (the `S`, `EXP`, `R` constants and the caption strings) for the new idea.
+3. Render in parallel (4 cores ≈ a couple of minutes for 30 s): `for i in 0 1 2 3; do node render.cjs $i <frames> 4 & done; wait`. Playwright's Chromium is preinstalled; `require('playwright')` may need `NODE_PATH` or an absolute path.
+4. Look at a contact sheet (`ffmpeg … select='not(mod(n,75))',tile=6x3`) before encoding.
+5. Sound effects with ffmpeg (`anoisesrc` + `lowpass`/`afade`, `adelay` to the explosion times), then encode `libx264 -crf 24 -pix_fmt yuv420p` (≈17 MB for 31 s).
+6. Voice-over: ElevenLabs `creative_generate_speech`, but the audio download host is not allowed by default; ask for it before relying on it.
+
+## Known gaps in the template (fix when reusing)
+
+- The first version used huge yellow outlined captions and flat-noise textures. Switch to small pixel-font subtitles and tooltip-style counters as described above (CSS in `index.html`: `#sub`, `#hud`).
+- Textures are procedurally generated 16x16 noise, not real Minecraft assets (do not copy the game's textures); the cow and TNT are simple boxes. Add a crowned player character.
+- No motion blur; add by blending 2-3 sub-frames per output frame for fast moves.
+- Video is 17 MB; keep `videos/` out of git unless the user asks.
