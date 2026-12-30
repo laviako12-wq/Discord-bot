@@ -57,7 +57,8 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 3. Render in parallel (4 cores ≈ a couple of minutes for 30 s): `for i in 0 1 2 3; do node render.cjs $i <frames> 4 & done; wait`. Playwright's Chromium is preinstalled; `require('playwright')` may need `NODE_PATH` or an absolute path.
 4. Look at a contact sheet (`ffmpeg … select='not(mod(n,75))',tile=6x3`) before encoding.
 5. Sound effects with ffmpeg (`anoisesrc` + `lowpass`/`afade`, `adelay` to the explosion times), then encode `libx264 -crf 24 -pix_fmt yuv420p` (≈17 MB for 31 s).
-6. Voice-over: ElevenLabs `creative_generate_speech`, but the audio download host is not allowed by default; ask for it before relying on it.
+6. Sound: `template/sfx/make_sfx.sh` synthesises explosions, fuse hiss, whoosh and an ambient pad with ffmpeg (no assets needed).
+7. Voice-over (ElevenLabs, voice Jordan `y405PAAj7Xxugwg5WxfE`, `eleven_v4`, one `creative_generate_speech` call per line, `generations_count` 1): the free tier returns "busy" after about 4 parallel calls, so send them in small batches. The signed `storage.googleapis.com` fallback URLs were refused by the permission classifier; only `elevenlabsusercontent.com` download URLs should be fetched, and that host must be allowed in the environment first. Old note: ElevenLabs `creative_generate_speech`, but the audio download host is not allowed by default; ask for it before relying on it.
 
 ## Known gaps in the template (fix when reusing)
 
