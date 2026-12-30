@@ -99,7 +99,7 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 
 ## Rules for every new video
 - Every video has a cow in it as a main character.
-- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`), the desert (`taxi.js`) the Nether (`nether.js`), the ocean island (`island.js`) and the deep dark (`warden.js`, with a rigged Warden), the red canyon (`speed.js`, loops: `loop:true` skips the fades) and the village at night (`zombies.js`, crowd of 100 zombies as instanced parts). Next ones: jungle, city, farm, beach, mushroom island, train, the End.
+- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`), the desert (`taxi.js`) the Nether (`nether.js`), the ocean island (`island.js`) and the deep dark (`warden.js`, with a rigged Warden), the red canyon (`speed.js`, loops: `loop:true` skips the fades) and the village at night (`zombies.js`, crowd of 100 zombies as instanced parts), the big city (`city.js`), the cherry valley and the moon (`moon.js`). `herd.js` draws up to 9,000 cows with one merged mesh: `K(x,y,z,ry,rx,rz,k)`. Next ones: jungle, farm, beach, mushroom island, train, castle, the End.
 - Never show the void or the edge of the world: the land goes on to the horizon (large terrain plus a mountain ring inside the fog). Check every camera direction, not only the main one.
 - Keep a circle of about 19 blocks around the set free of trees, so that the camera never ends up inside leaves.
 - Look at frames from every shot before the full render, and fix what looks bad first.
@@ -128,3 +128,4 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - 53.8% kept watching, 21 s average (50% of the video), 89% of the views from the Shorts feed. At 126 views it was 51.2% and 18 s.
 - Retention graph (the axis was cut off, so the seconds are read from the shape): the steep fall is at about 4-13 s, the slow part (she asks nothing, turns around and walks). It is flat at about 13-30 s, from the gallop on: whoever reaches the action stays. It falls again from about 30 s, at "how much" and "subscribe", before the kick.
 - So: the first 10 seconds need action, not set-up. Put the best action scene at 3-6 s. Say "subscribe" in under 2 seconds and start the last joke during it, not after it.
+- The person likes videos full of cows (a million and more). Use `herd.js` often.

@@ -4,7 +4,7 @@ s=open('scene13.html').read()
 def rep(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
-T="iron_block red_concrete glowstone lime_wool magenta_wool light_blue_wool orange_wool bricks oak_door_top oak_door_bottom yellow_wool cactus_side cactus_top dead_bush sandstone sandstone_top cut_sandstone red_sand orange_terracotta netherrack nether_bricks obsidian nether_portal gold_block magma crimson_stem crimson_stem_top nether_wart_block ghast ghast_shooting deepslate deepslate_top sculk cobbled_deepslate deepslate_tiles white_wool red_wool sea_lantern warden warden_bioluminescent_layer red_terracotta terracotta yellow_terracotta white_terracotta brown_terracotta zombie".split()
+T="iron_block red_concrete glowstone lime_wool magenta_wool light_blue_wool orange_wool bricks oak_door_top oak_door_bottom yellow_wool cactus_side cactus_top dead_bush sandstone sandstone_top cut_sandstone red_sand orange_terracotta netherrack nether_bricks obsidian nether_portal gold_block magma crimson_stem crimson_stem_top nether_wart_block ghast ghast_shooting deepslate deepslate_top sculk cobbled_deepslate deepslate_tiles white_wool red_wool sea_lantern warden warden_bioluminescent_layer red_terracotta terracotta yellow_terracotta white_terracotta brown_terracotta zombie gray_concrete light_gray_concrete white_concrete cyan_terracotta cherry_log cherry_log_top cherry_leaves pink_petals end_stone smooth_stone yellow_concrete stone_bricks".split()
 i=s.index("'cow','skin'");s=s[:i]+"".join("'%s',"%t for t in T)+s[i:]
 def hf(expr):
     global s
@@ -12,8 +12,8 @@ def hf(expr):
 rep("let top='grass';if(h<0)top='sand';else if(h>=20)top='snow';else if(h>=13||slope>=4)top=(hash(x*3,z*5)<.25?'gravel':'stone');","let top='sand';")
 rep("if(top==='grass'&&rr0>14.2&&rr0<16.4)top='path'","")
 rep("(top==='grass'||top==='sand'||top==='path')?3:0","99")
-rep("for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18","for(let i=0;i<%d;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18"%{'taxi':24,'island':40,'speed':30}.get(which,0))
-if which not in('island','zombies'):rep("const t=h>7?'s':(hash(i,3)<.35?'b':'o');","const t='s';")
+rep("for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18","for(let i=0;i<%d;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18"%{'taxi':24,'island':40,'speed':30,'city':26,'moon':0}.get(which,0))
+if which not in('island','zombies','moon'):rep("const t=h>7?'s':(hash(i,3)<.35?'b':'o');","const t='s';")
 a=s.index("function spruce(x,z,b){");b=s.index("for(let i=0;i<2200;i++)")
 if which=='taxi':
     rep("const N=90;","const N=110;")
@@ -38,6 +38,21 @@ elif which=='speed':
     rep("tFern=V('fern',GT)","tFern=V('dead_bush')")
     rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(Math.abs(z)<2.6)continue}")
     rep("if(r<.55)PL.tall.push(p)","if(r<.78)continue;PL.fern.push(p);continue;if(r<.55)PL.tall.push(p)")
+elif which=='city':
+    rep("const N=90;","const N=126;")
+    hf("const hf=(x,z)=>0;")
+    rep("let top='sand';","const mx=((x+63)%18+18)%18-9,mz=((z+63)%18+18)%18-9;const inX=Math.abs(mx)<=3,inZ=Math.abs(mz)<=3;let top=(inX||inZ)?((inX&&!inZ&&mx===0&&((z%4)+4)%4<2)||(inZ&&!inX&&mz===0&&((x%4)+4)%4<2)?'snow':'stone'):'gravel';")
+    rep("tStone=V('stone')","tStone=V('gray_concrete')");rep("tSnow=V('snow')","tSnow=V('white_concrete')");rep("tGravel=V('gravel')","tGravel=V('light_gray_concrete')")
+    rep("for(let i=0;i<2200;i++)","for(let i=0;i<0;i++)");rep("for(let i=0;i<5000;i++){const x","for(let i=0;i<0;i++){const x")
+elif which=='moon':
+    rep("const N=90;","const N=120;")
+    hf("const hf=(x,z)=>{const r=Math.hypot(x,z);const k=sstep(15,34,r);return Math.max(0,Math.round(((fbm(x*.05+21,z*.05+5)-.4)*15+sstep(40,95,r)*26*fbm(x*.045+3,z*.045))*k))};")
+    rep("let top='sand';","let top='grass';")
+    rep("if(r0<7||(r0>10&&r0<20))continue;","if(r0<20||hash(i,41)<.35)continue;")
+    rep("if(h<=0||h>15)continue;const dn","if(h<0||h>24)continue;const dn")
+    rep("tLogSide=V('oak_log'),tLogTop=V('oak_log_top')","tLogSide=V('cherry_log'),tLogTop=V('cherry_log_top')")
+    rep("tLeaf=V('oak_leaves',OAKL)","tLeaf=V('cherry_leaves')");rep("tBirLeaf=V('birch_leaves',BIRL)","tBirLeaf=V('cherry_leaves')");rep("tSprLeaf=V('spruce_leaves',SPRL)","tSprLeaf=V('cherry_leaves')")
+    rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(r0<3)continue}")
 elif which=='zombies':
     rep("const N=90;","const N=112;")
     hf("const hf=(x,z)=>{const r=Math.hypot(x*.8,z);const k=sstep(21,44,r);return Math.max(0,Math.round(((fbm(x*.05+11,z*.05+2)-.36)*16+sstep(55,100,r)*16*fbm(x*.04,z*.04+7))*k))};")
@@ -67,7 +82,7 @@ else:
     rep("new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({map:tWater,transparent:true,opacity:.82})","new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({map:(()=>{const c=cvs(16,16);c.getContext('2d').drawImage(IMG.lava_still,0,0,16,16,0,0,16,16);return toTex(c,{rep:400})})()})")
 L=open('long.js').read()
 kit=L[L.index("// --- block pools"):L.index("// --- the shot list")]
-kit=kit.replace("snow:mk(tSnow),","snow:mk(tSnow),yel:mk(raw('yellow_wool')),cact:[mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_top')),mk(V('cactus_top')),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5})],sst:six(V('sandstone'),V('sandstone_top')),cut:mk(V('cut_sandstone')),ter:mk(V('orange_terracotta')),nbr:mk(V('nether_bricks')),gold:mk(V('gold_block')),goldB:new THREE.MeshBasicMaterial({color:0xffcc33}),mag:new THREE.MeshBasicMaterial({map:V('magma')}),obs:mk(V('obsidian')),leaf:lm(tLeaf),deep:six(V('deepslate'),V('deepslate_top')),tile:mk(V('deepslate_tiles')),cobd:mk(V('cobbled_deepslate')),scu:mk(V('sculk')),rtr:mk(V('red_terracotta')),ytr:mk(V('yellow_terracotta')),wtr:mk(V('white_terracotta')),sea:new THREE.MeshBasicMaterial({map:V('sea_lantern'),color:0xc8ffff}),port:new THREE.MeshBasicMaterial({map:V('nether_portal'),transparent:true,opacity:.88}),")
+kit=kit.replace("snow:mk(tSnow),","snow:mk(tSnow),yel:mk(raw('yellow_wool')),cact:[mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_top')),mk(V('cactus_top')),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5})],sst:six(V('sandstone'),V('sandstone_top')),cut:mk(V('cut_sandstone')),ter:mk(V('orange_terracotta')),nbr:mk(V('nether_bricks')),gold:mk(V('gold_block')),goldB:new THREE.MeshBasicMaterial({color:0xffcc33}),mag:new THREE.MeshBasicMaterial({map:V('magma')}),obs:mk(V('obsidian')),leaf:lm(tLeaf),deep:six(V('deepslate'),V('deepslate_top')),tile:mk(V('deepslate_tiles')),cobd:mk(V('cobbled_deepslate')),scu:mk(V('sculk')),rtr:mk(V('red_terracotta')),sst2:mk(V('stone_bricks')),cloud:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92}),ytr:mk(V('yellow_terracotta')),wtr:mk(V('white_terracotta')),sea:new THREE.MeshBasicMaterial({map:V('sea_lantern'),color:0xc8ffff}),port:new THREE.MeshBasicMaterial({map:V('nether_portal'),transparent:true,opacity:.88}),")
 assert 'goldB' in kit
-s=s.replace("window.__scene=scene;","{\n"+kit+open('engine.js').read()+open(which+'.js').read()+"\n}\nwindow.__scene=scene;",1)
+s=s.replace("window.__scene=scene;","{\n"+kit+open('engine.js').read()+(open('herd.js').read() if which in('city','moon') else '')+open(which+'.js').read()+"\n}\nwindow.__scene=scene;",1)
 open('scene_%s.html'%which,'w').write(s)
