@@ -99,7 +99,7 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 
 ## Rules for every new video
 - Every video has a cow in it as a main character.
-- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`). Next ones: desert, beach, cave, jungle, Nether, city, farm, island.
+- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`), the desert (`taxi.js`) and the Nether (`nether.js`). Next ones: beach, cave, jungle, city, farm, island, the End.
 - Never show the void or the edge of the world: the land goes on to the horizon (large terrain plus a mountain ring inside the fog). Check every camera direction, not only the main one.
 - Keep a circle of about 19 blocks around the set free of trees, so that the camera never ends up inside leaves.
 - Look at frames from every shot before the full render, and fix what looks bad first.
@@ -107,3 +107,6 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 ## Thumbnails (long videos)
 - `thumb.js` + `build14t.py` (scene), `thumb.html` + `thumb.cjs` (layout, 1280×720, under 2 MB). Two halves with a white slanted line, one big face in each half, at most two words a side.
 - Keep the bottom right corner free: YouTube puts the video length there.
+
+## Fastest way to make a new short
+`python3 buildS.py <world>` puts together `scene13.html`, the block kit from `long.js`, `engine.js` (`run(name,{end,vo,shots,env})`) and a story file (`taxi.js` and `nether.js` are examples). Check frames with `shotsS.cjs`, render with `renderS.cjs`. A new place needs a terrain function, textures and an `env()` in `buildS.py`.
