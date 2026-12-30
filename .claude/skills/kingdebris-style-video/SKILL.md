@@ -32,6 +32,18 @@ Studied from the titles and three frames each of: "What if the Nether Had ONE Ho
 - **Sets:** small contained set-ups (a bed on a lava pool, a hay bale with a cow on it) that get scaled up; flowers and grass, blue sky with pixel clouds.
 - **Frame:** the recordings were phone screen captures (UI overlays included); crop `in_h*0.83` from `in_h*0.065` to see only the video.
 
+## Real Minecraft textures (user's instruction: do not invent textures)
+
+`template/scene3.html` loads vanilla Minecraft textures from a `tex/` folder next to it (flat PNG names such as `grass_block_top.png`, `cow.png`; list in the `IMG` preloader). Do NOT commit them to the repo (Mojang assets). Fetch them each session with a sparse clone of the public mirror, then copy the files:
+
+```
+git clone --depth 1 --branch 1.21.4 --filter=blob:none --sparse https://github.com/InventivetalentDev/minecraft-assets mcassets
+cd mcassets && git sparse-checkout set assets/minecraft/textures/block assets/minecraft/textures/entity
+# copy block/<name>.png for every name in the IMG list, and entity/cow/cow.png -> tex/cow.png
+```
+
+Grass/leaves/ferns are grey in the pack and need the biome tint (grass 145,189,89; oak leaves 119,171,47). The cow uses the vanilla 64x32 UV layout (`boxUV`). The player skin is custom (his skin is not in the game files). `template/scene3_painted.html` is the older version with hand-painted textures; only use it if the real assets cannot be fetched.
+
 ## Texture notes (from the user's reference frames)
 
 His textures are muted and soft, not bright and high-contrast: grass averages about RGB (78,102,46) with low variance, cobblestone about (83,82,82) with dark crevices, shading is gentle. Use 32 px textures built from smooth blotch noise plus fine grain (see `paintS`, `grassTopF`, `cobbleF` in `template/scene3.html`), not 16 px per-pixel random colours. Keep sun intensity near 1.7 with a soft hemisphere light so colours do not blow out.

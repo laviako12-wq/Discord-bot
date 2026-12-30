@@ -17,6 +17,9 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
+
+const IMG={};
+await Promise.all(['grass_block_top','grass_block_side','grass_block_side_overlay','dirt','stone','coal_ore','iron_ore','cobblestone','sand','gravel','snow','grass_block_snow','oak_planks','spruce_planks','oak_log','oak_log_top','birch_log','birch_log_top','spruce_log','spruce_log_top','oak_leaves','spruce_leaves','birch_leaves','short_grass','fern','dandelion','poppy','azure_bluet','allium','glass','hay_block_side','hay_block_top','pumpkin_side','pumpkin_top','tnt_side','tnt_top','tnt_bottom','water_still','cow'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.onerror=()=>{console.error('missing '+n);r()};i.src='tex/'+n+'.png'})));
 const W=1080,H=1920;
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -47,44 +50,26 @@ function grassSideF(x,y){const edge=7+Math.floor(sh(x,0,24)*4)+(sh(Math.floor(x/
 function snowSideF(x,y){const edge=8+Math.floor(sh(x,0,26)*4);return y<edge?snowF(x,y):dirtF(x,y)}
 function oreF(c1,seed){return (x,y)=>{let c=stoneF(x,y);for(let i=0;i<5;i++){const cx=3+nh(i,seed,1)*26,cy=3+nh(i,seed,2)*26;const d=Math.hypot((x-cx)/(1.6+nh(i,seed,3)*1.6),(y-cy)/(1.6+nh(i,seed,4)*1.4));if(d<1)return add(c1,(sh(x,y,30)-.5)*30)}return c}}
 const T=(f,seed=1)=>{SEED=seed;return paintS(SZ,f)};
-const GR=['#5aa032','#62ab38','#549a2e','#6bb641','#4e9129'],DI=['#8a6444','#7c5838','#6d4b2f','#946d4a','#80593b'];
-const STN=['#858585','#7a7a7a','#909090','#707070','#7f7f7f'];
-const tGrass=T(grassTopF,1),tDirt=T(dirtF,2),tSand=T(sandF,3);//
-const stoneBase=null;//
-const tStone=T(stoneF,4);
-//const ore=(c1,c2)=>paint(g=>{stoneBase(g);for(let i=0;i<5;i++){const x=1+Math.floor(rnd()*12),y=1+Math.floor(rnd()*12);g.fillStyle=c1;g.fillRect(x,y,2,2);g.fillStyle=c2;g.fillRect(x+(rnd()<.5?2:-1),y+(rnd()<.5?1:0),1,1)}});
-const tCoal=T(oreF([28,28,30],5),5),tIron=T(oreF([214,172,142],6),6);//
-const tCobble=T(cobbleF,7);//
-const tGravel=T(gravelF,8);//
-const tSnow=T(snowF,9);//
-const tGrassSide=T(grassSideF,1);//
-const tSnowSide=T(snowSideF,9);//
-const planks=(c,l)=>paint(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){g.fillStyle=(y%4==3)?l:c;g.fillRect(x,y,1,1)}for(let i=0;i<30;i++){g.fillStyle=l;g.fillRect(Math.floor(rnd()*16),Math.floor(rnd()*16),1,1)}});
-const tPlank=planks('#b8945f','#98763f'),tSprPlank=planks('#7a5a37','#5e4326');
-const logSide=cols=>paint(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){g.fillStyle=pick(cols[x%4]);g.fillRect(x,y,1,1)}});
-const tLogSide=logSide([['#6b5232','#5d4529'],['#7a5e3a','#6b5232'],['#54401f','#5d4529'],['#6b5232','#7a5e3a']]);
-const tSprLogSide=logSide([['#3b2a1a','#46321f'],['#4a3520','#3b2a1a'],['#2e2013','#3b2a1a'],['#46321f','#4a3520']]);
-const tBirchSide=paint(g=>{fillNoise(g,['#dcd9d0','#d2cfc6','#e4e1d8']);for(let i=0;i<9;i++){g.fillStyle='#2b2b2b';g.fillRect(Math.floor(rnd()*13),Math.floor(rnd()*16),2+Math.floor(rnd()*2),1)}});
-const ringTop=(o,m,i)=>paint(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const e=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));g.fillStyle=e>6?pick(o):(e>3.5&&e<5?pick(m):pick(i));g.fillRect(x,y,1,1)}});
-const tLogTop=ringTop(['#5d4529','#54401f'],['#a8854f','#9a7a45'],['#b8945f','#c4a06a']);
-const tSprTop=ringTop(['#3b2a1a','#2e2013'],['#6b4a2a','#5e4326'],['#7a5a37','#8a6a45']);
-const tBirchTop=ringTop(['#cfccc2','#c4c1b6'],['#b8945f','#a8854f'],['#c9a96a','#b8945f']);
-const leaf=cols=>paint(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){if(rnd()<.13)continue;g.fillStyle=pick(cols);g.fillRect(x,y,1,1)}});
-const tLeaf=leaf(['#2f7d1e','#3a8a25','#276c18','#44962c']),tSprLeaf=leaf(['#2c5a2c','#245024','#336633','#1f4a1f']),tBirLeaf=leaf(['#7ab648','#86c254','#6fae3e','#93c95e']);
-const plant=(cols,kind)=>paint(g=>{for(let i=0;i<9;i++){const x=1+Math.floor(rnd()*14);const h=5+Math.floor(rnd()*8);g.fillStyle=pick(cols);for(let y=0;y<h;y++)g.fillRect(x,15-y,1,1)}});
-const tTall=plant(['#5aa032','#4e9129','#6bb641'],0),tFern=plant(['#3f7f26','#4e9129','#2f6a1c'],1);
-const flowerTex=col=>paint(g=>{g.fillStyle='#3a8a25';g.fillRect(7,7,2,9);g.fillStyle=col;g.fillRect(6,3,4,4);g.fillStyle='#ffd83a';g.fillRect(7,4,2,2)});
-const tGlass=paint(g=>{g.fillStyle='rgba(190,230,240,.28)';g.fillRect(0,0,16,16);g.fillStyle='rgba(235,250,255,.9)';g.fillRect(0,0,16,1);g.fillRect(0,15,16,1);g.fillRect(0,0,1,16);g.fillRect(15,0,1,16);g.fillRect(3,3,2,1)});
-const tHay=paint(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){g.fillStyle=pick(['#d8b32e','#c9a423','#e2c040']);g.fillRect(x,y,1,1)}g.fillStyle='#8a2f1e';g.fillRect(0,6,16,2)});
-const tHayTop=paint(g=>{fillNoise(g,['#d8b32e','#c9a423','#e2c040']);g.fillStyle='#8a2f1e';g.fillRect(6,0,2,16)});
-const tPump=paint(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){g.fillStyle=(x%4==0)?'#b8620f':pick(['#d97a16','#e08522']);g.fillRect(x,y,1,1)}});
-const tPumpTop=paint(g=>{fillNoise(g,['#d97a16','#e08522']);g.fillStyle='#3a6a1c';g.fillRect(7,7,2,2)});
-const tTntSide=paint(g=>{g.fillStyle='#db2f2a';g.fillRect(0,0,16,16);for(let x=0;x<16;x+=4){g.fillStyle='#b72622';g.fillRect(x,0,1,16)}g.fillStyle='#e9dec4';g.fillRect(0,5,16,6);g.fillStyle='#222';g.font='bold 7px monospace';g.fillText('TNT',1,10.5)});
-const tTntTop=paint(g=>{g.fillStyle='#db2f2a';g.fillRect(0,0,16,16);g.fillStyle='#e9dec4';g.fillRect(5,5,6,6);g.fillStyle='#222';g.fillRect(7,7,2,2)});
+
+const GT=[145,189,89],OAKL=[119,171,47],SPRL=[97,153,97],BIRL=[128,167,85],WAT=[63,118,228];
+function cvs(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function toTex(c,{rep}={}){const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep)}return t}
+function drawTinted(g,img,tint,sx=0,sy=0,w=img.width,h=img.width){g.drawImage(img,sx,sy,w,h,0,0,16,16);if(tint){g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${tint[0]},${tint[1]},${tint[2]})`;g.fillRect(0,0,16,16);g.globalCompositeOperation='destination-in';g.drawImage(img,sx,sy,w,h,0,0,16,16);g.globalCompositeOperation='source-over'}}
+const V=(n,tint)=>{const c=cvs(16,16);drawTinted(c.getContext('2d'),IMG[n],tint);return toTex(c)};
+const tGrass=V('grass_block_top',GT),tDirt=V('dirt'),tSand=V('sand'),tStone=V('stone'),tCoal=V('coal_ore'),tIron=V('iron_ore'),tCobble=V('cobblestone'),tGravel=V('gravel'),tSnow=V('snow'),tSnowSide=V('grass_block_snow');
+const tGrassSide=(()=>{const c=cvs(16,16),g=c.getContext('2d');g.drawImage(IMG.grass_block_side,0,0);const o=cvs(16,16);drawTinted(o.getContext('2d'),IMG.grass_block_side_overlay,GT);g.drawImage(o,0,0);return toTex(c)})();
+const tPlank=V('oak_planks'),tSprPlank=V('spruce_planks');
+const tLogSide=V('oak_log'),tLogTop=V('oak_log_top'),tBirchSide=V('birch_log'),tBirchTop=V('birch_log_top'),tSprLogSide=V('spruce_log'),tSprTop=V('spruce_log_top');
+const tLeaf=V('oak_leaves',OAKL),tSprLeaf=V('spruce_leaves',SPRL),tBirLeaf=V('birch_leaves',BIRL);
+const tTall=V('short_grass',GT),tFern=V('fern',GT);
+const flowerTex=col=>V({'#f2c820':'dandelion','#e03030':'poppy','#f4f4f4':'azure_bluet','#e060c0':'allium'}[col]);
+const tGlass=V('glass'),tHay=V('hay_block_side'),tHayTop=V('hay_block_top'),tPump=V('pumpkin_side'),tPumpTop=V('pumpkin_top');
+const tTntSide=V('tnt_side'),tTntTop=V('tnt_top'),tTntBot=V('tnt_bottom');
+const tWater=(()=>{const c=cvs(16,16);drawTinted(c.getContext('2d'),IMG.water_still,WAT,0,0,16,16);return toTex(c,{rep:200})})();
 const L=(m)=>new THREE.MeshLambertMaterial(m);
 const mk=(t,extra={})=>L({map:t,...extra});
 const six=(side,top,bot)=>[mk(side),mk(side),mk(top),mk(bot||top),mk(side),mk(side)];
-const mTnt=[tTntSide,tTntSide,tTntTop,tTntTop,tTntSide,tTntSide].map(t=>mk(t));
+const mTnt=[tTntSide,tTntSide,tTntTop,tTntBot,tTntSide,tTntSide].map(t=>mk(t));
 const mTntFlash=new THREE.MeshLambertMaterial({color:0xffe2b0,emissive:0xffd9a0});
 scene.add(new THREE.HemisphereLight(0xcfe3ff,0x5a7040,0.85));
 const sun=new THREE.DirectionalLight(0xfff2d8,1.7);sun.position.set(22,40,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -115,9 +100,9 @@ for(const c of cols){const {x,z,h}=c;const m=Math.min(gh(x+1,z),gh(x-1,z),gh(x,z
  const dirtDepth=(top==='grass'||top==='sand')?3:0;
  for(let y=h-1;y>=Math.min(m,h-1);y--){if(y<-5)break;const d=h-y;let t;if(d<=dirtDepth)t=top==='sand'?'sand':'dirt';else{const r=hash(x*7+y,z*13-y);t=r<.035?'coal':(r<.05?'iron':'stone')}lists[t].push([x,y-.5,z,h])}}
 function inst(mat,list,shadow=true,tintFn){if(!list.length)return;const m=new THREE.InstancedMesh(geo,mat,list.length);const d=new THREE.Object3D(),col=new THREE.Color();list.forEach((p,i)=>{d.position.set(p[0],p[1],p[2]);d.updateMatrix();m.setMatrixAt(i,d.matrix);const b=.86+hash(p[0]*1.7,p[2]*2.3+p[1])*.22;if(tintFn)tintFn(col,b,p);else col.setRGB(b,b,b);m.setColorAt(i,col)});m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
-inst(six(tGrassSide,tGrass,tDirt),lists.grass,true,(c,b,p)=>{const h=p[3];const dry=sstep(6,14,h);const pn=fbm(p[0]*.09+40,p[2]*.09);c.setRGB(b*(.82+.3*pn+.1*dry),b*(.95+.14*pn),b*(.78+.1*pn-.2*dry))});
+inst(six(tGrassSide,tGrass,tDirt),lists.grass,true,(c,b,p)=>{const h=p[3];const pn=fbm(p[0]*.09+40,p[2]*.09);c.setRGB(b*(.92+.14*pn),b*(.97+.08*pn),b*(.9+.06*pn))});
 inst(six(tSnowSide,tSnow,tDirt),lists.snow);inst(mk(tDirt),lists.dirt);inst(mk(tStone),lists.stone);inst(mk(tCoal),lists.coal);inst(mk(tIron),lists.iron);inst(mk(tSand),lists.sand);inst(mk(tGravel),lists.gravel);
-const water=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:0x2f63d0,transparent:true,opacity:.78}));water.rotation.x=-Math.PI/2;water.position.y=-.25;scene.add(water);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({map:tWater,transparent:true,opacity:.82}));water.rotation.x=-Math.PI/2;water.position.y=-.25;scene.add(water);
 // trees
 const TL={oakLog:[],birLog:[],sprLog:[],oakLeaf:[],birLeaf:[],sprLeaf:[]};
 const solid=(x,z)=>Math.hypot(x,z)<10;
@@ -146,20 +131,24 @@ HB.hay.push([hx+7,.5,hz+2],[hx+7,.5,hz+3],[hx+7,1.5,hz+2.5]);HB.pump.push([hx+6,
 inst(mk(tPlank),HB.plank);inst(mk(tSprPlank),HB.sprPlank);inst(six(tLogSide,tLogTop),HB.log);inst(mk(tCobble),HB.cobble);inst(mk(tGlass,{transparent:true}),HB.glass,false);inst(six(tHay,tHayTop),HB.hay);inst(six(tPump,tPumpTop),HB.pump);
 // door (dark planks 1x2) in front wall gap
 {const dm=mk(tSprPlank);for(let y=0;y<2;y++){const d=new THREE.Mesh(geo,dm);d.scale.set(.9,1,.25);d.position.set(hx+2,1.5+y,hz+.1);d.castShadow=true;scene.add(d)}}
+const sunM=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshBasicMaterial({color:0xfff6c8,fog:false}));sunM.position.set(110,150,60);sunM.lookAt(0,0,0);scene.add(sunM);
 // clouds
 for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18,1.8,6+hash(i,2)*10),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.95}));s.position.set((hash(i,3)-.5)*320,58+hash(i,4)*8,(hash(i,5)-.5)*320);scene.add(s)}
 // TNT
 const tnt=new THREE.Mesh(geo,mTnt);tnt.position.set(0,.5,0);tnt.castShadow=true;tnt.receiveShadow=true;scene.add(tnt);
-// cow
-const cow=new THREE.Group();const ci=new THREE.Group();cow.add(ci);ci.scale.setScalar(1.45);
-function cowTex(dark,light,p,face){SEED=50+p+(face?9:0);return paintS(SZ,(x,y)=>{const fx=x/2,fy=y/2;
- if(face){const R=(x0,y0,w,h)=>fx>=x0&&fx<x0+w&&fy>=y0&&fy<y0+h;if(R(4,11,2,2)||R(10,11,2,2))return[14,14,14];if(R(3,9,10,6))return add([196,186,174],blot(x,y,60,3)*14);if(R(4,6,2,2)||R(10,6,2,2))return[30,30,30];if(R(2,5,4,3)||R(10,5,4,3))return[240,240,240]}
- const m=nv(x/6,y/6,70+SEED);const patch=m>1-p*.09-.02;let c=patch?light:dark;const k=blot(x,y,71,3)*18+(sh(x,y,72)-.5)*10;return[c[0]+k,c[1]+k,c[2]+k]})}
-const DK=[62,46,38],LT=[164,160,152];
-const cb=(w,h,d,mat,x,y,z,grp=ci)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;grp.add(m);return m};
-const bodyT=cowTex(DK,LT,4,false),legT=cowTex(DK,DK,0,false),headSide=cowTex(DK,LT,3,false),headFace=cowTex(DK,LT,2,true);
-cb(.75,.65,1.15,mk(bodyT),0,1.08,0);[[-.25,.4],[.25,.4],[-.25,-.4],[.25,-.4]].forEach(([x,z])=>cb(.25,.75,.25,mk(legT),x,.375,z));
-cb(.5,.5,.4,[headSide,headSide,headSide,headSide,headFace,headSide].map(t=>mk(t)),0,1.42,.72);cb(.1,.25,.1,L({color:0xbdb8b0}),.3,1.7,.7);cb(.1,.25,.1,L({color:0xbdb8b0}),-.3,1.7,.7);
+// cow (vanilla model + vanilla texture)
+const cowTx=toTex((()=>{const c=cvs(64,32);c.getContext('2d').drawImage(IMG.cow,0,0);return c})());
+const cow=new THREE.Group();const ci=new THREE.Group();cow.add(ci);
+function boxUV(geo,w,h,d,u,v,TW=64,TH=32){const uv=geo.attributes.uv;const R=(x,y,ww,hh)=>[x/TW,1-(y+hh)/TH,(x+ww)/TW,1-y/TH];
+ const F={px:R(u+d+w,v+d,d,h),nx:R(u,v+d,d,h),py:R(u+d,v,w,d),ny:R(u+d+w,v,w,d),pz:R(u+d,v+d,w,h),nz:R(u+d+w+d,v+d,w,h)};
+ ['px','nx','py','ny','pz','nz'].forEach((k,i)=>{const [u0,v0,u1,v1]=F[k];const o=i*4;uv.setXY(o,u0,v1);uv.setXY(o+1,u1,v1);uv.setXY(o+2,u0,v0);uv.setXY(o+3,u1,v0)});uv.needsUpdate=true}
+const cowMat=mk(cowTx);
+function part(w,h,d,u,v,x,y,z,rx=0){const g=new THREE.BoxGeometry(w/16,h/16,d/16);boxUV(g,w,h,d,u,v);const m=new THREE.Mesh(g,cowMat);m.position.set(x/16,y/16,z/16);m.rotation.x=rx;m.castShadow=true;m.receiveShadow=true;ci.add(m);return m}
+part(8,8,6,0,0,0,20,13);              // head
+part(1,3,1,22,0,-4.5,25.5,11);part(1,3,1,22,0,4.5,25.5,11);  // horns
+part(12,18,10,18,4,0,17,0,-Math.PI/2); // body
+[[-4,6],[4,6],[-4,-7],[4,-7]].forEach(([x,z])=>part(4,12,4,0,16,x,6,z)); // legs
+ci.scale.setScalar(1.15);
 scene.add(cow);
 // player
 const player=new THREE.Group();scene.add(player);
