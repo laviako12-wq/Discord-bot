@@ -306,14 +306,19 @@ window.setC=function(S){
 
 const CAPC=[[0,'what if it rained'],[1.5,'cows on a <span class="y">village</span>?'],[3,'lets start small.'],[4.5,'<span class="y">ten</span> cows.'],[6,'aww. theyre landing softly.'],[8,'...'],[9,'now, <span class="y">ONE HUNDRED</span>.'],[10.6,'the villagers are confused.'],[12.5,'okay. this is fine.'],[14.3,'...'],[16,'<span class="y">ONE THOUSAND</span>.'],[18,'the sky is cows.'],[19.5,'im building up.'],[21.5,'build up! build up!'],[23,'<span class="y">TEN THOUSAND</span>.'],[25,'the village is gone.'],[26.6,'and im stuck up here.']];
 const HUDC=[[0,'0'],[3,'10'],[6,'30'],[9,'100'],[12.5,'200'],[16,'1,000'],[19.5,'3,000'],[23,'10,000']];
+
+const CDUR=2.6;const CTS=new Float32Array(NC),CLX=new Float32Array(NC),CLY=new Float32Array(NC),CLZ=new Float32Array(NC),CDX=new Float32Array(NC),CDZ=new Float32Array(NC),CRX=new Float32Array(NC),CRY=new Float32Array(NC),CRZ=new Float32Array(NC);
+{const cum=[[3,0],[6,30],[9,100],[12.5,250],[16,500],[19.5,750],[24,900],[28,900]];const heapH=new Map();let ti=3;
+ for(let i=0;i<NC;i++){while(ti<28&&lerpK(cum,ti)<i+1)ti+=.01;CTS[i]=ti;
+  const x=Math.round((nh(i,1,21)-.5)*2*13),z=Math.round((nh(i,2,21)-.5)*2*13);const key=x+','+z;const hh=heapH.get(key)||0;heapH.set(key,hh+1.05);
+  CLX[i]=x+(nh(i,3,21)-.5)*.6;CLZ[i]=z+(nh(i,4,21)-.5)*.6;CLY[i]=hh+.05;CDX[i]=(nh(i,12,21)-.5)*3;CDZ[i]=(nh(i,13,21)-.5)*3;
+  CRX[i]=(nh(i,5,21)-.5)*.6;CRY[i]=nh(i,6,21)*6.28;CRZ[i]=(nh(i,7,21)-.5)*.5}}
 window.setCT=function(t){
  tnt.visible=false;cow.visible=false;lavaBlocks.visible=false;pool.visible=false;fires.visible=false;smokes.forEach(o=>o.m.visible=false);embers.visible=false;glow.intensity=0;charMats.forEach(m=>m.color.setScalar(1));hemi.intensity=.85;sun.intensity=1.7;
- const heap=Math.round(lerpK([[4,0],[6,8],[9,40],[12.5,120],[16,300],[19.5,450],[23,600],[28,700]],t));
- const fall=Math.min(NC-heap,t<3?0:Math.round(lerpK([[3,10],[6,30],[9,100],[12.5,200],[16,350],[19.5,500],[28,500]],t)));
- let idx=0;const heapH=new Map();
- for(let i=0;i<heap;i++){const x=Math.round((nh(i,1,21)-.5)*2*13),z=Math.round((nh(i,2,21)-.5)*2*13);const key=x+','+z;const hh=heapH.get(key)||0;heapH.set(key,hh+1.05);setCow(idx++,x+(nh(i,3,21)-.5)*.6,hh+.05,z+(nh(i,4,21)-.5)*.6,(nh(i,5,21)-.5)*.6,nh(i,6,21)*6.28,(nh(i,7,21)-.5)*.5)}
- for(let i=0;i<fall&&idx<NC;i++){const H=50;const y=H-((t*(8+nh(i,8,21)*5)+nh(i,9,21)*H)%H);setCow(idx++,(nh(i,10,21)-.5)*2*16,y+1,(nh(i,11,21)-.5)*2*16,t*2+i,t*1.5+i*.7,t*1.1)}
- for(;idx<NC;idx++)setCow(idx,0,-500,0,0,0,0);
+ for(let i=0;i<NC;i++){const ts=CTS[i];if(t<ts){setCow(i,CLX[i],-500,CLZ[i],0,0,0);continue}
+  const u=Math.min(1,(t-ts)/CDUR);const y=CLY[i]+(u<1?55*(1-u*u):0);const sp=1-u;
+  setCow(i,CLX[i]+sp*CDX[i],y,CLZ[i]+sp*CDZ[i],CRX[i]+sp*(2+i%5)*3,CRY[i]+sp*(i%7)*2,CRZ[i]+sp*(1+i%3)*2)}
+ const idx=NC;
  cowInst.forEach(m=>m.instanceMatrix.needsUpdate=true);
  villagers.forEach((v,i)=>{const bx=v.base[0],bz=v.base[1];const tp=8+i*.5,td=16+i*.6;const pan=t>tp,dead=t>td;let x=bx,z=bz,y=0,ry=Math.atan2(-bx,-bz),rx=0,rz=0;
   if(!pan){x=bx+Math.sin(t*.6+v.ph)*.5;z=bz+Math.cos(t*.5+v.ph)*.5;ry+=Math.sin(t*.8+v.ph)*.6}
