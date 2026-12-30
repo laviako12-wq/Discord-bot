@@ -137,3 +137,15 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - Male voices: am_michael, am_puck, am_fenrir, am_eric, am_liam, am_echo. Write exclamation marks for energy.
 - The person chose **am_liam** (number 5) as the voice of the channel, speed about 1.12. Use it for new videos instead of ElevenLabs.
 - Shorts thumbnails (1080×1920): `thumbv.html` + `thumbv.cjs`, words in the top third, both faces large and uncovered.
+
+## Study of King Debris's two most popular shorts (60-67 s, sent by the person)
+"Can You Survive 1,000,000 Arrows At Once?" and "How Many Blocks Can 1 Pickaxe Swing Mine?"
+- First 2 s: the question is asked while the biggest picture of the video already happens (a whole mountain falls apart). Then it cuts to the small case.
+- Somebody is speaking almost all the time: only 6-8% of the video is quiet, never more than 0.5 s. (Ours had long gaps.) Captions show 2-3 words at a time, in step with the voice, with the key word in CAPITALS.
+- One simple rule is explained early with a clear picture ("it breaks every connected block of the same type", "after a hit I can't be hurt for half a second"). The rule then causes the surprise later, twice.
+- Escalation: 1 → 10 → a million. A small counter with an icon shows the number (blocks, hearts, tick 5 of 10).
+- Tension before the answer: the last arrow arrives in slow motion, tick by tick.
+- "Subscribe" comes in the MIDDLE, at the most exciting moment (tick 5 of 10), as part of the scene (a billboard in the arena, a golden ticket). The answer comes after it, so nobody leaves.
+- The last line leads back into the first line ("which makes me wonder... how many blocks can I mine"), so the video loops.
+- A friend character makes a mistake that makes things worse.
+- Almost every picture changes within 2-4 s, and the camera always moves.
