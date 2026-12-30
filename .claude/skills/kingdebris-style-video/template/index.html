@@ -4,10 +4,10 @@ html,body{margin:0;background:#000;overflow:hidden}
 #wrap{position:relative;width:1080px;height:1920px;font-family:'DejaVu Sans',Arial,sans-serif;font-weight:900}
 canvas{display:block}
 .o{position:absolute;left:0;right:0;text-align:center;color:#fff;-webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.45);letter-spacing:1px}
-#sub{top:1190px;font-size:58px;line-height:1.25;padding:0 70px;font-family:'Pix',monospace;font-weight:700;-webkit-text-stroke:0;text-shadow:5px 5px 0 #222;letter-spacing:0}
+#sub{top:1170px;font-size:64px;line-height:1.25;padding:0 70px;font-family:'Pix',monospace;font-weight:700;-webkit-text-stroke:0;text-shadow:5px 5px 0 #222;letter-spacing:0}
 #big,#bigsub{display:none}
 .tip{position:absolute;left:50%;transform:translateX(-50%);background:rgba(16,0,16,.92);border:6px solid #2d0a6b;box-shadow:0 0 0 4px #14003a inset,0 0 0 3px #000;padding:14px 28px 14px 22px;font-family:'Pix',monospace;font-weight:700;font-size:46px;color:#fff;-webkit-text-stroke:0;text-shadow:4px 4px 0 #3a3a3a;white-space:nowrap;line-height:1.35;text-align:left;left:50%;right:auto}
-#hud{top:140px;display:flex;gap:22px;align-items:center}#lim{top:380px;color:#ff5555;padding:10px 24px}
+#hud{top:250px;display:flex;gap:24px;align-items:center;font-size:52px}.bar{height:12px;margin-top:8px;width:300px;background:repeating-linear-gradient(90deg,#7bd 0 10px,transparent 10px 14px)}#lim{top:380px;color:#ff5555;padding:10px 24px}
 #fade{position:absolute;inset:0;background:#000;opacity:0}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
 .y{color:#ffd83a}.r{color:#ff5a4d}
@@ -66,11 +66,11 @@ cb2(.1,.25,.1,L({color:0xbdb8b0}),.3,1.7,.7);cb2(.1,.25,.1,L({color:0xbdb8b0}),-
 scene.add(cow);
 const player=new THREE.Group();scene.add(player);
 const pb=(w,h,d,col,x,y,z,n=22)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L({map:noiseTex(col,n)}));m.position.set(x,y,z);player.add(m);return m};
-pb(.5,.75,.28,[118,118,124],0,1.1,0,30);pb(.5,.5,.5,[128,128,134],0,1.72,0,30);
+pb(.5,.75,.28,[40,40,50],0,1.1,0,14);pb(.5,.5,.5,[48,48,58],0,1.72,0,14);
 pb(.52,.08,.52,[255,205,60],0,2.0,0,8);[-.2,0,.2].forEach(x=>pb(.1,.12,.1,[255,205,60],x,2.1,.2,8));[-.2,0,.2].forEach(x=>pb(.1,.12,.1,[255,205,60],x,2.1,-.2,8));
-pb(.12,.1,.05,[30,30,34],.12,1.76,.26,0);pb(.12,.1,.05,[30,30,34],-.12,1.76,.26,0);
-pb(.25,.75,.25,[100,100,106],.38,1.1,0,30);pb(.25,.75,.25,[100,100,106],-.38,1.1,0,30);
-pb(.25,.72,.25,[84,84,92],.13,.36,0,30);pb(.25,.72,.25,[84,84,92],-.13,.36,0,30);
+pb(.12,.1,.05,[240,240,240],.12,1.76,.26,0);pb(.12,.1,.05,[240,240,240],-.12,1.76,.26,0);
+pb(.25,.75,.25,[36,36,46],.38,1.1,0,14);pb(.25,.75,.25,[36,36,46],-.38,1.1,0,14);
+pb(.25,.72,.25,[30,30,40],.13,.36,0,14);pb(.25,.72,.25,[30,30,40],-.13,.36,0,14);
 for(const c of [[.5,.52],[.62,.78]]){}
 
 // clouds/floaters + stars
@@ -128,7 +128,7 @@ window.setT=function(t){
   const sp3=Math.min(1,et/.25);const pos=new THREE.Vector3().copy(p.v).multiplyScalar(et*(1+r*.7)).add(new THREE.Vector3(0,top*0.5+0.5-4.9*et*et*0.5,0));p.m.position.copy(pos);p.m.scale.setScalar(p.s*(1+r*.6)*(1-Math.min(1,et/1.4)));p.m.rotation.set(et*3,et*2,0)});
  // overlays
  const Yv=Math.round(64+cy);
- $('hud').innerHTML=`<div style="width:58px;height:58px;background:#c33;border:4px solid #611;box-sizing:border-box"></div><div><span style="color:#55ffff">Cow altitude</span><br>${Yv.toLocaleString('en-US')}</div>`;
+ $('hud').innerHTML=`<div style="width:64px;height:64px;border-radius:50%;background:#f4c430;border:5px solid #7a5a00;box-sizing:border-box"></div><div><span style="color:#55ffff">Time in the air</span><br>${(Math.max(0,lt-EXP)).toFixed(2).replace('.',':').padStart(5,'0')}<div class="bar" style="width:${Math.min(300,Math.max(0,lt-EXP)*60)}px;background:repeating-linear-gradient(90deg,#8f4 0 10px,transparent 10px 14px)"></div></div>`;
  $('lim').innerHTML=(r===3&&cy>256)?'Build limit exceeded':'';$('lim').style.opacity=(r===3&&cy>256)?(Math.floor(t*4)%2?1:.55):0;
  // captions
 let sub='';

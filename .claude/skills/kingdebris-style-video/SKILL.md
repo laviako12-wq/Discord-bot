@@ -18,6 +18,16 @@ Studied from the titles and three frames each of: "What if the Nether Had ONE Ho
 - **Camera:** close third-person shots, strong motion blur on fast movement, falling block debris, quick cuts between set-ups.
 - **Audio:** voice-over narration in short lowercase-style phrases, matching the subtitles, plus Minecraft-like sound effects.
 
+## Observed from screen recordings of the actual videos (frame by frame, 1 fps)
+
+- **Cuts:** a new shot about every second; the camera rarely holds longer than 2-3 s.
+- **Subtitles:** 1-3 words per chunk, white pixel font with a soft dark shadow, at about 60 % of the height; sentences are split across chunks ("Well, I figured" / "whatever" / "in a bucket.").
+- **Counters:** dark purple tooltip near the top (about 13 % down) with an item icon (bucket, clock), a cyan label and a white value, and often a segmented progress bar underneath ("Lava lake 512 x 512", "Lava left 98 %", "Time in the air 5:50", "Blocks to spare 59,213").
+- **Character:** a dark gunmetal blocky player with a gold crown, often shown huge in close-up from a low angle next to the subject.
+- **Scale shots:** top-down view with a coloured circle showing the affected area; huge flying block debris; a white arc line showing a flight path against a black starry sky.
+- **Sets:** small contained set-ups (a bed on a lava pool, a hay bale with a cow on it) that get scaled up; flowers and grass, blue sky with pixel clouds.
+- **Frame:** the recordings were phone screen captures (UI overlays included); crop `in_h*0.83` from `in_h*0.065` to see only the video.
+
 ## Pipeline that works in this environment
 
 `template/` holds a working renderer. Everything is deterministic: `window.setT(t)` draws the frame for time `t`.
