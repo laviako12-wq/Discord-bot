@@ -303,5 +303,34 @@ window.setC=function(S){
  cam.position.set(...S.pos);cam.fov=S.fov;cam.updateProjectionMatrix();cam.lookAt(...S.look);
  $('hud').innerHTML=`<span style="color:#ffd83a">Cows:</span> ${S.hud}`;$('sub').innerHTML=S.sub;$('fade').style.opacity=0;$('flash').style.opacity=0;
  comp.render();return true};
+
+const CAPC=[[0,'what if it rained'],[1.5,'cows on a <span class="y">village</span>?'],[3,'lets start small.'],[4.5,'<span class="y">ten</span> cows.'],[6,'aww. theyre landing softly.'],[8,'...'],[9,'now, <span class="y">ONE HUNDRED</span>.'],[10.6,'the villagers are confused.'],[12.5,'okay. this is fine.'],[14.3,'...'],[16,'<span class="y">ONE THOUSAND</span>.'],[18,'the sky is cows.'],[19.5,'im building up.'],[21.5,'build up! build up!'],[23,'<span class="y">TEN THOUSAND</span>.'],[25,'the village is gone.'],[26.6,'and im stuck up here.']];
+const HUDC=[[0,'0'],[3,'10'],[6,'30'],[9,'100'],[12.5,'200'],[16,'1,000'],[19.5,'3,000'],[23,'10,000']];
+window.setCT=function(t){
+ tnt.visible=false;cow.visible=false;lavaBlocks.visible=false;pool.visible=false;fires.visible=false;smokes.forEach(o=>o.m.visible=false);embers.visible=false;glow.intensity=0;charMats.forEach(m=>m.color.setScalar(1));hemi.intensity=.85;sun.intensity=1.7;
+ const heap=Math.round(lerpK([[4,0],[6,8],[9,40],[12.5,120],[16,300],[19.5,450],[23,600],[28,700]],t));
+ const fall=Math.min(NC-heap,t<3?0:Math.round(lerpK([[3,10],[6,30],[9,100],[12.5,200],[16,350],[19.5,500],[28,500]],t)));
+ let idx=0;const heapH=new Map();
+ for(let i=0;i<heap;i++){const x=Math.round((nh(i,1,21)-.5)*2*13),z=Math.round((nh(i,2,21)-.5)*2*13);const key=x+','+z;const hh=heapH.get(key)||0;heapH.set(key,hh+1.05);setCow(idx++,x+(nh(i,3,21)-.5)*.6,hh+.05,z+(nh(i,4,21)-.5)*.6,(nh(i,5,21)-.5)*.6,nh(i,6,21)*6.28,(nh(i,7,21)-.5)*.5)}
+ for(let i=0;i<fall&&idx<NC;i++){const H=50;const y=H-((t*(8+nh(i,8,21)*5)+nh(i,9,21)*H)%H);setCow(idx++,(nh(i,10,21)-.5)*2*16,y+1,(nh(i,11,21)-.5)*2*16,t*2+i,t*1.5+i*.7,t*1.1)}
+ for(;idx<NC;idx++)setCow(idx,0,-500,0,0,0,0);
+ cowInst.forEach(m=>m.instanceMatrix.needsUpdate=true);
+ villagers.forEach((v,i)=>{const bx=v.base[0],bz=v.base[1];const tp=8+i*.5,td=16+i*.6;const pan=t>tp,dead=t>td;let x=bx,z=bz,y=0,ry=Math.atan2(-bx,-bz),rx=0,rz=0;
+  if(!pan){x=bx+Math.sin(t*.6+v.ph)*.5;z=bz+Math.cos(t*.5+v.ph)*.5;ry+=Math.sin(t*.8+v.ph)*.6}
+  else if(!dead){const a=(t-tp)*2.6+v.ph;x=bx+Math.cos(a)*2.2;z=bz+Math.sin(a)*2.2;ry=-a;y=Math.abs(Math.sin((t-tp)*9))*.25;rz=Math.sin(t*10+v.ph)*.15}
+  else{const a0=(td-tp)*2.6+v.ph;x=bx+Math.cos(a0)*2.2;z=bz+Math.sin(a0)*2.2;ry=-a0;rx=-1.5*Math.min(1,(t-td)/.5);y=.2}
+  v.g.position.set(x,y,z);v.body.rotation.set(rx,0,rz);v.g.rotation.y=ry;v.g.visible=true;v.fl.forEach(p=>p.visible=false)});
+ const TB=[12.8,14.2,15.6,17.0,18.4,19.8,21.2,22.6];const px=-.6,pz=3.2;let P=0,swing=false;
+ TB.forEach((tk,k)=>{pillarBlocks[k].visible=t>=tk;if(t>=tk)P=k+1;const s0=(t-(tk-.38))/.38;if(s0>=0&&s0<1){P=k+s0+.45*Math.sin(Math.PI*s0);swing=true}});
+ player.position.set(px,P,pz);player.rotation.y=.35;player.scale.setScalar(1.15);armR.rotation.x=swing?-1.6:((t>1.2&&t<3)?-2.9:-.25+Math.sin(t*3)*.05);armL.rotation.x=.15+Math.sin(t*2.4)*.06;
+ let sh=SHOTL[SHOTL.length-1][2];for(const [a,b,c] of SHOTL)if(t>=a&&t<b){sh=c;break}
+ const ev=v=>typeof v==='string'?(v.startsWith('P+')?P+parseFloat(v.slice(2)):P-parseFloat(v.slice(2))):v;
+ const dx=((t%1.5)/1.5-.5)*.6;
+ cam.position.set(sh.pos[0]+dx,Math.max(ev(sh.pos[1]),1.4),sh.pos[2]);cam.fov=sh.fov;cam.updateProjectionMatrix();cam.lookAt(sh.look[0],ev(sh.look[1]),sh.look[2]);
+ const g=skyC.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f78dc');gr.addColorStop(.62,'#b8d8f8');gr.addColorStop(1,'#b8d8f8');g.fillStyle=gr;g.fillRect(0,0,2,256);skyT.needsUpdate=true;scene.fog.color.set(0xb8d8f8);
+ let sub='';for(const [k,tx] of CAPC)if(t>=k)sub=tx;$('sub').innerHTML=sub;
+ let hud='0';for(const [k,v] of HUDC)if(t>=k)hud=v;$('hud').innerHTML=`<span style="color:#ffd83a">Cows:</span> ${hud}`;
+ let f=0;if(t<.2)f=1-t/.2;if(t>TOTL-.6)f=(t-(TOTL-.6))/.6;$('fade').style.opacity=f;$('flash').style.opacity=0;
+ comp.render();return true};
 window.ready=true;
 </script></body></html>
