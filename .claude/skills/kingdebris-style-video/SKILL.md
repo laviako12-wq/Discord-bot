@@ -99,7 +99,7 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 
 ## Rules for every new video
 - Every video has a cow in it as a main character.
-- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`), the desert (`taxi.js`) the Nether (`nether.js`), the ocean island (`island.js`) and the deep dark (`warden.js`, with a rigged Warden). Next ones: jungle, city, farm, beach, mushroom island, mountains at night.
+- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`), the desert (`taxi.js`) the Nether (`nether.js`), the ocean island (`island.js`) and the deep dark (`warden.js`, with a rigged Warden), the red canyon (`speed.js`, loops: `loop:true` skips the fades) and the village at night (`zombies.js`, crowd of 100 zombies as instanced parts). Next ones: jungle, city, farm, beach, mushroom island, train, the End.
 - Never show the void or the edge of the world: the land goes on to the horizon (large terrain plus a mountain ring inside the fog). Check every camera direction, not only the main one.
 - Keep a circle of about 19 blocks around the set free of trees, so that the camera never ends up inside leaves.
 - Look at frames from every shot before the full render, and fix what looks bad first.

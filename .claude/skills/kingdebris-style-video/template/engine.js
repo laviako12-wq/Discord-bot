@@ -14,5 +14,5 @@ function run(name,S){window[name]=function(t){
  let pos=CAMP;if(SH>0)pos=pos.map((p,i)=>p+(nh(Math.round(t*24),i,77)-.5)*SH*2);sun.target.position.set(CAML[0],0,CAML[2]);sun.target.updateMatrixWorld();sun.position.x+=CAML[0];sun.position.z+=CAML[2];
  dust(t,EMS);cam.position.set(...pos);cam.fov=CAMF;cam.updateProjectionMatrix();cam.lookAt(...CAML);cam.updateMatrixWorld();player.updateMatrixWorld(true);FX.begin();FXq.forEach(f=>f());FX.end();
  let sb=SUBX;if(!sb)for(let i=0;i<S.vo.length;i++){const nx=S.vo[i+1]?S.vo[i+1][0]:1e9;if(t>=S.vo[i][0]-.03&&t<Math.min(nx,S.vo[i][0]+2.1))sb=S.vo[i][1]}$('sub').innerHTML=sb.replace(/<y>/g,'<span class="y">').replace(/<r>/g,'<span style="color:'+(S.red||'#ff4b3e')+'">').replace(/<\/[yr]>/g,'</span>');
- $('hud').innerHTML=HUDT;$('flash').style.opacity=FL;let f=0;if(t<.12)f=1-t/.12;if(t>S.end-.4)f=(t-S.end+.4)/.4;$('fade').style.background='#000';$('fade').style.opacity=f;comp.render();return true}}
+ $('hud').innerHTML=HUDT;$('flash').style.opacity=FL;let f=0;if(!S.loop){if(t<.12)f=1-t/.12;if(t>S.end-.4)f=(t-S.end+.4)/.4}$('fade').style.background='#000';$('fade').style.opacity=f;comp.render();return true}}
 const skyG=(a,b,c)=>{const g=skyC.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,a);gr.addColorStop(.6,b);gr.addColorStop(1,c);g.fillStyle=gr;g.fillRect(0,0,2,256);skyT.needsUpdate=true};
