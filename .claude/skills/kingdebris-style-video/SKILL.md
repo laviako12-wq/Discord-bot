@@ -135,3 +135,4 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - `audio/say.py` speaks with the open Kokoro voice model (Apache 2.0), on the machine itself: `python say.py am_puck 1.1 out.wav "phrase one" "phrase two"`. Then convert to 44.1 kHz and use `cut.py` and `place.py` as usual.
 - Setup, in a separate folder: `python3 -m venv env && env/bin/pip install kokoro-onnx soundfile`; `npm pack --ignore-scripts kokoro-q8-shards@1.0.0 kokoro-js@1.2.1`; unpack both; join `kokoro-q8.part0..5.bin` into `kokoro-q8.onnx` (check the sha256 in its README); copy `voices/*.bin` from kokoro-js into `voices/`. Don't commit the weights (92 MB).
 - Male voices: am_michael, am_puck, am_fenrir, am_eric, am_liam, am_echo. Write exclamation marks for energy.
+- The person chose **am_liam** (number 5) as the voice of the channel, speed about 1.12. Use it for new videos instead of ElevenLabs.
