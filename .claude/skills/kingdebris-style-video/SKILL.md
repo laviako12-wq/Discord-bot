@@ -122,3 +122,4 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 
 ## File names
 The person uploads the files themselves, and YouTube takes the title from the file name. Name each finished video exactly like its title: spaces are fine, but no `#`, `?`, `:` or emoji, because they break links or aren't allowed in Windows file names.
+- Dark places: brighten in ffmpeg with `eq=gamma=1.35:contrast=1.05:saturation=1.2`, because dark videos are hard to see on a phone.
