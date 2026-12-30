@@ -4,7 +4,7 @@ s=open('scene13.html').read()
 def rep(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
-T="iron_block red_concrete glowstone lime_wool magenta_wool light_blue_wool orange_wool bricks oak_door_top oak_door_bottom yellow_wool cactus_side cactus_top dead_bush sandstone sandstone_top cut_sandstone red_sand orange_terracotta netherrack nether_bricks obsidian nether_portal gold_block magma crimson_stem crimson_stem_top nether_wart_block ghast ghast_shooting".split()
+T="iron_block red_concrete glowstone lime_wool magenta_wool light_blue_wool orange_wool bricks oak_door_top oak_door_bottom yellow_wool cactus_side cactus_top dead_bush sandstone sandstone_top cut_sandstone red_sand orange_terracotta netherrack nether_bricks obsidian nether_portal gold_block magma crimson_stem crimson_stem_top nether_wart_block ghast ghast_shooting deepslate deepslate_top sculk cobbled_deepslate deepslate_tiles white_wool red_wool sea_lantern warden warden_bioluminescent_layer".split()
 i=s.index("'cow','skin'");s=s[:i]+"".join("'%s',"%t for t in T)+s[i:]
 def hf(expr):
     global s
@@ -12,8 +12,8 @@ def hf(expr):
 rep("let top='grass';if(h<0)top='sand';else if(h>=20)top='snow';else if(h>=13||slope>=4)top=(hash(x*3,z*5)<.25?'gravel':'stone');","let top='sand';")
 rep("if(top==='grass'&&rr0>14.2&&rr0<16.4)top='path'","")
 rep("(top==='grass'||top==='sand'||top==='path')?3:0","99")
-rep("for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18","for(let i=0;i<%d;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18"%(24 if which=='taxi' else 0))
-rep("const t=h>7?'s':(hash(i,3)<.35?'b':'o');","const t='s';")
+rep("for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18","for(let i=0;i<%d;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18"%{'taxi':24,'island':40}.get(which,0))
+if which!='island':rep("const t=h>7?'s':(hash(i,3)<.35?'b':'o');","const t='s';")
 a=s.index("function spruce(x,z,b){");b=s.index("for(let i=0;i<2200;i++)")
 if which=='taxi':
     rep("const N=90;","const N=110;")
@@ -26,22 +26,30 @@ if which=='taxi':
     rep("tFern=V('fern',GT)","tFern=V('dead_bush')")
     rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(Math.abs(z)<2.6)continue}")
     rep("if(r<.55)PL.tall.push(p)","if(r<.72)continue;PL.fern.push(p);continue;if(r<.55)PL.tall.push(p)")
+elif which=='island':
+    rep("const N=90;","const N=130;")
+    hf("const hf=(x,z)=>{const r=Math.hypot(x,z);const isl=(cx,cz,R,H)=>sstep(0,1,1-Math.hypot(x-cx,z-cz)/R)*H;const n=fbm(x*.07+3,z*.07+8);const v=Math.max(isl(-46,-70,30,19),isl(38,-88,34,24),isl(92,-30,30,18),isl(-98,-14,32,20),isl(70,66,34,20),isl(-60,76,34,20),isl(4,-116,30,26),isl(4,112,34,20),isl(112,28,26,15),isl(-108,48,26,16));return Math.round(-6+v+(n-.45)*(v>3?9:3)-3*sstep(60,0,r))};")
+    rep("let top='sand';","let top=h<=1?'sand':'grass';")
+    rep("if(r0<7||(r0>10&&r0<20))continue;","if(r0<30)continue;")
+    rep("if(h<=0||h>15)continue;const dn","if(h<=1||h>22)continue;const dn")
+    rep("new THREE.PlaneGeometry(400,400)","new THREE.PlaneGeometry(1400,1400)");rep("{rep:200}","{rep:700}")
 else:
     rep("const N=90;","const N=78;")
-    hf("const hf=(x,z)=>{const r=Math.hypot(x,z);const k=sstep(11,24,r);const lake=sstep(0,1,1-Math.hypot((x-1)/1.9,z+15)/9.5)*9;const l2=sstep(.5,.66,fbm(x*.045+30,z*.045))*10*sstep(18,30,r);const ro=Math.abs(fbm(x*.07,z*.07+9)-.4)*22+sstep(34,66,r)*(10+16*fbm(x*.08,z*.08));return Math.round(ro*k-l2*k-lake)};")
-    rep("tSand=V('sand')","tSand=V('netherrack')")
+    W=which=='warden'
+    hf("const hf=(x,z)=>{const ro=Math.abs(fbm(x*.09,z*.09+9)-.4)*26;const k=z<0?sstep(7,15,-z):sstep(15,22,z);const ring=sstep(38,60,Math.hypot(x,z))*16;return Math.round((ro+sstep(9,20,z<0?-z:z-7)*5)*Math.min(1,k)+ring)};" if W else "const hf=(x,z)=>{const r=Math.hypot(x,z);const k=sstep(11,24,r);const lake=sstep(0,1,1-Math.hypot((x-1)/1.9,z+15)/9.5)*9;const l2=sstep(.5,.66,fbm(x*.045+30,z*.045))*10*sstep(18,30,r);const ro=Math.abs(fbm(x*.07,z*.07+9)-.4)*22+sstep(34,66,r)*(10+16*fbm(x*.08,z*.08));return Math.round(ro*k-l2*k-lake)};")
+    rep("tSand=V('sand')","tSand=V('deepslate_top')" if W else "tSand=V('netherrack')")
     rep("tSprLogSide=V('spruce_log'),tSprTop=V('spruce_log_top')","tSprLogSide=V('crimson_stem'),tSprTop=V('crimson_stem_top')")
     rep("tSprLeaf=V('spruce_leaves',SPRL)","tSprLeaf=V('nether_wart_block')")
     a=s.index("function spruce(x,z,b){");b=s.index("for(let i=0;i<2200;i++)")
     s=s[:a]+"const GLO=[];function spruce(x,z,b){const th=4+Math.floor(hash(x,z+5)*4);for(let y=0;y<th;y++)TL.sprLog.push([x,b+y+.5,z]);for(let y=-1;y<3;y++){const r=y<1?2:y<2?1:0;for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(y===-1&&Math.max(Math.abs(dx),Math.abs(dz))<2)continue;if(y===-1&&hash(x+dx*3,z+dz*5)<.45)continue;TL.sprLeaf.push([x+dx,b+th+y+.5,z+dz])}}}\n"+s[b:]
-    rep("if(r0<7||(r0>10&&r0<20))continue;","if(r0<17||hash(i,31)>.3)continue;")
+    rep("if(r0<7||(r0>10&&r0<20))continue;","if(r0<17||hash(i,31)>(%s))continue;"%('0' if W else '.3')+"")
     rep("if(h<=0||h>15)continue;const dn","if(h<0||h>15)continue;const dn")
-    rep("// plants\n","{const R=[],G2=[];for(let x=-N;x<=N;x++)for(let z=-N;z<=N;z++){const y=Math.round(25-fbm(x*.06+50,z*.06)*13);R.push([x,y,z]);if(fbm(x*.16+9,z*.16+4)>.66){G2.push([x,y-1,z]);if(hash(x,z)>.4)G2.push([x,y-2,z])}}inst(mk(tSand),R,false);inst(new THREE.MeshBasicMaterial({map:V('glowstone')}),G2,false)}\n// plants\n")
+    rep("// plants\n","{const R=[],G2=[];for(let x=-N;x<=N;x++)for(let z=-N;z<=N;z++){const y=Math.round(25-fbm(x*.06+50,z*.06)*13);R.push([x,y,z]);if(fbm(x*.16+9,z*.16+4)>"+('.99' if W else '.66')+"){G2.push([x,y-1,z]);if(hash(x,z)>.4)G2.push([x,y-2,z])}}inst(mk("+("V('deepslate_tiles')" if W else 'tSand')+"),R,false);inst(new THREE.MeshBasicMaterial({map:V('glowstone')}),G2,false)}\n// plants\n")
     rep("for(let i=0;i<5000;i++){const x","for(let i=0;i<0;i++){const x")
     rep("new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({map:tWater,transparent:true,opacity:.82})","new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({map:(()=>{const c=cvs(16,16);c.getContext('2d').drawImage(IMG.lava_still,0,0,16,16,0,0,16,16);return toTex(c,{rep:400})})()})")
 L=open('long.js').read()
 kit=L[L.index("// --- block pools"):L.index("// --- the shot list")]
-kit=kit.replace("snow:mk(tSnow),","snow:mk(tSnow),yel:mk(raw('yellow_wool')),cact:[mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_top')),mk(V('cactus_top')),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5})],sst:six(V('sandstone'),V('sandstone_top')),cut:mk(V('cut_sandstone')),ter:mk(V('orange_terracotta')),nbr:mk(V('nether_bricks')),gold:mk(V('gold_block')),goldB:new THREE.MeshBasicMaterial({color:0xffcc33}),mag:new THREE.MeshBasicMaterial({map:V('magma')}),obs:mk(V('obsidian')),port:new THREE.MeshBasicMaterial({map:V('nether_portal'),transparent:true,opacity:.88}),")
+kit=kit.replace("snow:mk(tSnow),","snow:mk(tSnow),yel:mk(raw('yellow_wool')),cact:[mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_top')),mk(V('cactus_top')),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5})],sst:six(V('sandstone'),V('sandstone_top')),cut:mk(V('cut_sandstone')),ter:mk(V('orange_terracotta')),nbr:mk(V('nether_bricks')),gold:mk(V('gold_block')),goldB:new THREE.MeshBasicMaterial({color:0xffcc33}),mag:new THREE.MeshBasicMaterial({map:V('magma')}),obs:mk(V('obsidian')),leaf:lm(tLeaf),deep:six(V('deepslate'),V('deepslate_top')),tile:mk(V('deepslate_tiles')),cobd:mk(V('cobbled_deepslate')),scu:mk(V('sculk')),sea:new THREE.MeshBasicMaterial({map:V('sea_lantern'),color:0xc8ffff}),port:new THREE.MeshBasicMaterial({map:V('nether_portal'),transparent:true,opacity:.88}),")
 assert 'goldB' in kit
 s=s.replace("window.__scene=scene;","{\n"+kit+open('engine.js').read()+open(which+'.js').read()+"\n}\nwindow.__scene=scene;",1)
 open('scene_%s.html'%which,'w').write(s)

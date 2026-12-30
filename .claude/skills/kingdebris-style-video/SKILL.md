@@ -99,7 +99,7 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 
 ## Rules for every new video
 - Every video has a cow in it as a main character.
-- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`), the desert (`taxi.js`) and the Nether (`nether.js`). Next ones: beach, cave, jungle, city, farm, island, the End.
+- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`), the desert (`taxi.js`) the Nether (`nether.js`), the ocean island (`island.js`) and the deep dark (`warden.js`, with a rigged Warden). Next ones: jungle, city, farm, beach, mushroom island, mountains at night.
 - Never show the void or the edge of the world: the land goes on to the horizon (large terrain plus a mountain ring inside the fog). Check every camera direction, not only the main one.
 - Keep a circle of about 19 blocks around the set free of trees, so that the camera never ends up inside leaves.
 - Look at frames from every shot before the full render, and fix what looks bad first.
@@ -119,3 +119,6 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 - Length: no proof that shorter is always better. A study of 916,086 Shorts found that 46-60 s did better than 21-30 s. Cut dead time, not the story.
 - Short, wordless jokes that everybody knows travel furthest ("Losing your stuff in Minecraft", 90M).
 - Nice extra: make the last frame lead back into the first one, so that the video loops.
+
+## File names
+The person uploads the files themselves, and YouTube takes the title from the file name. Name each finished video exactly like its title: spaces are fine, but no `#`, `?`, `:` or emoji, because they break links or aren't allowed in Windows file names.
