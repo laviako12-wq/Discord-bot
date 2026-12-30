@@ -20,7 +20,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
 
 const IMG={};
-await Promise.all(['grass_block_top','grass_block_side','grass_block_side_overlay','dirt','stone','coal_ore','iron_ore','cobblestone','sand','gravel','snow','grass_block_snow','oak_planks','spruce_planks','oak_log','oak_log_top','birch_log','birch_log_top','spruce_log','spruce_log_top','oak_leaves','spruce_leaves','birch_leaves','short_grass','fern','dandelion','poppy','azure_bluet','allium','glass','hay_block_side','hay_block_top','pumpkin_side','pumpkin_top','tnt_side','tnt_top','tnt_bottom','water_still','cow','skin','lava_still','fire_0','villager','vill_type','vill_prof','milk_bucket'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.onerror=()=>{console.error('missing '+n);r()};i.src='tex/'+n+'.png'})));
+await Promise.all(['grass_block_top','grass_block_side','grass_block_side_overlay','dirt','stone','coal_ore','iron_ore','cobblestone','sand','gravel','snow','grass_block_snow','oak_planks','spruce_planks','oak_log','oak_log_top','birch_log','birch_log_top','spruce_log','spruce_log_top','oak_leaves','spruce_leaves','birch_leaves','short_grass','fern','dandelion','poppy','azure_bluet','allium','glass','hay_block_side','hay_block_top','pumpkin_side','pumpkin_top','tnt_side','tnt_top','tnt_bottom','water_still','cow','skin','lava_still','fire_0','villager','vill_type','vill_prof','milk_bucket','dirt_path_top','dirt_path_side'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.onerror=()=>{console.error('missing '+n);r()};i.src='tex/'+n+'.png'})));
 const W=1080,H=1920;
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -92,17 +92,18 @@ const cidx=(x,z)=>(x+N)*(2*N+1)+(z+N);
 for(let it=0;it<80;it++){let ch=false;for(const c of cols){let m=1e9;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=c.x+dx,z=c.z+dz;if(Math.abs(x)>N||Math.abs(z)>N)continue;m=Math.min(m,cols[cidx(x,z)].h)}if(c.h>m+1){c.h=m+1;ch=true}}if(!ch)break}
 const hmap=new Map(cols.map(c=>[c.x+','+c.z,c.h]));const gh=(x,z)=>hmap.has(x+','+z)?hmap.get(x+','+z):-6;
 const geo=new THREE.BoxGeometry(1,1,1);
-const lists={grass:[],snow:[],dirt:[],stone:[],coal:[],iron:[],sand:[],gravel:[]};
+const lists={grass:[],snow:[],dirt:[],stone:[],coal:[],iron:[],sand:[],gravel:[],path:[]};
 const tint=new Map();
 for(const c of cols){const {x,z,h}=c;const m=Math.min(gh(x+1,z),gh(x-1,z),gh(x,z+1),gh(x,z-1));
  const slope=Math.max(gh(x+1,z),gh(x-1,z),gh(x,z+1),gh(x,z-1))-m;
  let top='grass';if(h<0)top='sand';else if(h>=20)top='snow';else if(h>=13||slope>=4)top=(hash(x*3,z*5)<.25?'gravel':'stone');
+ {const rr0=Math.hypot(x,z);if(top==='grass'&&rr0>14.2&&rr0<16.4)top='path'}
  lists[top].push([x,h-.5,z,h]);
- const dirtDepth=(top==='grass'||top==='sand')?3:0;
+ const dirtDepth=(top==='grass'||top==='sand'||top==='path')?3:0;
  for(let y=h-1;y>=Math.min(m,h-1);y--){if(y<-5)break;const d=h-y;let t;if(d<=dirtDepth)t=top==='sand'?'sand':'dirt';else{const r=hash(x*7+y,z*13-y);t=r<.035?'coal':(r<.05?'iron':'stone')}lists[t].push([x,y-.5,z,h])}}
 function inst(mat,list,shadow=true,tintFn){if(!list.length)return;const m=new THREE.InstancedMesh(geo,mat,list.length);const d=new THREE.Object3D(),col=new THREE.Color();list.forEach((p,i)=>{d.position.set(p[0],p[1],p[2]);d.updateMatrix();m.setMatrixAt(i,d.matrix);const b=.86+hash(p[0]*1.7,p[2]*2.3+p[1])*.22;if(tintFn)tintFn(col,b,p);else col.setRGB(b,b,b);m.setColorAt(i,col)});m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
 inst(six(tGrassSide,tGrass,tDirt),lists.grass,true,(c,b,p)=>{const h=p[3];const pn=fbm(p[0]*.09+40,p[2]*.09);c.setRGB(b*(.92+.14*pn),b*(.97+.08*pn),b*(.9+.06*pn))});
-inst(six(tSnowSide,tSnow,tDirt),lists.snow);inst(mk(tDirt),lists.dirt);inst(mk(tStone),lists.stone);inst(mk(tCoal),lists.coal);inst(mk(tIron),lists.iron);inst(mk(tSand),lists.sand);inst(mk(tGravel),lists.gravel);
+inst(six(tSnowSide,tSnow,tDirt),lists.snow);const tPathTop=V('dirt_path_top'),tPathSide=V('dirt_path_side');inst(six(tPathSide,tPathTop,tDirt),lists.path);inst(mk(tDirt),lists.dirt);inst(mk(tStone),lists.stone);inst(mk(tCoal),lists.coal);inst(mk(tIron),lists.iron);inst(mk(tSand),lists.sand);inst(mk(tGravel),lists.gravel);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({map:tWater,transparent:true,opacity:.82}));water.rotation.x=-Math.PI/2;water.position.y=-.25;scene.add(water);
 // trees
 const TL={oakLog:[],birLog:[],sprLog:[],oakLeaf:[],birLeaf:[],sprLeaf:[]};
@@ -110,7 +111,7 @@ const solid=(x,z)=>Math.hypot(x,z)<10;
 function oak(x,z,b){const th=4+Math.floor(hash(x,z)*2);for(let y=0;y<th;y++)TL.oakLog.push([x,b+y+.5,z]);const t=b+th;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=0;dy<2;dy++){if(Math.abs(dx)==2&&Math.abs(dz)==2)continue;if(dx==0&&dz==0&&dy==1)continue;TL.oakLeaf.push([x+dx,t-1+dy+.5,z+dz])}for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(let dy=2;dy<4;dy++){if(dy==3&&(Math.abs(dx)+Math.abs(dz))>1)continue;TL.oakLeaf.push([x+dx,t-1+dy+.5,z+dz])}}
 function birch(x,z,b){const th=5+Math.floor(hash(x+3,z)*2);for(let y=0;y<th;y++)TL.birLog.push([x,b+y+.5,z]);const t=b+th;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(let dy=-2;dy<2;dy++){if(dy>=1&&(Math.abs(dx)+Math.abs(dz))>1)continue;TL.birLeaf.push([x+dx,t+dy+.5,z+dz])}for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){if(Math.abs(dx)==2&&Math.abs(dz)==2)continue;if(Math.abs(dx)+Math.abs(dz)>3)continue;TL.birLeaf.push([x+dx,t-1.5+.5,z+dz])}}
 function spruce(x,z,b){const th=7+Math.floor(hash(x,z+5)*3);for(let y=0;y<th;y++)TL.sprLog.push([x,b+y+.5,z]);const rs=[2,2,1,2,1,1,0];for(let i=0;i<rs.length;i++){const r=rs[i],y=b+2+i;for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(r==2&&Math.abs(dx)==2&&Math.abs(dz)==2)continue;TL.sprLeaf.push([x+dx,y+.5,z+dz])}}TL.sprLeaf.push([x,b+9+.5,z])}
-for(let i=0;i<220;i++){const x=Math.round((hash(i,1)-.5)*2*(N-6)),z=Math.round((hash(i,2)-.5)*2*(N-6));if(solid(x,z))continue;const h=gh(x,z);if(h<=1||h>15)continue;const dn=fbm(x*.07+20,z*.07);if(dn<.45)continue;
+for(let i=0;i<2200;i++){const x=Math.round((hash(i,1)-.5)*2*(N-6)),z=Math.round((hash(i,2)-.5)*2*(N-6));const r0=Math.hypot(x,z);if(r0<7||(r0>10&&r0<20))continue;const h=gh(x,z);if(h<=0||h>15)continue;const dn=fbm(x*.07+20,z*.07);if(dn<.34)continue;if(hash(i,17)<.25)continue;
  const t=h>7?'s':(hash(i,3)<.35?'b':'o');if(t==='s')spruce(x,z,h);else if(t==='b')birch(x,z,h);else oak(x,z,h)}
 inst(six(tLogSide,tLogTop),TL.oakLog);inst(six(tBirchSide,tBirchTop),TL.birLog);inst(six(tSprLogSide,tSprTop),TL.sprLog);
 const lm=t=>mk(t,{alphaTest:.5,side:THREE.DoubleSide});inst(lm(tLeaf),TL.oakLeaf);inst(lm(tBirLeaf),TL.birLeaf);inst(lm(tSprLeaf),TL.sprLeaf);
@@ -118,7 +119,7 @@ const lm=t=>mk(t,{alphaTest:.5,side:THREE.DoubleSide});inst(lm(tLeaf),TL.oakLeaf
 const pg=new THREE.PlaneGeometry(.9,.9);
 function plants(tex,list){if(!list.length)return;for(const rot of [.5,.5+Math.PI/2]){const m=new THREE.InstancedMesh(pg,L({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),list.length);const d=new THREE.Object3D();list.forEach((p,i)=>{d.position.set(p[0],p[1]+.45,p[2]);d.rotation.set(0,rot,0);d.updateMatrix();m.setMatrixAt(i,d.matrix)});scene.add(m)}}
 const PL={tall:[],fern:[],y:[],r:[],w:[],p:[]};
-for(let i=0;i<700;i++){const x=Math.round((hash(i,9)-.5)*2*(N-4)),z=Math.round((hash(i,8)-.5)*2*(N-4));const h=gh(x,z);if(h<=0||h>12)continue;if(Math.hypot(x,z)<2.4)continue;const r=hash(i,7);const p=[x+(hash(i,6)-.5)*.5,h,z+(hash(i,5)-.5)*.5];if(r<.55)PL.tall.push(p);else if(r<.65)PL.fern.push(p);else if(r<.78)PL.y.push(p);else if(r<.9)PL.r.push(p);else if(r<.95)PL.w.push(p);else PL.p.push(p)}
+for(let i=0;i<5000;i++){const x=Math.round((hash(i,9)-.5)*2*(N-4)),z=Math.round((hash(i,8)-.5)*2*(N-4));const h=gh(x,z);if(h<0||h>12)continue;{const r0=Math.hypot(x,z);if(r0<2.4||(r0>13.7&&r0<16.9))continue}const r=hash(i,7);const p=[x+(hash(i,6)-.5)*.5,h,z+(hash(i,5)-.5)*.5];if(r<.55)PL.tall.push(p);else if(r<.65)PL.fern.push(p);else if(r<.78)PL.y.push(p);else if(r<.9)PL.r.push(p);else if(r<.95)PL.w.push(p);else PL.p.push(p)}
 plants(tTall,PL.tall);plants(tFern,PL.fern);plants(flowerTex('#f2c820'),PL.y);plants(flowerTex('#e03030'),PL.r);plants(flowerTex('#f4f4f4'),PL.w);plants(flowerTex('#e060c0'),PL.p);
 // village bits on the flat spawn area
 const HB={plank:[],sprPlank:[],log:[],cobble:[],glass:[],hay:[],pump:[]};
@@ -344,18 +345,32 @@ const NB=300;const buckets=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),
 function setCowRun(i,x,y,z,ry,ph,t,run){e4.set(0,ry,0);q4.setFromEuler(e4);cm4.compose(v4.set(x,y,z),q4,s4.set(1,1,1));
  cowParts.forEach((p,k)=>{if(k>=4&&run){const sw=Math.sin(t*14+ph+(k%2?0:Math.PI)+(k>5?Math.PI:0))*.7;const hipY=12;pm4.makeRotationX(sw);const tr=new THREE.Matrix4().makeTranslation(p[5]/16,(hipY/16),p[7]/16);const dn=new THREE.Matrix4().makeTranslation(0,-(hipY-p[6])/16,0);const m=new THREE.Matrix4().multiply(tr).multiply(pm4).multiply(dn);const sc=new THREE.Matrix4().makeScale(1.15,1.15,1.15);cowInst[k].setMatrixAt(i,cm4.clone().multiply(sc).multiply(m))}
   else{pm4.makeRotationX(p[8]||0);pm4.setPosition(p[5]*1.15/16,p[6]*1.15/16,p[7]*1.15/16);pm4.scale(s4.set(1.15,1.15,1.15));cowInst[k].setMatrixAt(i,cm4.clone().multiply(pm4))}})}
+
+const NP=150,ND=260;
+const projM=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:bucketTx,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),NP);projM.frustumCulled=false;scene.add(projM);
+const dropM=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:0xf8f8f8,toneMapped:false}),ND);dropM.frustumCulled=false;scene.add(dropM);
+const pdum=new THREE.Object3D();
+function throwMilk(S,cxs,czs){const t=S.t,py=S.pillar||0,tg=[S.px,py+1.3,S.pz];const th=S.throw||0;
+ for(let j=0;j<NP;j++){if(j>=th||!cxs.length){pdum.position.set(0,-500,0);pdum.scale.setScalar(.001);pdum.updateMatrix();projM.setMatrixAt(j,pdum.matrix);continue}
+  const src=(j*7)%cxs.length;const u=((t*.85+j*.173)%1);const x=cxs[src]+(tg[0]-cxs[src])*u,z=czs[src]+(tg[2]-czs[src])*u,y=2.3+(tg[1]-2.3)*u+2.6*4*u*(1-u);
+  pdum.position.set(x,y,z);pdum.rotation.set(0,Math.atan2(cam.position.x-x,cam.position.z-z),t*7+j);pdum.scale.setScalar(.6*Math.min(1,(1-u)*5));pdum.updateMatrix();projM.setMatrixAt(j,pdum.matrix)}
+ for(let d=0;d<ND;d++){if(!th){pdum.position.set(0,-500,0);pdum.scale.setScalar(.001);pdum.updateMatrix();dropM.setMatrixAt(d,pdum.matrix);continue}
+  const ph=((t*1.5+d*.0413)%1),ang=nh(d,1,41)*6.283,rad=.55+ph*(1+nh(d,2,41)*2.2);
+  pdum.position.set(tg[0]+Math.cos(ang)*rad,py+.7*(1-ph)+nh(d,3,41)*1.3*ph*(1-ph)*4,tg[2]+Math.sin(ang)*rad);pdum.rotation.set(ph*5,ph*4,0);pdum.scale.setScalar(d<th*3?.085*(1-ph*.6)*(0.6+nh(d,4,41)):.001);pdum.updateMatrix();dropM.setMatrixAt(d,pdum.matrix)}
+ projM.instanceMatrix.needsUpdate=true;dropM.instanceMatrix.needsUpdate=true}
 window.setH=function(S){
+ const cxs=[],czs=[];
  parts.forEach(p=>p.m.visible=false);tnt.visible=false;cow.visible=false;lavaBlocks.visible=false;pool.visible=false;fires.visible=false;smokes.forEach(o=>o.m.visible=false);embers.visible=false;glow.intensity=0;hemi.intensity=.85;sun.intensity=1.7;
  const g=skyC.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f78dc');gr.addColorStop(.62,'#b8d8f8');gr.addColorStop(1,'#b8d8f8');g.fillStyle=gr;g.fillRect(0,0,2,256);skyT.needsUpdate=true;scene.fog.color.set(0xb8d8f8);
  cam.position.set(...S.pos);cam.fov=S.fov;cam.updateProjectionMatrix();cam.lookAt(...S.look);
  const d=[Math.sin(S.a),Math.cos(S.a)],pp=[-d[1],d[0]];
  const px=S.px,pz=S.pz;let ci=0,bi=0;const t=S.t;
- if(S.mode==='arc'){for(let i=0;i<S.n&&ci<NC;i++){const b=(S.gap||3)+Math.pow(nh(i,1,31),.8)*S.depth;const lat=(nh(i,2,31)-.5)*(2+b*S.spread);const fc=S.phi-b/S.R;const x=(S.R+lat)*Math.cos(fc),z=(S.R+lat)*Math.sin(fc);setCowRun(ci,x,0,z,-fc,nh(i,3,31)*6.28,t,true);if(bi<NB&&i<S.nb){const m=new THREE.Matrix4();const ang=Math.atan2(cam.position.x-x,cam.position.z-z);m.compose(v4.set(x,2.55+Math.sin(t*5+i)*.08,z),q4.setFromEuler(e4.set(0,ang,0)),s4.set(1.1,1.1,1.1));buckets.setMatrixAt(bi++,m)}ci++}}
- else if(S.mode==='chase'){for(let i=0;i<S.n&&ci<NC;i++){const b=(S.gap||3)+Math.pow(nh(i,1,31),.8)*S.depth;const lat=(nh(i,2,31)-.5)*(2+b*S.spread);const x=px-d[0]*b+pp[0]*lat,z=pz-d[1]*b+pp[1]*lat;setCowRun(ci,x,0,z,S.a,nh(i,3,31)*6.28,t,true);if(bi<NB&&i<S.nb){const m=new THREE.Matrix4();const ang=Math.atan2(cam.position.x-x,cam.position.z-z);m.compose(v4.set(x,2.55+Math.sin(t*5+i)*.08,z),q4.setFromEuler(e4.set(0,ang,0)),s4.set(1.1,1.1,1.1));buckets.setMatrixAt(bi++,m)}ci++}}
- else{for(let i=0;i<S.n&&ci<NC;i++){const r=2.5+Math.pow(nh(i,1,32),.7)*S.depth,an=nh(i,2,32)*6.283;const x=px+Math.cos(an)*r,z=pz+Math.sin(an)*r;setCowRun(ci,x,0,z,Math.atan2(px-x,pz-z),nh(i,3,32)*6.28,t,false);if(bi<NB&&i<S.nb){const m=new THREE.Matrix4();const ang=Math.atan2(cam.position.x-x,cam.position.z-z);m.compose(v4.set(x,2.55,z),q4.setFromEuler(e4.set(0,ang,0)),s4.set(1.1,1.1,1.1));buckets.setMatrixAt(bi++,m)}ci++}}
+ if(S.mode==='arc'){for(let i=0;i<S.n&&ci<NC;i++){const b=(S.gap||3)+Math.pow(nh(i,1,31),.8)*S.depth;const lat=(nh(i,2,31)-.5)*(2+b*S.spread);const fc=S.phi-b/S.R;const x=(S.R+lat)*Math.cos(fc),z=(S.R+lat)*Math.sin(fc);cxs.push(x);czs.push(z);setCowRun(ci,x,0,z,-fc,nh(i,3,31)*6.28,t,true);if(bi<NB&&i<S.nb){const m=new THREE.Matrix4();const ang=Math.atan2(cam.position.x-x,cam.position.z-z);m.compose(v4.set(x,2.55+Math.sin(t*5+i)*.08,z),q4.setFromEuler(e4.set(0,ang,0)),s4.set(1.1,1.1,1.1));buckets.setMatrixAt(bi++,m)}ci++}}
+ else if(S.mode==='chase'){for(let i=0;i<S.n&&ci<NC;i++){const b=(S.gap||3)+Math.pow(nh(i,1,31),.8)*S.depth;const lat=(nh(i,2,31)-.5)*(2+b*S.spread);const x=px-d[0]*b+pp[0]*lat,z=pz-d[1]*b+pp[1]*lat;cxs.push(x);czs.push(z);setCowRun(ci,x,0,z,S.a,nh(i,3,31)*6.28,t,true);if(bi<NB&&i<S.nb){const m=new THREE.Matrix4();const ang=Math.atan2(cam.position.x-x,cam.position.z-z);m.compose(v4.set(x,2.55+Math.sin(t*5+i)*.08,z),q4.setFromEuler(e4.set(0,ang,0)),s4.set(1.1,1.1,1.1));buckets.setMatrixAt(bi++,m)}ci++}}
+ else{for(let i=0;i<S.n&&ci<NC;i++){const r=2.5+Math.pow(nh(i,1,32),.7)*S.depth,an=nh(i,2,32)*6.283;const x=px+Math.cos(an)*r,z=pz+Math.sin(an)*r;cxs.push(x);czs.push(z);setCowRun(ci,x,0,z,Math.atan2(px-x,pz-z),nh(i,3,32)*6.28,t,false);if(bi<NB&&i<S.nb){const m=new THREE.Matrix4();const ang=Math.atan2(cam.position.x-x,cam.position.z-z);m.compose(v4.set(x,2.55,z),q4.setFromEuler(e4.set(0,ang,0)),s4.set(1.1,1.1,1.1));buckets.setMatrixAt(bi++,m)}ci++}}
  for(;ci<NC;ci++)setCow(ci,0,-500,0,0,0,0);
  for(;bi<NB;bi++){const m=new THREE.Matrix4().makeScale(0.001,0.001,0.001);buckets.setMatrixAt(bi,m)}
- cowInst.forEach(m=>m.instanceMatrix.needsUpdate=true);buckets.instanceMatrix.needsUpdate=true;
+ cowInst.forEach(m=>m.instanceMatrix.needsUpdate=true);buckets.instanceMatrix.needsUpdate=true;throwMilk(S,cxs,czs);
  pillarBlocks.forEach((m,k)=>{m.position.set(px,k+.5,pz);m.visible=k<(S.pillar||0)});
  const run=S.run;player.position.set(px,S.pillar||0,pz);player.rotation.y=S.a+(S.pry||0);player.scale.setScalar(1.15);
  legR.rotation.x=run?Math.sin(t*14)*.9:0;legL.rotation.x=run?-Math.sin(t*14)*.9:0;armR.rotation.x=run?-Math.sin(t*14)*.9:(S.armUp?-2.9:-.25);armL.rotation.x=run?Math.sin(t*14)*.9:.15;
@@ -368,7 +383,7 @@ const HUDH=[[0,'0'],[3,'1'],[6,'10'],[9,'100'],[12.5,'1,000'],[16,'10,000'],[19.
 const RUN0=3,RUN1=21,RR=15,OMEGA=.4;
 window.setHT=function(t){
  const lk=(pts,x)=>lerpK(pts,x);
- const n=Math.round(lk([[2.9,0],[3,1],[6,10],[9,100],[12.5,400],[16,700],[19.5,900],[28,900]],t));
+ const n=t<3?0:t<6?1:t<9?10:t<12.5?100:t<16?500:900;
  const tr=Math.min(Math.max(t,RUN0),RUN1);const phi=-1.2+OMEGA*(tr-RUN0);
  const px=RR*Math.cos(phi),pz=RR*Math.sin(phi);const a=-phi;
  const running=t>=RUN0&&t<RUN1;const d=[Math.sin(a),Math.cos(a)],rr=[-d[1],d[0]];
@@ -397,7 +412,7 @@ window.setHT=function(t){
  }
  const sub=(()=>{let r='';for(const [k,tx] of CAPH)if(t>=k)r=tx;return r})();
  let hud='0';for(const [k,v] of HUDH)if(t>=k)hud=v;
- S.hud=hud;S.sub=sub;
+ S.hud=hud;S.sub=sub;S.throw=t<6.5?0:Math.round(lk([[6.5,3],[9,8],[12.5,18],[16,28],[19.5,38],[23,45],[28,45]],t));
  window.setH(S);
  let f=0;if(t<.2)f=1-t/.2;if(t>TOTL-.6)f=(t-(TOTL-.6))/.6;$('fade').style.opacity=f;
  return true};
