@@ -129,3 +129,4 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - Retention graph (the axis was cut off, so the seconds are read from the shape): the steep fall is at about 4-13 s, the slow part (she asks nothing, turns around and walks). It is flat at about 13-30 s, from the gallop on: whoever reaches the action stays. It falls again from about 30 s, at "how much" and "subscribe", before the kick.
 - So: the first 10 seconds need action, not set-up. Put the best action scene at 3-6 s. Say "subscribe" in under 2 seconds and start the last joke during it, not after it.
 - The person likes videos full of cows (a million and more). Use `herd.js` often.
+- Set `loop:true` in `run()` so that there is no black fade: the first frame of a short must already show the action.
