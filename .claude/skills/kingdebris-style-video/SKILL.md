@@ -103,3 +103,7 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 - Never show the void or the edge of the world: the land goes on to the horizon (large terrain plus a mountain ring inside the fog). Check every camera direction, not only the main one.
 - Keep a circle of about 19 blocks around the set free of trees, so that the camera never ends up inside leaves.
 - Look at frames from every shot before the full render, and fix what looks bad first.
+
+## Thumbnails (long videos)
+- `thumb.js` + `build14t.py` (scene), `thumb.html` + `thumb.cjs` (layout, 1280×720, under 2 MB). Two halves with a white slanted line, one big face in each half, at most two words a side.
+- Keep the bottom right corner free: YouTube puts the video length there.
