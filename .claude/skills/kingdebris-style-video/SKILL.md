@@ -123,3 +123,8 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 ## File names
 The person uploads the files themselves, and YouTube takes the title from the file name. Name each finished video exactly like its title: spaces are fine, but no `#`, `?`, `:` or emoji, because they break links or aren't allowed in Windows file names.
 - Dark places: brighten in ffmpeg with `eq=gamma=1.35:contrast=1.05:saturation=1.2`, because dark videos are hard to see on a phone.
+
+## First real numbers: cow taxi (42 s, about 500 views, 30 December 2026)
+- 53.8% kept watching, 21 s average (50% of the video), 89% of the views from the Shorts feed. At 126 views it was 51.2% and 18 s.
+- Retention graph (the axis was cut off, so the seconds are read from the shape): the steep fall is at about 4-13 s, the slow part (she asks nothing, turns around and walks). It is flat at about 13-30 s, from the gallop on: whoever reaches the action stays. It falls again from about 30 s, at "how much" and "subscribe", before the kick.
+- So: the first 10 seconds need action, not set-up. Put the best action scene at 3-6 s. Say "subscribe" in under 2 seconds and start the last joke during it, not after it.
