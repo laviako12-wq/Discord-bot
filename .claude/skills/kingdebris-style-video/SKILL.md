@@ -12,7 +12,14 @@ description: Make a vertical (9:16) "What if…?" Minecraft-style science short 
 - The channel's theme is cows. Channel picture: `videos/channel-picture.png`, rendered by `template/avatar.cjs`.
 - Never delete older videos; save a new version under a new name.
 - The character uses the skin of Lavi121213. On-screen counters are plain text, no boxes.
-- `scene9.html` is the newest scene (forest, path, corrected cow model, thousands of cows in a pile, `setDT`). Start new videos from it. The local server on port 8765 stops between turns: start it before rendering.
+- `scene10.html` is the newest scene, with the animation rig. `scene9.html` is the base (forest, path, corrected cow model, thousands of cows in a pile, `setDT`). Start new videos from it. The local server on port 8765 stops between turns: start it before rendering.
+
+## Animation rig (`scene10.html`)
+
+- `poseP({...})` poses the player (hips, upper body, head, arms, legs, squash); `gaitP(phase, w)` gives walk (`w=1`) to run (`w=2`). Advance the phase by distance / `stride(w)` so the feet do not slide.
+- `poseC({...})` poses one cow (body pitch, head, four legs, squash) with `walkC(phase)` and `gallopC(phase)`. Use it for hero cows; the instanced crowd keeps the simple version.
+- `dust(t, emitters)` makes dust for running and landing. Easing helpers are in `E`.
+- Rules that worked: crouch before a jump, stretch in the air, squash on landing; the head moves before the body; arms lag behind the legs; hold a beat before a reaction. See the cow scare from 15 s in `setAT`.
 
 ## Placing narration
 
