@@ -3,18 +3,17 @@ html,body{margin:0;background:#000;overflow:hidden}
 #wrap{position:relative;width:1080px;height:1920px;font-family:'DejaVu Sans',Arial,sans-serif;font-weight:900}
 canvas{display:block}
 .o{position:absolute;left:0;right:0;text-align:center;color:#fff;-webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.45);letter-spacing:1px}
-#sub{top:1380px;font-size:84px;line-height:1.12;padding:0 50px}
-#big{top:230px;font-size:190px;color:#ffd83a}
-#bigsub{top:430px;font-size:80px}
-#hud{top:70px;font-size:54px;color:#fff;-webkit-text-stroke:8px #000}
-#lim{top:170px;font-size:60px;color:#ff5a4d}
+#sub{top:1300px;font-size:46px;line-height:1.25;padding:0 70px;font-family:'DejaVu Sans Mono',monospace;font-weight:700;-webkit-text-stroke:0;text-shadow:5px 5px 0 #222;letter-spacing:0}
+#big,#bigsub{display:none}
+.tip{position:absolute;left:50%;transform:translateX(-50%);background:rgba(16,0,16,.92);border:6px solid #2d0a6b;box-shadow:0 0 0 4px #14003a inset,0 0 0 3px #000;padding:14px 26px;font-family:'DejaVu Sans Mono',monospace;font-weight:700;font-size:40px;color:#fff;-webkit-text-stroke:0;text-shadow:4px 4px 0 #3a3a3a;white-space:nowrap;line-height:1.35;text-align:left;left:50%;right:auto}
+#hud{top:150px}#lim{top:330px;color:#ff5555;padding:10px 24px}
 #fade{position:absolute;inset:0;background:#000;opacity:0}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
 .y{color:#ffd83a}.r{color:#ff5a4d}
 </style></head><body><div id="wrap">
 <canvas id="c" width="1080" height="1920"></canvas>
 <div id="flash"></div>
-<div class="o" id="hud"></div><div class="o" id="lim"></div>
+<div class="tip" id="hud"></div><div class="tip" id="lim"></div>
 <div class="o" id="big"></div><div class="o" id="bigsub"></div>
 <div class="o" id="sub"></div>
 <div id="fade"></div></div>
@@ -38,7 +37,7 @@ const tntTop=tex(g=>{g.fillStyle='#d6322a';g.fillRect(0,0,16,16);g.fillStyle='#e
 const L=(m)=>new THREE.MeshLambertMaterial(m);
 const mGrass=[L({map:grassSide}),L({map:grassSide}),L({map:grassT}),L({map:dirtT}),L({map:grassSide}),L({map:grassSide})];
 const mTnt=[tntSide,tntSide,tntTop,tntTop,tntSide,tntSide].map(t=>L({map:t}));
-const mTntFlash=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0xffffff});
+const mTntFlash=new THREE.MeshLambertMaterial({color:0xffe2b0,emissive:0xffd9a0});
 // ground
 const gN=66;const ground=new THREE.Group();
 const rep=(t,x,y)=>{const c=t.clone();c.needsUpdate=true;c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(x,y);return L({map:c})};
@@ -60,6 +59,15 @@ cb(.1,.1,.1,[0,0,0],.2,1.4,1.26);cb(.1,.1,.1,[0,0,0],-.2,1.4,1.26);
 cb(.12,.3,.12,[230,230,220],.45,1.65,.85);cb(.12,.3,.12,[230,230,220],-.45,1.65,.85);
 [[-.3,.5],[.3,.5],[-.3,-.5],[.3,-.5]].forEach(([x,z])=>cb(.25,.5,.25,[80,52,34],x,.25,z));
 scene.add(cow);
+const player=new THREE.Group();scene.add(player);
+const pb=(w,h,d,col,x,y,z,n=22)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L({map:noiseTex(col,n)}));m.position.set(x,y,z);player.add(m);return m};
+pb(.5,.75,.28,[70,72,84],0,1.1,0);pb(.5,.5,.5,[52,52,58],0,1.72,0);pb(.52,.12,.52,[255,205,60],0,2.04,0,8);
+[-.12,.12,-.12,.12].forEach((x,i)=>{});
+pb(.14,.14,.05,[240,240,240],.12,1.78,.26,0);pb(.14,.14,.05,[240,240,240],-.12,1.78,.26,0);
+pb(.25,.75,.25,[52,52,58],.38,1.1,0);pb(.25,.75,.25,[52,52,58],-.38,1.1,0);
+pb(.25,.72,.25,[40,42,60],.13,.36,0);pb(.25,.72,.25,[40,42,60],-.13,.36,0);
+for(const c of [[.5,.52],[.62,.78]]){}
+
 // clouds/floaters + stars
 const floaters=new THREE.Group();scene.add(floaters);
 for(let i=0;i<260;i++){const s=1+rnd()*6;const m=new THREE.Mesh(new THREE.BoxGeometry(s*2,s*.6,s),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
@@ -91,7 +99,7 @@ window.setT=function(t){
  const flashing=lt>1.2&&lt<EXP&&Math.floor((lt-1.2)*8)%2===0;
  const pd=pileDefs[r];pileMeshes[r].children.forEach(m=>m.material=flashing?mTntFlash:mTnt);
  const top=pd.h;const y=cowY(r,lt);const cy=top+y;
- const sc=d.cs;cow.scale.setScalar(sc);cow.position.set(0,cy,0);
+ const sc=d.cs;cow.scale.setScalar(sc);player.scale.setScalar(sc);const aa=-0.7+(t*0.22)+r*0.5+2.5;const pr=Math.max(pd.w,pd.d)/2+1.8*sc;player.position.set(Math.sin(aa)*pr,0,Math.cos(aa)*pr);player.rotation.y=aa+Math.PI+0.5;cow.position.set(0,cy,0);
  const tt=Math.max(0,lt-EXP);const flying=lt>=EXP&&y>0.01;
  cow.rotation.set(flying?tt*(r===3?3.2:5):0,.6+(flying?tt*2.5:0),flying?tt*1.7:0);
  if(lt<EXP&&lt>1.0){cow.position.x=Math.sin(t*45)*.04}
@@ -112,18 +120,21 @@ window.setT=function(t){
   const sp3=Math.min(1,et/.25);const pos=new THREE.Vector3().copy(p.v).multiplyScalar(et*(1+r*.7)).add(new THREE.Vector3(0,top*0.5+0.5-4.9*et*et*0.5,0));p.m.position.copy(pos);p.m.scale.setScalar(p.s*(1+r*.6)*(1-Math.min(1,et/1.4)));p.m.rotation.set(et*3,et*2,0)});
  // overlays
  const Yv=Math.round(64+cy);
- $('hud').innerHTML=`Y = <span class="y">${Yv.toLocaleString('en-US')}</span>`;
- $('lim').innerHTML=(r===3&&cy>256)?'BUILD LIMIT EXCEEDED':'';$('lim').style.opacity=(r===3&&cy>256)?(Math.floor(t*4)%2?1:.55):0;
+ $('hud').innerHTML=`<span style="color:#ffd83a">TNT used:</span> ${d.n.toLocaleString('en-US')}<br><span style="color:#55ffff">Cow altitude:</span> ${Yv.toLocaleString('en-US')}`;
+ $('lim').innerHTML=(r===3&&cy>256)?'Build limit exceeded':'';$('lim').style.opacity=(r===3&&cy>256)?(Math.floor(t*4)%2?1:.55):0;
  // captions
- let big='',sub='',bigscale=1;
- if(t<3){sub='How many TNT does it take to launch a cow into <span class="y">SPACE</span>?'}
- else{ if(lt<EXP+0.3){big=d.big;sub=d.sub;bigscale=1+.25*Math.max(0,1-(lt/0.25))} else if(r<3||lt<EXP+d.asc+1.2){sub=d.res} else sub=''}
- if(r===3&&lt>EXP+d.asc-1.5){sub='Cow reached <span class="y">SPACE</span>. 🐄'.replace(' 🐄','');}
- if(r===3&&lt>EXP+0.3&&lt<EXP+d.asc-1.5)sub=d.res;
- if(lt<EXP+.3&&t>=3){} 
- $('big').innerHTML=big;$('big').style.transform=`scale(${bigscale})`;
+let sub='';
+ const CAP=[
+  [[0,'lets start with ONE.'],[1.2,'light the fuse...'],[2.9,'barely a hop.'],[4.4,'6 blocks.']],
+  [[0,'now TEN.'],[1.2,'light the fuse...'],[2.9,'50 blocks.'],[4.6,'getting somewhere.']],
+  [[0,'ONE HUNDRED.'],[1.2,'light the fuse...'],[3.2,'420 blocks,'],[5.0,'thats a long fall.']],
+  [[0,'ONE THOUSAND.'],[1.2,'last one. light it.'],[3.0,'...'],[4.5,'build limit? what build limit.'],[6.4,'cow reached SPACE.']]
+ ];
+ if(t<1.5)sub='how many TNT';else if(t<3)sub='does it take to launch a cow into <span class="y">SPACE</span>?';
+ else{for(const [k,tx] of CAP[r])if(lt>=k)sub=tx}
+ sub=sub.replace(/\b(ONE HUNDRED|ONE THOUSAND|ONE|TEN|SPACE)\b/g,'<span class="y">$1</span>');
+ $('big').innerHTML='';
  $('sub').innerHTML=sub;
- if(t<3){$('big').innerHTML='';}
  $('bigsub').innerHTML='';
  // fades and flash
  let f=0;for(let i=1;i<4;i++){const s=S[i];if(t>s-.22&&t<=s)f=(t-(s-.22))/.22;else if(t>s&&t<s+.22)f=1-(t-s)/.22}
