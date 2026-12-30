@@ -21,6 +21,14 @@ description: Make a vertical (9:16) "What if…?" Minecraft-style science short 
 - `dust(t, emitters)` makes dust for running and landing. Easing helpers are in `E`.
 - Rules that worked: crouch before a jump, stretch in the air, squash on landing; the head moves before the body; arms lag behind the legs; hold a beat before a reaction. See the cow scare from 15 s in `setAT`.
 
+## Effects and held items (`scene11.html`, `scene12.html`)
+
+- `FX.burst` throws block chips, `FX.puff` makes smoke or star sprites, `FX.spr` draws one particle sprite (heart, note, glint, critical_hit, explosion_*, generic_*). Push them into `after` so they run once the camera is set. `glint` is green by itself: use `critical_hit` for yellow stars.
+- Extra textures in `tex/`: `particle/` (heart, critical_hit, note, glint, flame, generic_0/3/5/7, explosion_0..15 step 3), `item/diamond_sword`, `item/diamond_pickaxe`, `block/destroy_stage_1/3/5/7/9`.
+- `hold('sword'|'pick'|'milk'|'block'|'')` picks the held item. The grip pixel of a tool must sit inside the fist and the blade must point forward from it. `chop(t, hit)` lifts the tool and strikes exactly at `hit`; `swing` is for placing blocks. Check held items close up: the user noticed when they floated.
+- Tower: jump, place the block under the feet at the top of the jump, land with a small squash.
+- Growing cow: `poseC(...)` then `cow.scale.multiplyScalar(K)`.
+
 ## Placing narration
 
 ElevenLabs word timestamps are up to 0.3 s off, and cutting by them chops words. Record the whole script in one take, convert it to a 44.1 kHz mono WAV, then run `template/audio/place.py in.wav out.wav <total> <t0> <t1> ...`: it cuts at the real silences and places each phrase. `cut.py` lists the phrases it finds.
