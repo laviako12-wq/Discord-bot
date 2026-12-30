@@ -12,7 +12,7 @@ description: Make a vertical (9:16) "What if…?" Minecraft-style science short 
 - The channel's theme is cows. Channel picture: `videos/channel-picture.png`, rendered by `template/avatar.cjs`.
 - Never delete older videos; save a new version under a new name.
 - The character uses the skin of Lavi121213. On-screen counters are plain text, no boxes.
-- `scene8.html` is the newest scene (forest, path, corrected cow model). Start new videos from it. The local server on port 8765 stops between turns: start it before rendering.
+- `scene9.html` is the newest scene (forest, path, corrected cow model, thousands of cows in a pile, `setDT`). Start new videos from it. The local server on port 8765 stops between turns: start it before rendering.
 
 ## Placing narration
 
