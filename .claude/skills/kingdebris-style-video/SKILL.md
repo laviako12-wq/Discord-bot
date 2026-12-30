@@ -130,3 +130,8 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - So: the first 10 seconds need action, not set-up. Put the best action scene at 3-6 s. Say "subscribe" in under 2 seconds and start the last joke during it, not after it.
 - The person likes videos full of cows (a million and more). Use `herd.js` often.
 - Set `loop:true` in `run()` so that there is no black fade: the first frame of a short must already show the action.
+
+## Narration without ElevenLabs (free, no credits)
+- `audio/say.py` speaks with the open Kokoro voice model (Apache 2.0), on the machine itself: `python say.py am_puck 1.1 out.wav "phrase one" "phrase two"`. Then convert to 44.1 kHz and use `cut.py` and `place.py` as usual.
+- Setup, in a separate folder: `python3 -m venv env && env/bin/pip install kokoro-onnx soundfile`; `npm pack --ignore-scripts kokoro-q8-shards@1.0.0 kokoro-js@1.2.1`; unpack both; join `kokoro-q8.part0..5.bin` into `kokoro-q8.onnx` (check the sha256 in its README); copy `voices/*.bin` from kokoro-js into `voices/`. Don't commit the weights (92 MB).
+- Male voices: am_michael, am_puck, am_fenrir, am_eric, am_liam, am_echo. Write exclamation marks for energy.
