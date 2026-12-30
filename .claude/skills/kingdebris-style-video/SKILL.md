@@ -5,9 +5,14 @@ description: Make a vertical (9:16) "What if…?" Minecraft-style science short 
 
 # KingDebris-style short
 
-## Workflow rule (from the user)
+## Workflow rules (from the user)
 
-Before creating any video, first send the user several still frames (different shots: wide, close, action, payoff) and wait. Only render the video after they say to change something or to go ahead. Send single frames or small sets with `SendUserFile`; never render a full video unprompted.
+- Deliver the finished video, not preview frames. Check contact sheets yourself, fix problems, then send the complete MP4. (This replaces the earlier rule of sending stills and waiting.)
+- Every video ends with the character asking viewers to subscribe to the channel (voice and caption, SUBSCRIBE in red), and right after that something funny happens to the character. Vary the gag each time; in the milk chase a cow lands on them. See `t>=28` in `setHT` in `template/scene8.html`.
+- The channel's theme is cows. Channel picture: `videos/channel-picture.png`, rendered by `template/avatar.cjs`.
+- Never delete older videos; save a new version under a new name.
+- The character uses the skin of Lavi121213. On-screen counters are plain text, no boxes.
+- `scene8.html` is the newest scene (forest, path, corrected cow model). Start new videos from it. The local server on port 8765 stops between turns: start it before rendering.
 
 ## What the style is (from the channel's Shorts)
 
