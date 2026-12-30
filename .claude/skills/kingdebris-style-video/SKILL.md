@@ -149,3 +149,12 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - The last line leads back into the first line ("which makes me wonder... how many blocks can I mine"), so the video loops.
 - A friend character makes a mistake that makes things worse.
 - Almost every picture changes within 2-4 s, and the camera always moves.
+
+"Can 1,000,000 Players Skip the First Night in Minecraft?" (75 s, the person likes it)
+- A goal with a deadline: a million beds before the night, with a clock and "beds 523,559 / 1,000,000" on screen.
+- 1 player becomes 1,000,000 in the first 4 s in ONE camera move: it starts on one face and flies up until the whole valley is full.
+- Joke planted early, paid off at the end: he steals a bed from a villager ("Sorry, buddy"). At the end 999,999 sleep, the one who ruins it is he himself, because the villager took the bed back ("Sorry, buddy", now said by the villager).
+- Almost there, but not quite: "three beds short". Small, silly reason (three players each hold one wool of a different colour, next to each other).
+- "Subscribe" is not said at all: it is only a wooden sign in the background of the last scene.
+- Mix of huge views (from above) and small funny close-ups of single characters.
+- Use the methods, never the story: our videos have their own ideas, with cows.
