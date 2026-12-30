@@ -222,7 +222,7 @@ const embers=new THREE.Points(emGeo,new THREE.PointsMaterial({color:0xffaa33,siz
 // ===== lava rain timeline =====
 const glow=new THREE.PointLight(0xff6a1a,0,70,1.2);glow.position.set(0,4,0);scene.add(glow);
 const hemi=scene.children.find(o=>o.isHemisphereLight);
-const pillar=new THREE.Mesh(geo,mk(tCobble));pillar.castShadow=true;scene.add(pillar);
+const pillar=new THREE.Group();const pillarBlocks=[];for(let k=0;k<8;k++){const m=new THREE.Mesh(geo,mk(tCobble));m.position.set(-.6,k+.5,3.2);m.castShadow=true;m.visible=false;scene.add(m);pillarBlocks.push(m)}
 const TOTL=28;
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 const lerpK=(pts,t)=>{if(t<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++){if(t<=pts[i][0]){const k=(t-pts[i-1][0])/(pts[i][0]-pts[i-1][0]);return pts[i-1][1]+(pts[i][1]-pts[i-1][1])*k}}return pts[pts.length-1][1]};
@@ -243,9 +243,9 @@ const SHOTL=[
  [16,17.5,{pos:[2,1.6,7],look:[0,14,0],fov:78}],
  [17.5,19.5,{pos:[0,24,3],look:[0,0,0],fov:60}],
  [19.5,21,{pos:[-20,5,12],look:[-9,3,-4],fov:60}],
- [21,23,{pos:[4,3,9],look:[0,3,0],fov:66}],
- [23,25,{pos:[5,'P+1.5',8],look:[0,'P+1.2',0],fov:62}],
- [25,28,{pos:[9,'P+4',9],look:[0,'P-1',0],fov:60}]];
+ [21,23,{pos:[4,'P+1',10],look:[-.6,'P+1',3.2],fov:66}],
+ [23,25,{pos:[5,'P+1.5',11],look:[-.6,'P+1.2',3.2],fov:62}],
+ [25,28,{pos:[9,'P+4',12],look:[-.6,'P-1',3.2],fov:60}]];
 window.setLT=function(t){
  tnt.visible=false;cow.visible=false;fires.visible=true;
  const count=Math.round(lerpK([[2.9,0],[3,10],[6,50],[9,100],[12.5,200],[16,350],[19.5,500],[28,500]],t));
@@ -268,9 +268,10 @@ window.setLT=function(t){
  const g=skyC.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+st.getHexString());gr.addColorStop(.62,'#'+sb.getHexString());gr.addColorStop(1,'#'+sb.getHexString());g.fillStyle=gr;g.fillRect(0,0,2,256);skyT.needsUpdate=true;scene.fog.color.copy(sb);
  hemi.intensity=.85*(1-.55*kk);sun.intensity=1.7*(1-.7*kk);glow.intensity=900*smooth(8,26,t);
  // pillar + player
- const P=lerpK([[20,0],[21.5,2.5],[23,5],[28,5]],t);
- pillar.scale.set(1,Math.max(.001,P),1);pillar.position.set(0,P/2,0);pillar.visible=P>.05;
- const pz=t<20?3.2:0,px=t<20?-.6:0;player.position.set(px,P,pz);player.rotation.y=t<20?.35:.6;player.scale.setScalar(1.15);armR.rotation.x=(t>1.2&&t<3)||(t>12.5&&t<14.2)?-2.9:-.25+Math.sin(t*3)*.05;armL.rotation.x=.15+Math.sin(t*2.4)*.06;
+ const TB=[12.8,14.2,15.6,17.0,18.4,19.8,21.2,22.6];
+ const px=-.6,pz=3.2;let P=0,hop=0,swing=false;
+ TB.forEach((tk,k)=>{pillarBlocks[k].visible=t>=tk;if(t>=tk)P=k+1;const s0=(t-(tk-.38))/.38;if(s0>=0&&s0<1){P=k+s0+.45*Math.sin(Math.PI*s0);swing=true}});
+ player.position.set(px,P,pz);player.rotation.y=.35;player.scale.setScalar(1.15);armR.rotation.x=swing?-1.6:((t>1.2&&t<3)?-2.9:-.25+Math.sin(t*3)*.05);armL.rotation.x=.15+Math.sin(t*2.4)*.06;
  // camera
  let sh=SHOTL[SHOTL.length-1][2];for(const [a,b,c] of SHOTL)if(t>=a&&t<b){sh=c;break}
  const ev=v=>typeof v==='string'?(v.startsWith('P+')?P+parseFloat(v.slice(2)):P-parseFloat(v.slice(2))):v;
