@@ -110,3 +110,12 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 
 ## Fastest way to make a new short
 `python3 buildS.py <world>` puts together `scene13.html`, the block kit from `long.js`, `engine.js` (`run(name,{end,vo,shots,env})`) and a story file (`taxi.js` and `nether.js` are examples). Check frames with `shotsS.cjs`, render with `renderS.cjs`. A new place needs a terrain function, textures and an `env()` in `buildS.py`.
+
+## What works on YouTube Shorts (looked up 30 December 2026)
+- Our first short (cow taxi, 42 s): 51.2% kept watching, 18 s average. The opening was two characters standing still.
+- Start with the payoff: the craziest moment in the first second, then the story. No standing, walking or explaining first.
+- KingDebris's most viewed titles have a huge number and something at stake for "you" or "me": "Can You Survive 1,000,000 Arrows At Once?" (6.3M), "Can a Million Snowballs Keep Me in the Air?" (1.3M). The calm information questions are near the bottom ("How Much Would a Minecraft Village Cost", 46K).
+- Vary the first line. Don't open every video with "What if". Mix: first person ("I made it rain 10,000 cows"), a challenge ("Can I outrun 1,000,000 cows?") and a "what if".
+- Length: no proof that shorter is always better. A study of 916,086 Shorts found that 46-60 s did better than 21-30 s. Cut dead time, not the story.
+- Short, wordless jokes that everybody knows travel furthest ("Losing your stuff in Minecraft", 90M).
+- Nice extra: make the last frame lead back into the first one, so that the video loops.
