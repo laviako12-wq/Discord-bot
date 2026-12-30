@@ -1,12 +1,13 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Pix';src:url('fonts/pixelify.ttf');font-weight:400 700}
 html,body{margin:0;background:#000;overflow:hidden}
 #wrap{position:relative;width:1080px;height:1920px;font-family:'DejaVu Sans',Arial,sans-serif;font-weight:900}
 canvas{display:block}
 .o{position:absolute;left:0;right:0;text-align:center;color:#fff;-webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.45);letter-spacing:1px}
-#sub{top:1300px;font-size:46px;line-height:1.25;padding:0 70px;font-family:'DejaVu Sans Mono',monospace;font-weight:700;-webkit-text-stroke:0;text-shadow:5px 5px 0 #222;letter-spacing:0}
+#sub{top:1190px;font-size:58px;line-height:1.25;padding:0 70px;font-family:'Pix',monospace;font-weight:700;-webkit-text-stroke:0;text-shadow:5px 5px 0 #222;letter-spacing:0}
 #big,#bigsub{display:none}
-.tip{position:absolute;left:50%;transform:translateX(-50%);background:rgba(16,0,16,.92);border:6px solid #2d0a6b;box-shadow:0 0 0 4px #14003a inset,0 0 0 3px #000;padding:14px 26px;font-family:'DejaVu Sans Mono',monospace;font-weight:700;font-size:40px;color:#fff;-webkit-text-stroke:0;text-shadow:4px 4px 0 #3a3a3a;white-space:nowrap;line-height:1.35;text-align:left;left:50%;right:auto}
-#hud{top:150px}#lim{top:330px;color:#ff5555;padding:10px 24px}
+.tip{position:absolute;left:50%;transform:translateX(-50%);background:rgba(16,0,16,.92);border:6px solid #2d0a6b;box-shadow:0 0 0 4px #14003a inset,0 0 0 3px #000;padding:14px 28px 14px 22px;font-family:'Pix',monospace;font-weight:700;font-size:46px;color:#fff;-webkit-text-stroke:0;text-shadow:4px 4px 0 #3a3a3a;white-space:nowrap;line-height:1.35;text-align:left;left:50%;right:auto}
+#hud{top:140px;display:flex;gap:22px;align-items:center}#lim{top:380px;color:#ff5555;padding:10px 24px}
 #fade{position:absolute;inset:0;background:#000;opacity:0}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
 .y{color:#ffd83a}.r{color:#ff5a4d}
@@ -39,7 +40,7 @@ const mGrass=[L({map:grassSide}),L({map:grassSide}),L({map:grassT}),L({map:dirtT
 const mTnt=[tntSide,tntSide,tntTop,tntTop,tntSide,tntSide].map(t=>L({map:t}));
 const mTntFlash=new THREE.MeshLambertMaterial({color:0xffe2b0,emissive:0xffd9a0});
 // ground
-const gN=66;const ground=new THREE.Group();
+const gN=400;const ground=new THREE.Group();
 const rep=(t,x,y)=>{const c=t.clone();c.needsUpdate=true;c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(x,y);return L({map:c})};
 const gm=[rep(grassSide,gN,1),rep(grassSide,gN,1),rep(grassT,gN,gN),rep(dirtT,gN,gN),rep(grassSide,gN,1),rep(grassSide,gN,1)];
 const gb=new THREE.Mesh(new THREE.BoxGeometry(gN,6,gN),gm);gb.position.set(0,-3,0);ground.add(gb);
@@ -51,21 +52,25 @@ const pileDefs=[{w:1,d:1,h:1},{w:5,d:2,h:1},{w:5,d:5,h:4},{w:10,d:10,h:10}];
 const pileMeshes=[];
 pileDefs.forEach(p=>{const grp=new THREE.Group();for(let i=0;i<p.w;i++)for(let j=0;j<p.d;j++)for(let k=0;k<p.h;k++){const m=new THREE.Mesh(tntGeo,mTnt);m.position.set(i-(p.w-1)/2,k+.5,j-(p.d-1)/2);grp.add(m)}pile.add(grp);pileMeshes.push(grp)});
 // cow
-const cow=new THREE.Group();const cowInner=new THREE.Group();cow.add(cowInner);
-const cb=(w,h,d,col,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L({map:noiseTex(col,28)}));m.position.set(x,y,z);cowInner.add(m);return m};
-cb(.9,.8,1.5,[96,64,40],0,.95,0);cb(.4,.35,.5,[240,240,240],.2,1.15,.3);cb(.35,.3,.4,[240,240,240],-.25,.8,-.3);
-cb(.7,.7,.6,[96,64,40],0,1.25,.95);cb(.3,.25,.1,[225,185,165],0,1.1,1.28);
-cb(.1,.1,.1,[0,0,0],.2,1.4,1.26);cb(.1,.1,.1,[0,0,0],-.2,1.4,1.26);
-cb(.12,.3,.12,[230,230,220],.45,1.65,.85);cb(.12,.3,.12,[230,230,220],-.45,1.65,.85);
-[[-.3,.5],[.3,.5],[-.3,-.5],[.3,-.5]].forEach(([x,z])=>cb(.25,.5,.25,[80,52,34],x,.25,z));
+const cow=new THREE.Group();const cowInner=new THREE.Group();cow.add(cowInner);cowInner.scale.setScalar(1.45);
+function cowTex(dark,light,p,face){return tex(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const v=rnd();const patch=((((x>>2)*5+(y>>2)*7+(x>>2)*(y>>2))%9)<p);const c=patch?light:dark;const k=(v-.5)*10;g.fillStyle=`rgb(${c[0]+k|0},${c[1]+k|0},${c[2]+k|0})`;g.fillRect(x,y,1,1)}
+ if(face){g.fillStyle='rgb(205,196,185)';g.fillRect(3,9,10,6);g.fillStyle='#111';g.fillRect(4,11,2,2);g.fillRect(10,11,2,2);g.fillStyle='#f4f4f4';g.fillRect(2,5,4,3);g.fillRect(10,5,4,3);g.fillStyle='#222';g.fillRect(4,6,2,2);g.fillRect(10,6,2,2)}})}
+const DK=[58,44,38],LT=[150,146,140];
+const cb2=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);cowInner.add(m);return m};
+const bodyT=cowTex(DK,LT,4,false),legT=cowTex(DK,DK,0,false),headSide=cowTex(DK,LT,3,false),headFace=cowTex(DK,LT,2,true);
+cb2(.75,.65,1.15,L({map:bodyT}),0,1.08,0);
+[[-.25,.4],[.25,.4],[-.25,-.4],[.25,-.4]].forEach(([x,z])=>cb2(.25,.75,.25,L({map:legT}),x,.375,z));
+const hm=[headSide,headSide,headSide,headSide,headFace,headSide].map(t=>L({map:t}));
+cb2(.5,.5,.4,hm,0,1.42,.72);
+cb2(.1,.25,.1,L({color:0xbdb8b0}),.3,1.7,.7);cb2(.1,.25,.1,L({color:0xbdb8b0}),-.3,1.7,.7);
 scene.add(cow);
 const player=new THREE.Group();scene.add(player);
 const pb=(w,h,d,col,x,y,z,n=22)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L({map:noiseTex(col,n)}));m.position.set(x,y,z);player.add(m);return m};
-pb(.5,.75,.28,[70,72,84],0,1.1,0);pb(.5,.5,.5,[52,52,58],0,1.72,0);pb(.52,.12,.52,[255,205,60],0,2.04,0,8);
-[-.12,.12,-.12,.12].forEach((x,i)=>{});
-pb(.14,.14,.05,[240,240,240],.12,1.78,.26,0);pb(.14,.14,.05,[240,240,240],-.12,1.78,.26,0);
-pb(.25,.75,.25,[52,52,58],.38,1.1,0);pb(.25,.75,.25,[52,52,58],-.38,1.1,0);
-pb(.25,.72,.25,[40,42,60],.13,.36,0);pb(.25,.72,.25,[40,42,60],-.13,.36,0);
+pb(.5,.75,.28,[118,118,124],0,1.1,0,30);pb(.5,.5,.5,[128,128,134],0,1.72,0,30);
+pb(.52,.08,.52,[255,205,60],0,2.0,0,8);[-.2,0,.2].forEach(x=>pb(.1,.12,.1,[255,205,60],x,2.1,.2,8));[-.2,0,.2].forEach(x=>pb(.1,.12,.1,[255,205,60],x,2.1,-.2,8));
+pb(.12,.1,.05,[30,30,34],.12,1.76,.26,0);pb(.12,.1,.05,[30,30,34],-.12,1.76,.26,0);
+pb(.25,.75,.25,[100,100,106],.38,1.1,0,30);pb(.25,.75,.25,[100,100,106],-.38,1.1,0,30);
+pb(.25,.72,.25,[84,84,92],.13,.36,0,30);pb(.25,.72,.25,[84,84,92],-.13,.36,0,30);
 for(const c of [[.5,.52],[.62,.78]]){}
 
 // clouds/floaters + stars
@@ -82,14 +87,16 @@ for(let i=0;i<PN;i++){const col=[0xffd83a,0xff8a1f,0xff4b1f,0x555555,0xeeeeee][i
 // ---- timeline ----
 const S=[3,9.5,16,22.5], EXP=2.4, TOTAL=31.5;
 const R=[
- {n:1,H:6,asc:1.1,fall:.9,cs:1,rad:7,hOff:3,fov:55,big:'1 TNT',title:'ONE TNT',sub:'Let\'s start with <span class="y">ONE</span>.',res:'Barely a hop. <span class="y">6 blocks</span>.'},
+ {n:1,H:6,asc:1.1,fall:.9,cs:1,rad:5.5,hOff:1.2,fov:68,big:'1 TNT',title:'ONE TNT',sub:'Let\'s start with <span class="y">ONE</span>.',res:'Barely a hop. <span class="y">6 blocks</span>.'},
  {n:10,H:50,asc:1.8,fall:1.5,cs:1,rad:11,hOff:4,fov:55,big:'10 TNT',sub:'Now <span class="y">TEN</span>.',res:'<span class="y">50 blocks</span>. Getting somewhere.'},
  {n:100,H:420,asc:2.0,fall:1.8,cs:1.6,rad:22,hOff:7,fov:55,big:'100 TNT',sub:'<span class="y">ONE HUNDRED</span>.',res:'<span class="y">420 blocks</span>. That\'s a long fall.'},
  {n:1000,H:3400,asc:6.3,fall:0,cs:2.6,rad:36,hOff:12,fov:55,big:'1,000 TNT',sub:'<span class="r">ONE THOUSAND</span>.',res:'...goodbye, cow.'}
 ];
 const ease=(u)=>1-(1-u)*(1-u), cub=(u)=>1-Math.pow(1-u,3);
 const sstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
-const day=new THREE.Color(0x87c8f5),night=new THREE.Color(0x02030a);
+const day=new THREE.Color(0xa8cdf5),dayTop=new THREE.Color(0x4f86e0),night=new THREE.Color(0x02030a);
+const skyC=document.createElement('canvas');skyC.width=2;skyC.height=256;const skyG=skyC.getContext('2d');const skyT=new THREE.CanvasTexture(skyC);skyT.colorSpace=THREE.SRGBColorSpace;
+scene.fog=new THREE.Fog(0xa8cdf5,50,230);
 const $=id=>document.getElementById(id);
 function cowY(r,lt){const d=R[r];if(lt<EXP)return 0;const t=lt-EXP;if(t<d.asc){return d.H*(r===3?ease(t/d.asc):cub(t/d.asc))}
  if(d.fall&&t<d.asc+d.fall){const v=(t-d.asc)/d.fall;return d.H*(1-v*v)}if(d.fall)return 0;return d.H}
@@ -112,7 +119,8 @@ window.setT=function(t){
  cam.lookAt(0,cy+(lt<EXP?pd.h*0.25+1:0.8*sc),0);
  // ground and sky by altitude
  ground.visible=cy<700;
- const night_k=sstep(250,2400,cy);const sky=day.clone().lerp(night,night_k);scene.background=sky;
+ const night_k=sstep(250,2400,cy);const sky=day.clone().lerp(night,night_k),skyTop=dayTop.clone().lerp(night,night_k);
+ const gr=skyG.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+skyTop.getHexString());gr.addColorStop(.62,'#'+sky.getHexString());gr.addColorStop(1,'#'+sky.getHexString());skyG.fillStyle=gr;skyG.fillRect(0,0,2,256);skyT.needsUpdate=true;scene.background=skyT;scene.fog.color.copy(sky);
  stars.material.opacity=sstep(500,2200,cy);stars.position.copy(cam.position);
  floaters.children.forEach(m=>m.material.opacity=.85*(1-night_k*.7));
  // particles
@@ -120,7 +128,7 @@ window.setT=function(t){
   const sp3=Math.min(1,et/.25);const pos=new THREE.Vector3().copy(p.v).multiplyScalar(et*(1+r*.7)).add(new THREE.Vector3(0,top*0.5+0.5-4.9*et*et*0.5,0));p.m.position.copy(pos);p.m.scale.setScalar(p.s*(1+r*.6)*(1-Math.min(1,et/1.4)));p.m.rotation.set(et*3,et*2,0)});
  // overlays
  const Yv=Math.round(64+cy);
- $('hud').innerHTML=`<span style="color:#ffd83a">TNT used:</span> ${d.n.toLocaleString('en-US')}<br><span style="color:#55ffff">Cow altitude:</span> ${Yv.toLocaleString('en-US')}`;
+ $('hud').innerHTML=`<div style="width:58px;height:58px;background:#c33;border:4px solid #611;box-sizing:border-box"></div><div><span style="color:#55ffff">Cow altitude</span><br>${Yv.toLocaleString('en-US')}</div>`;
  $('lim').innerHTML=(r===3&&cy>256)?'Build limit exceeded':'';$('lim').style.opacity=(r===3&&cy>256)?(Math.floor(t*4)%2?1:.55):0;
  // captions
 let sub='';
