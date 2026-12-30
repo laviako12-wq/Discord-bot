@@ -96,3 +96,10 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 - `render14.cjs` skips frames that already exist, so an interrupted render can continue.
 - `audio/fx_long.py` makes the effects and a different tune for each part of the story.
 - Turn off font ligatures: in the pixel font "fi" looks like "A" ("find" reads as "And"). Write numbers as words, because 2, 5 and 8 look alike.
+
+## Rules for every new video
+- Every video has a cow in it as a main character.
+- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`). Next ones: desert, beach, cave, jungle, Nether, city, farm, island.
+- Never show the void or the edge of the world: the land goes on to the horizon (large terrain plus a mountain ring inside the fog). Check every camera direction, not only the main one.
+- Keep a circle of about 19 blocks around the set free of trees, so that the camera never ends up inside leaves.
+- Look at frames from every shot before the full render, and fix what looks bad first.
