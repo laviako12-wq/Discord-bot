@@ -90,3 +90,9 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 - Textures are procedurally generated 16x16 noise, not real Minecraft assets (do not copy the game's textures); the cow and TNT are simple boxes. Add a crowned player character.
 - No motion blur; add by blending 2-3 sub-frames per output frame for fast moves.
 - Video is 17 MB; keep `videos/` out of git unless the user asks.
+
+## Long videos (16:9, about 5 minutes)
+- `template/long.js` + `build14.py` build `scene14.html`: a shot list (`SHOTS`: start, end, function), 12 rigged cows (`CR[i].p({...})`), instanced block pools (`bx(kind,x,y,z,...)`), sets (pen with gate, house, hut, rocket, party floor), day cards and timed captions (`VO`).
+- `render14.cjs` skips frames that already exist, so an interrupted render can continue.
+- `audio/fx_long.py` makes the effects and a different tune for each part of the story.
+- Turn off font ligatures: in the pixel font "fi" looks like "A" ("find" reads as "And"). Write numbers as words, because 2, 5 and 8 look alike.
