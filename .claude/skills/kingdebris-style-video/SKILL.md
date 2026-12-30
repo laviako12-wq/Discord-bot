@@ -32,6 +32,10 @@ Studied from the titles and three frames each of: "What if the Nether Had ONE Ho
 - **Sets:** small contained set-ups (a bed on a lava pool, a hay bale with a cow on it) that get scaled up; flowers and grass, blue sky with pixel clouds.
 - **Frame:** the recordings were phone screen captures (UI overlays included); crop `in_h*0.83` from `in_h*0.065` to see only the video.
 
+## Texture notes (from the user's reference frames)
+
+His textures are muted and soft, not bright and high-contrast: grass averages about RGB (78,102,46) with low variance, cobblestone about (83,82,82) with dark crevices, shading is gentle. Use 32 px textures built from smooth blotch noise plus fine grain (see `paintS`, `grassTopF`, `cobbleF` in `template/scene3.html`), not 16 px per-pixel random colours. Keep sun intensity near 1.7 with a soft hemisphere light so colours do not blow out.
+
 ## Pipeline that works in this environment
 
 `template/scene3.html` is the current Minecraft-style scene (hand-painted textures, noise terrain with mountains/snow/ores/sand, oak/birch/spruce trees, plants, a small village, shadows, debris) and `template/shots4.cjs` renders four stills from it. `index.html`/`render.cjs` is the older full-video renderer. `template/` holds a working renderer. Everything is deterministic: `window.setT(t)` draws the frame for time `t`.
