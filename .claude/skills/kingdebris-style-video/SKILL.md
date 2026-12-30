@@ -5,6 +5,10 @@ description: Make a vertical (9:16) "What if…?" Minecraft-style science short 
 
 # KingDebris-style short
 
+## Workflow rule (from the user)
+
+Before creating any video, first send the user several still frames (different shots: wide, close, action, payoff) and wait. Only render the video after they say to change something or to go ahead. Send single frames or small sets with `SendUserFile`; never render a full video unprompted.
+
 ## What the style is (from the channel's Shorts)
 
 Studied from the titles and three frames each of: "What if the Nether Had ONE Hole in the Bottom?", "How Much Knockback Sends a Cow Around Minecraft?", "Could Every Mountain Fill Every Ocean?". Only stills were available (YouTube blocks video downloads from cloud IPs), so motion, pacing and audio below are inferred, not observed.
@@ -30,7 +34,7 @@ Studied from the titles and three frames each of: "What if the Nether Had ONE Ho
 
 ## Pipeline that works in this environment
 
-`template/` holds a working renderer. Everything is deterministic: `window.setT(t)` draws the frame for time `t`.
+`template/scene3.html` is the current Minecraft-style scene (hand-painted textures, noise terrain with mountains/snow/ores/sand, oak/birch/spruce trees, plants, a small village, shadows, debris) and `template/shots4.cjs` renders four stills from it. `index.html`/`render.cjs` is the older full-video renderer. `template/` holds a working renderer. Everything is deterministic: `window.setT(t)` draws the frame for time `t`.
 
 1. `npm i three` next to `template/index.html`, then `python3 -m http.server 8765` in that folder (ES modules need http, not file://).
 2. Edit the timeline block in `index.html` (the `S`, `EXP`, `R` constants and the caption strings) for the new idea.
