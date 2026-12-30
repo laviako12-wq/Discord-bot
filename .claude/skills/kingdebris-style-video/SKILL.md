@@ -136,3 +136,4 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - Setup, in a separate folder: `python3 -m venv env && env/bin/pip install kokoro-onnx soundfile`; `npm pack --ignore-scripts kokoro-q8-shards@1.0.0 kokoro-js@1.2.1`; unpack both; join `kokoro-q8.part0..5.bin` into `kokoro-q8.onnx` (check the sha256 in its README); copy `voices/*.bin` from kokoro-js into `voices/`. Don't commit the weights (92 MB).
 - Male voices: am_michael, am_puck, am_fenrir, am_eric, am_liam, am_echo. Write exclamation marks for energy.
 - The person chose **am_liam** (number 5) as the voice of the channel, speed about 1.12. Use it for new videos instead of ElevenLabs.
+- Shorts thumbnails (1080×1920): `thumbv.html` + `thumbv.cjs`, words in the top third, both faces large and uncovered.
