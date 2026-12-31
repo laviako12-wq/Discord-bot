@@ -172,3 +172,7 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 ## The voice (chosen by the person, replaces the earlier "voice 5" set-up)
 - The small q8 model sounded cheap. Use `audio/live.py` with the full fp32 weights (npm `kokoro-fp32a/b/c-shards`, joined in order into `kokoro-fp32.onnx`): `am_liam`, push 1.15, a little more pitch and speed on "!" lines, then the `studio` chain.
 - New script: `script.py` for times and captions, then `revoice.py name total` to speak it with this voice in the same length per phrase. Pause the render for the minute it takes: they fight over the processor.
+
+## Long 16:9 videos out of the shorts' worlds
+- `buildL.py world story cut out` takes the block world of a short, widens it to 1920x1080 and puts a chapter on top. One chapter = one world = one script (`c1`...`c6b`, "What If COWS Replaced HUMANS", 4:46). `cow8.js` has the shared props: cars, hats, signs (`sig`), crowds (`crowdG`), hearts, `cap()` for the time in the corner.
+- Never stop (SIGSTOP) a render for longer than about 25 s: the browser calls time out and the render dies. Finished frames are kept, so just start it again.
