@@ -8,4 +8,4 @@ const anv=(x,y,z,ry=0,k=1,rz=0)=>{bx('anv',x,y+.12*k,z,.75*k,.24*k,.75*k,ry,0,rz
 const subB=sgnMesh(sgnTx(['SUBSCRIBE'],'#c0241a','#ffffff',330,110,58),1.75,.6,.1);extras.push(subB);
 const headBox=(i,f)=>{const g=new THREE.Group(),h=cp_(i).hd,m=h.children.find(o=>o.isMesh);m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;f(g);g.position.set(m.position.x,m.position.y+b.max.y,m.position.z+(b.max.z+b.min.z)/2);h.add(g);g.visible=false;return g};
 const bxm=(g,c,x,y,z,a,b,d)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(a,b,d),L({color:c}));q.position.set(x,y,z);q.castShadow=true;g.add(q)};
-const oWrap=H=>s=>{const w=sWrap(s);return[w[0],w[1],(u,d,t)=>{H.forEach(g=>g.visible=false);w[2](u,d,t)}]};
+const oWrap=H=>s=>{const w=sWrap(s);return[w[0],w[1],(u,d,t)=>{armR.visible=armL.visible=true;H.forEach(g=>g.visible=false);w[2](u,d,t)}]};
