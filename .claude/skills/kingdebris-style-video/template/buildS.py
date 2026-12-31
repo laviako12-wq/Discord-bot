@@ -4,7 +4,7 @@ s=open('scene13.html').read()
 def rep(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
-T="iron_block red_concrete glowstone lime_wool magenta_wool light_blue_wool orange_wool bricks oak_door_top oak_door_bottom yellow_wool cactus_side cactus_top dead_bush sandstone sandstone_top cut_sandstone red_sand orange_terracotta netherrack nether_bricks obsidian nether_portal gold_block magma crimson_stem crimson_stem_top nether_wart_block ghast ghast_shooting deepslate deepslate_top sculk cobbled_deepslate deepslate_tiles white_wool red_wool sea_lantern warden warden_bioluminescent_layer red_terracotta terracotta yellow_terracotta white_terracotta brown_terracotta zombie gray_concrete light_gray_concrete white_concrete cyan_terracotta cherry_log cherry_log_top cherry_leaves pink_petals end_stone smooth_stone yellow_concrete stone_bricks wheat_stage7 jungle_log jungle_log_top jungle_leaves black_concrete creeper mycelium_top mycelium_side red_mushroom_block mushroom_stem brown_mushroom_block red_mushroom brown_mushroom light_blue_concrete wheat".split()
+T="iron_block red_concrete glowstone lime_wool magenta_wool light_blue_wool orange_wool bricks oak_door_top oak_door_bottom yellow_wool cactus_side cactus_top dead_bush sandstone sandstone_top cut_sandstone red_sand orange_terracotta netherrack nether_bricks obsidian nether_portal gold_block magma crimson_stem crimson_stem_top nether_wart_block ghast ghast_shooting deepslate deepslate_top sculk cobbled_deepslate deepslate_tiles white_wool red_wool sea_lantern warden warden_bioluminescent_layer red_terracotta terracotta yellow_terracotta white_terracotta brown_terracotta zombie gray_concrete light_gray_concrete white_concrete cyan_terracotta cherry_log cherry_log_top cherry_leaves pink_petals end_stone smooth_stone yellow_concrete stone_bricks wheat_stage7 jungle_log jungle_log_top jungle_leaves black_concrete creeper mycelium_top mycelium_side red_mushroom_block mushroom_stem brown_mushroom_block red_mushroom brown_mushroom light_blue_concrete wheat anvil".split()
 i=s.index("'cow','skin'");s=s[:i]+"".join("'%s',"%t for t in T)+s[i:]
 def hf(expr):
     global s
@@ -12,8 +12,8 @@ def hf(expr):
 rep("let top='grass';if(h<0)top='sand';else if(h>=20)top='snow';else if(h>=13||slope>=4)top=(hash(x*3,z*5)<.25?'gravel':'stone');","let top='sand';")
 rep("if(top==='grass'&&rr0>14.2&&rr0<16.4)top='path'","")
 rep("(top==='grass'||top==='sand'||top==='path')?3:0","99")
-rep("for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18","for(let i=0;i<%d;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18"%{'taxi':24,'island':40,'speed':30,'city':26,'moon':0,'long2':34,'legs2':30,'creep':26,'class':30}.get(which,0))
-if which not in('island','zombies','moon','long2','class'):rep("const t=h>7?'s':(hash(i,3)<.35?'b':'o');","const t='s';")
+rep("for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18","for(let i=0;i<%d;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18"%{'taxi':24,'island':40,'speed':30,'city':26,'moon':0,'long2':34,'legs2':30,'creep':26,'class':30,'kick':24,'anvil':26,'prank':28,'queen':30}.get(which,0))
+if which not in('island','zombies','moon','long2','class','prank','queen'):rep("const t=h>7?'s':(hash(i,3)<.35?'b':'o');","const t='s';")
 a=s.index("function spruce(x,z,b){");b=s.index("for(let i=0;i<2200;i++)")
 if which=='taxi':
     rep("const N=90;","const N=110;")
@@ -38,6 +38,34 @@ elif which=='speed':
     rep("tFern=V('fern',GT)","tFern=V('dead_bush')")
     rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(Math.abs(z)<2.6)continue}")
     rep("if(r<.55)PL.tall.push(p)","if(r<.78)continue;PL.fern.push(p);continue;if(r<.55)PL.tall.push(p)")
+elif which=='kick':
+    rep("const N=90;","const N=118;");rep("const dirtDepth=99;","const dirtDepth=1;")
+    hf("const hf=(x,z)=>{const r=Math.hypot(x,z);const k=sstep(24,80,r);return Math.max(0,Math.round((fbm(x*.035+5,z*.035+14)*92-12)*k*(z<0?1:.6)))};")
+    rep("let top='sand';","let top=(slope>=2&&hash(x*3,z*5)<.34)?'stone':'snow';")
+    rep("if(r0<7||(r0>10&&r0<20))continue;","if(r0<30||hash(i,31)>.3)continue;");rep("if(h<=0||h>15)continue;const dn","if(h<0||h>16)continue;const dn");rep("inst(six(tSnowSide,tSnow,tDirt),lists.snow)","inst(mk(tSnow),lists.snow)");rep("const dirtDepth=1;","const dirtDepth=0;")
+    rep("for(let i=0;i<5000;i++){const x","for(let i=0;i<0;i++){const x")
+elif which=='anvil':
+    rep("const N=90;","const N=96;");rep("const GT=[145,189,89]","const GT=[104,196,66]")
+    hf("const hf=(x,z)=>{const r=Math.hypot(x,z);const k=sstep(15,34,r);return Math.max(0,Math.round((fbm(x*.05+41,z*.05+8)*26-6+sstep(45,90,r)*12)*k))};")
+    rep("let top='sand';","let top='grass';")
+    rep("tSprLogSide=V('spruce_log'),tSprTop=V('spruce_log_top')","tSprLogSide=V('jungle_log'),tSprTop=V('jungle_log_top')");rep("tSprLeaf=V('spruce_leaves',SPRL)","tSprLeaf=V('jungle_leaves',[72,181,24])")
+    a=s.index("function spruce(x,z,b){");c0=s.index("for(let i=0;i<2200;i++)")
+    s=s[:a]+"function spruce(x,z,b){const th=6+Math.floor(hash(x,z+5)*8);for(let y=0;y<th;y++)TL.sprLog.push([x,b+y+.5,z]);for(let y=0;y<3;y++){const r=[2,3,1][y];for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.abs(dx)===r&&Math.abs(dz)===r)continue;TL.sprLeaf.push([x+dx,b+th-1+y+.5,z+dz])}}}\n"+s[c0:]
+    rep("if(r0<7||(r0>10&&r0<20))continue;","if(r0<13||(z>4&&r0<24)||hash(i,31)>.62)continue;");rep("if(h<=0||h>15)continue;const dn","if(h<0||h>30)continue;const dn")
+    rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(r0<3.4)continue}")
+elif which=='prank':
+    rep("const N=90;","const N=108;");rep("const GT=[145,189,89],OAKL=[119,171,47]","const GT=[186,176,84],OAKL=[226,112,34]");rep("BIRL=[128,167,85]","BIRL=[238,184,48]");rep("SPRL=[97,153,97]","SPRL=[190,62,34]")
+    hf("const hf=(x,z)=>{const r=Math.hypot(x,z);const k=sstep(22,46,r);return Math.max(0,Math.round(((fbm(x*.05+27,z*.05+12)-.36)*17+sstep(50,95,r)*16*fbm(x*.04+2,z*.04))*k))};")
+    rep("let top='sand';","let top='grass';")
+    rep("if(r0<7||(r0>10&&r0<20))continue;","if(r0<20)continue;");rep("if(h<=0||h>15)continue;const dn","if(h<0||h>24)continue;const dn")
+    rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(Math.abs(x)<13&&z>-17&&z<9)continue}")
+elif which=='queen':
+    rep("const N=90;","const N=112;")
+    hf("const hf=(x,z)=>{const r=Math.hypot(x*.9,z+6);const k=sstep(28,50,r);return Math.max(0,Math.round(((fbm(x*.05+37,z*.05+32)-.36)*17+sstep(50,100,r)*18*fbm(x*.04+5,z*.04))*k))};")
+    rep("let top='sand';","let top='grass';")
+    rep("if(r0<7||(r0>10&&r0<20))continue;","if(r0<30)continue;")
+    rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(Math.abs(x)<14&&z>-26&&z<13)continue}")
+    rep("// plants\n","{const A=[],B=[],R=[],F=[],D=[];const w=(x,y,z)=>A.push([x,y+.5,z]);for(let x=-12;x<=12;x++)for(let z=-12;z<=12;z++)F.push([x,-.47,z]);for(let x=-13;x<=13;x++){for(let y=0;y<7;y++)w(x,y,-13);if(x%2===0)w(x,7,-13)}for(const s of [-13,13])for(let z=-13;z<=3;z++){for(let y=0;y<5;y++)w(s,y,z);if(z%2===0)w(s,5,z)}const tw=(cx,cz,r,h,c)=>{for(let y=0;y<h;y++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))<r||(Math.abs(a)===r&&Math.abs(b)===r))continue;(y%5===3&&a===0?D:A).push([cx+a,y+.5,cz+b])}for(let k=0;k<=r+1;k++)for(let y=0;y<2;y++)for(let a=-(r+1-k);a<=r+1-k;a++)for(let b=-(r+1-k);b<=r+1-k;b++)if(Math.max(Math.abs(a),Math.abs(b))===r+1-k)c.push([cx+a,h+k*2+y+.5,cz+b])};tw(-13,-14,3,13,R);tw(13,-14,3,13,R);tw(-6,-21,3,18,B);tw(6,-21,3,18,B);for(let x=-5;x<=5;x++)for(let y=0;y<13;y++)((y%5===3&&Math.abs(x)%3===1)?D:A).push([x,y+.5,-19]);for(let x=-5;x<=5;x+=2)w(x,13,-19);inst(mk(V('stone_bricks')),A);inst(mk(V('red_wool')),R);inst(mk(V('light_blue_wool')),B);inst(mk(V('smooth_stone')),F,false);inst(mk(V('black_concrete')),D)}\n// plants\n")
 elif which=='creep':
     rep("const N=90;","const N=126;")
     hf("const hf=(x,z)=>{const r=Math.hypot(x,z);const k=sstep(58,88,r);const lake=sstep(0,1,1-Math.hypot(x-66,z+52)/30)*9+sstep(0,1,1-Math.hypot(x+74,z+30)/26)*9;return Math.round((fbm(x*.05+31,z*.05+4)*26-3)*k-lake)};")
@@ -119,7 +147,7 @@ else:
     rep("new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({map:tWater,transparent:true,opacity:.82})","new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({map:(()=>{const c=cvs(16,16);c.getContext('2d').drawImage(IMG.lava_still,0,0,16,16,0,0,16,16);return toTex(c,{rep:400})})()})")
 L=open('long.js').read()
 kit=L[L.index("// --- block pools"):L.index("// --- the shot list")]
-kit=kit.replace("snow:mk(tSnow),","snow:mk(tSnow),yel:mk(raw('yellow_wool')),cact:[mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_top')),mk(V('cactus_top')),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5})],sst:six(V('sandstone'),V('sandstone_top')),cut:mk(V('cut_sandstone')),ter:mk(V('orange_terracotta')),nbr:mk(V('nether_bricks')),gold:mk(V('gold_block')),goldB:new THREE.MeshBasicMaterial({color:0xffcc33}),mag:new THREE.MeshBasicMaterial({map:V('magma')}),obs:mk(V('obsidian')),leaf:lm(tLeaf),deep:six(V('deepslate'),V('deepslate_top')),tile:mk(V('deepslate_tiles')),cobd:mk(V('cobbled_deepslate')),scu:mk(V('sculk')),rtr:mk(V('red_terracotta')),rcon:mk(V('red_concrete')),wcon:mk(V('white_concrete')),bcon:mk(V('black_concrete')),ylc:mk(V('yellow_concrete')),rwl:mk(V('red_wool')),lbc:mk(V('light_blue_concrete')),stem:mk(V('mushroom_stem')),rsh:mk(V('red_mushroom_block')),bsh:mk(V('brown_mushroom_block')),jlog:six(V('jungle_log'),V('jungle_log_top')),jleaf:lm(V('jungle_leaves',[72,181,24])),sst2:mk(V('stone_bricks')),cloud:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92}),ytr:mk(V('yellow_terracotta')),wtr:mk(V('white_terracotta')),sea:new THREE.MeshBasicMaterial({map:V('sea_lantern'),color:0xc8ffff}),port:new THREE.MeshBasicMaterial({map:V('nether_portal'),transparent:true,opacity:.88}),")
+kit=kit.replace("snow:mk(tSnow),","snow:mk(tSnow),yel:mk(raw('yellow_wool')),cact:[mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_top')),mk(V('cactus_top')),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5})],sst:six(V('sandstone'),V('sandstone_top')),cut:mk(V('cut_sandstone')),ter:mk(V('orange_terracotta')),nbr:mk(V('nether_bricks')),gold:mk(V('gold_block')),goldB:new THREE.MeshBasicMaterial({color:0xffcc33}),mag:new THREE.MeshBasicMaterial({map:V('magma')}),obs:mk(V('obsidian')),leaf:lm(tLeaf),deep:six(V('deepslate'),V('deepslate_top')),tile:mk(V('deepslate_tiles')),cobd:mk(V('cobbled_deepslate')),scu:mk(V('sculk')),rtr:mk(V('red_terracotta')),rcon:mk(V('red_concrete')),wcon:mk(V('white_concrete')),bcon:mk(V('black_concrete')),ylc:mk(V('yellow_concrete')),anv:mk(V('anvil')),rwl:mk(V('red_wool')),lbc:mk(V('light_blue_concrete')),stem:mk(V('mushroom_stem')),rsh:mk(V('red_mushroom_block')),bsh:mk(V('brown_mushroom_block')),jlog:six(V('jungle_log'),V('jungle_log_top')),jleaf:lm(V('jungle_leaves',[72,181,24])),sst2:mk(V('stone_bricks')),cloud:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92}),ytr:mk(V('yellow_terracotta')),wtr:mk(V('white_terracotta')),sea:new THREE.MeshBasicMaterial({map:V('sea_lantern'),color:0xc8ffff}),port:new THREE.MeshBasicMaterial({map:V('nether_portal'),transparent:true,opacity:.88}),")
 assert 'goldB' in kit
-s=s.replace("window.__scene=scene;","{\n"+kit+open('engine.js').read()+(open('herd.js').read() if which in('city','moon') else '')+(open('../tts/%s_vo.js'%which[:-1]).read()+open('silly.js').read() if which in('long2','legs2') else '')+(open('../tts/%s_vo.js'%which).read()+(open('silly.js').read() if which=='class' else "const MG=await import('three/addons/utils/BufferGeometryUtils.js');\n") if which in('creep','class') else '')+open(which+'.js').read()+"\n}\nwindow.__scene=scene;",1)
+s=s.replace("window.__scene=scene;","{\n"+kit+open('engine.js').read()+(open('herd.js').read() if which in('city','moon') else '')+(open('../tts/%s_vo.js'%which[:-1]).read()+open('silly.js').read() if which in('long2','legs2') else '')+(open('../tts/%s_vo.js'%which).read()+(open('silly.js').read() if which=='class' else "const MG=await import('three/addons/utils/BufferGeometryUtils.js');\n") if which in('creep','class') else '')+(open('../tts/%s_vo.js'%which).read()+open('silly.js').read()+open('ouch.js').read() if which in('kick','anvil','prank','queen') else '')+open(which+'.js').read()+"\n}\nwindow.__scene=scene;",1)
 open('scene_%s.html'%which,'w').write(s)
