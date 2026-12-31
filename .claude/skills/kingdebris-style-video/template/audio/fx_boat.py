@@ -110,7 +110,7 @@ def ding(t,g=.16):add(t,bell(1047,.4,g));add(t+.07,bell(1568,.6,g))
 def plop(t,g=.6):add(t,thud(g*1.6,58,.3));add(t,splash(.5,g*1.4));boingS(t+.03,200,.35,.16)
 tune(0,2.3,144,[C,G],'goofy',1.1);tune(2.4,6.1,92,[F,C,G,C],'soft',1.7);tune(6.2,8.3,104,[C,F],'goofy');tune(8.4,10.3,84,[Am,E_],'sneak',1.4);tune(10.4,12.7,140,[C,G,Am,F],'build',1);tune(12.8,15.7,104,[Am,F],'goofy');tune(17,18.7,160,[Am,E_],'chase');tune(18.8,20.7,76,[Am,F],'soft',1.5);tune(20.8,22.9,120,[C,G],'build',1);tune(23,27.1,108,[C,G,F,G],'march',1.5);tune(27.2,29.3,104,[C,F],'goofy')
 u=T(31.2);M(1);add(0,nz(len(u),45)*.09*(1+.6*np.sin(2*np.pi*.22*u)));M(0)
-for k in (.12,.85,1.6):plop(k,.6);add(k-.25,moo(1.3,.3))
+for k in (.12,.85,1.6):plop(k,.6);add(max(0,k-.25),moo(1.3,.3))
 ding(3.0);slide(3.2,1200,300,.5,.1);plop(3.7,.7);add(4.6,moo(1.1,.4));ding(6.7);slide(7,1200,300,.5,.1);plop(7.5,.7);add(7.75,moo(1.3,.4));[add(8.5+k*.21,splash(.12,.25)) for k in range(9)];[pop(8.7+k*.4,.2) for k in range(4)]
 for k in range(8):ding(10.4+k*.18,.09);add(10.5+k*.18,thud(.5,70,.12))
 [add(10.8+k*.4,moo(.9+.13*k,.25)) for k in range(5)];[add(12.9+k*.1,tok(1500,.2)) for k in range(6)];ding(13.55);bad(14.65);slide(15.05,1500,300,.75,.13);plop(15.8,1);add(16.1,moo(.9,.5))
