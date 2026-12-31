@@ -12,8 +12,8 @@ def hf(expr):
 rep("let top='grass';if(h<0)top='sand';else if(h>=20)top='snow';else if(h>=13||slope>=4)top=(hash(x*3,z*5)<.25?'gravel':'stone');","let top='sand';")
 rep("if(top==='grass'&&rr0>14.2&&rr0<16.4)top='path'","")
 rep("(top==='grass'||top==='sand'||top==='path')?3:0","99")
-rep("for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18","for(let i=0;i<%d;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18"%{'taxi':24,'island':40,'speed':30,'city':26,'moon':0,'long2':34,'legs2':30,'creep':26,'class':30,'kick':24,'anvil':26,'prank':28,'queen':30}.get(which,0))
-if which not in('island','zombies','moon','long2','class','prank','queen'):rep("const t=h>7?'s':(hash(i,3)<.35?'b':'o');","const t='s';")
+rep("for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18","for(let i=0;i<%d;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(10+hash(i,1)*18"%{'taxi':24,'island':40,'speed':30,'city':26,'moon':0,'long2':34,'legs2':30,'creep':26,'class':30,'kick':24,'anvil':26,'prank':28,'queen':30,'train':30,'doctor':30}.get(which,0))
+if which not in('island','zombies','moon','long2','class','doctor','prank','queen'):rep("const t=h>7?'s':(hash(i,3)<.35?'b':'o');","const t='s';")
 a=s.index("function spruce(x,z,b){");b=s.index("for(let i=0;i<2200;i++)")
 if which=='taxi':
     rep("const N=90;","const N=110;")
@@ -38,6 +38,15 @@ elif which=='speed':
     rep("tFern=V('fern',GT)","tFern=V('dead_bush')")
     rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(Math.abs(z)<2.6)continue}")
     rep("if(r<.55)PL.tall.push(p)","if(r<.78)continue;PL.fern.push(p);continue;if(r<.55)PL.tall.push(p)")
+elif which=='train':
+    rep("const N=90;","const N=126;");rep("const GT=[145,189,89],OAKL=[119,171,47]","const GT=[201,186,92],OAKL=[168,178,62]");rep("SPRL=[97,153,97]","SPRL=[160,172,60]")
+    hf("const hf=(x,z)=>{const e=Math.abs(x)-11;const k=sstep(0,34,e);return Math.max(0,Math.round(((fbm(x*.045+13,z*.045+22)-.36)*18+sstep(30,90,e)*18*fbm(x*.04+6,z*.04+1))*k+sstep(88,124,-z)*20*fbm(x*.06,3)))};")
+    rep("let top='sand';","let top=(fbm(x*.08+9,z*.08)>.62&&Math.abs(x)>4)?'path':'grass';")
+    rep("tSprLogSide=V('spruce_log'),tSprTop=V('spruce_log_top')","tSprLogSide=V('oak_log'),tSprTop=V('oak_log_top')")
+    a=s.index("function spruce(x,z,b){");c0=s.index("for(let i=0;i<2200;i++)")
+    s=s[:a]+"function spruce(x,z,b){const th=5+Math.floor(hash(x,z+5)*3),dx=hash(x,z)<.5?1:-1;for(let y=0;y<th;y++)TL.sprLog.push([x+(y>2?dx*Math.min(2,y-2):0),b+y+.5,z]);const X=x+dx*2;for(let y=0;y<2;y++){const r=3-y;for(let p=-r;p<=r;p++)for(let q=-r;q<=r;q++){if(Math.abs(p)===r&&Math.abs(q)===r)continue;TL.sprLeaf.push([X+p,b+th+y+.5,z+q])}}}\n"+s[c0:]
+    rep("if(r0<7||(r0>10&&r0<20))continue;","if(Math.abs(x)<13||hash(i,31)>.3)continue;");rep("if(h<=0||h>15)continue;const dn","if(h<0||h>24)continue;const dn")
+    rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(Math.abs(x)<2.4)continue}")
 elif which=='kick':
     rep("const N=90;","const N=118;");rep("const dirtDepth=99;","const dirtDepth=1;")
     hf("const hf=(x,z)=>{const r=Math.hypot(x,z);const k=sstep(24,80,r);return Math.max(0,Math.round((fbm(x*.035+5,z*.035+14)*92-12)*k*(z<0?1:.6)))};")
@@ -80,7 +89,7 @@ elif which=='creep':
     rep("tTall=V('short_grass',GT),tFern=V('fern',GT)","tTall=V('red_mushroom'),tFern=V('brown_mushroom')")
     rep("if(r0<2.4||(r0>13.7&&r0<16.9))continue}","if(r0<4)continue}")
     rep("if(r<.55)PL.tall.push(p)","if(r<.86)continue;(r<.93?PL.tall:PL.fern).push(p);continue;if(r<.0)PL.tall.push(p)")
-elif which=='class':
+elif which in('class','doctor'):
     rep("const N=90;","const N=112;")
     hf("const hf=(x,z)=>{const r=Math.hypot(x,z);const k=sstep(20,46,r);return Math.max(0,Math.round(((fbm(x*.05+17,z*.05+22)-.36)*17+sstep(50,95,r)*16*fbm(x*.04+2,z*.04))*k))};")
     rep("let top='sand';","let top='grass';")
@@ -149,5 +158,5 @@ L=open('long.js').read()
 kit=L[L.index("// --- block pools"):L.index("// --- the shot list")]
 kit=kit.replace("snow:mk(tSnow),","snow:mk(tSnow),yel:mk(raw('yellow_wool')),cact:[mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_top')),mk(V('cactus_top')),mk(V('cactus_side'),{alphaTest:.5}),mk(V('cactus_side'),{alphaTest:.5})],sst:six(V('sandstone'),V('sandstone_top')),cut:mk(V('cut_sandstone')),ter:mk(V('orange_terracotta')),nbr:mk(V('nether_bricks')),gold:mk(V('gold_block')),goldB:new THREE.MeshBasicMaterial({color:0xffcc33}),mag:new THREE.MeshBasicMaterial({map:V('magma')}),obs:mk(V('obsidian')),leaf:lm(tLeaf),deep:six(V('deepslate'),V('deepslate_top')),tile:mk(V('deepslate_tiles')),cobd:mk(V('cobbled_deepslate')),scu:mk(V('sculk')),rtr:mk(V('red_terracotta')),rcon:mk(V('red_concrete')),wcon:mk(V('white_concrete')),bcon:mk(V('black_concrete')),ylc:mk(V('yellow_concrete')),anv:mk(V('anvil')),rwl:mk(V('red_wool')),lbc:mk(V('light_blue_concrete')),stem:mk(V('mushroom_stem')),rsh:mk(V('red_mushroom_block')),bsh:mk(V('brown_mushroom_block')),jlog:six(V('jungle_log'),V('jungle_log_top')),jleaf:lm(V('jungle_leaves',[72,181,24])),sst2:mk(V('stone_bricks')),cloud:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92}),ytr:mk(V('yellow_terracotta')),wtr:mk(V('white_terracotta')),sea:new THREE.MeshBasicMaterial({map:V('sea_lantern'),color:0xc8ffff}),port:new THREE.MeshBasicMaterial({map:V('nether_portal'),transparent:true,opacity:.88}),")
 assert 'goldB' in kit
-s=s.replace("window.__scene=scene;","{\n"+kit+open('engine.js').read()+(open('herd.js').read() if which in('city','moon') else '')+(open('../tts/%s_vo.js'%which[:-1]).read()+open('silly.js').read() if which in('long2','legs2') else '')+(open('../tts/%s_vo.js'%which).read()+(open('silly.js').read() if which=='class' else "const MG=await import('three/addons/utils/BufferGeometryUtils.js');\n") if which in('creep','class') else '')+(open('../tts/%s_vo.js'%which).read()+open('silly.js').read()+open('ouch.js').read() if which in('kick','anvil','prank','queen') else '')+open(which+'.js').read()+"\n}\nwindow.__scene=scene;",1)
+s=s.replace("window.__scene=scene;","{\n"+kit+open('engine.js').read()+(open('herd.js').read() if which in('city','moon') else '')+(open('../tts/%s_vo.js'%which[:-1]).read()+open('silly.js').read() if which in('long2','legs2') else '')+(open('../tts/%s_vo.js'%which).read()+(open('silly.js').read() if which=='class' else "const MG=await import('three/addons/utils/BufferGeometryUtils.js');\n") if which in('creep','class') else '')+(open('../tts/%s_vo.js'%which).read()+open('silly.js').read()+open('ouch.js').read() if which in('kick','anvil','prank','queen','train','doctor') else '')+(open('class.js').read().split('const NS_=')[0] if which=='doctor' else '')+open(which+'.js').read()+"\n}\nwindow.__scene=scene;",1)
 open('scene_%s.html'%which,'w').write(s)
