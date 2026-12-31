@@ -168,3 +168,7 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - The person asked for "the dumbest video you can". What works: change ONE thing about the cow's body and take it seriously (too long, wrong legs). `silly.js` has the parts: `vis()` hides head or legs, `longCow(path,length)` stretches her along any path (with a lump of food inside), `four()` gives legs of any length, `manCow()` stands on human legs.
 - `audio/script.py` reads `[[time,"text with *key* words"],...]`, speaks it with the channel voice, places it, and writes the captions in 2-3 words, in step with the voice (`VOX`).
 - "The cow bullies me" stories: `ouch.js` has the kick pose, the flight with a spin around the middle of the body (`PF`), anvils (`anv`) and things worn on a cow's head (`headBox`: crown, helmet, headband).
+
+## The voice (chosen by the person, replaces the earlier "voice 5" set-up)
+- The small q8 model sounded cheap. Use `audio/live.py` with the full fp32 weights (npm `kokoro-fp32a/b/c-shards`, joined in order into `kokoro-fp32.onnx`): `am_liam`, push 1.15, a little more pitch and speed on "!" lines, then the `studio` chain.
+- New script: `script.py` for times and captions, then `revoice.py name total` to speak it with this voice in the same length per phrase. Pause the render for the minute it takes: they fight over the processor.
