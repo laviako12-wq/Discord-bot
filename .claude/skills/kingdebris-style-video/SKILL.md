@@ -99,7 +99,7 @@ His textures are muted and soft, not bright and high-contrast: grass averages ab
 
 ## Rules for every new video
 - Every video has a cow in it as a main character.
-- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`), the desert (`taxi.js`) the Nether (`nether.js`), the ocean island (`island.js`) and the deep dark (`warden.js`, with a rigged Warden), the red canyon (`speed.js`, loops: `loop:true` skips the fades) and the village at night (`zombies.js`, crowd of 100 zombies as instanced parts), the big city (`city.js`), the cherry valley and the moon (`moon.js`). `herd.js` draws up to 9,000 cows with one merged mesh: `K(x,y,z,ry,rx,rz,k)`. Next ones: jungle, farm, beach, mushroom island, train, castle, the End.
+- Every video plays in a different place. Used so far: the green forest valley (all the first videos), the snowy mountains (`hide.js`, `build15.py`), the desert (`taxi.js`) the Nether (`nether.js`), the ocean island (`island.js`) and the deep dark (`warden.js`, with a rigged Warden), the red canyon (`speed.js`, loops: `loop:true` skips the fades) and the village at night (`zombies.js`, crowd of 100 zombies as instanced parts), the big city (`city.js`), the cherry valley and the moon (`moon.js`). `herd.js` draws up to 9,000 cows with one merged mesh: `K(x,y,z,ry,rx,rz,k)`. the farm (`long2.js`) and the beach (`legs2.js`). Next ones: jungle, mushroom island, train, castle, school, the End.
 - Never show the void or the edge of the world: the land goes on to the horizon (large terrain plus a mountain ring inside the fog). Check every camera direction, not only the main one.
 - Keep a circle of about 19 blocks around the set free of trees, so that the camera never ends up inside leaves.
 - Look at frames from every shot before the full render, and fix what looks bad first.
@@ -163,3 +163,7 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - Cow taxi (42 s): 1.1K views after 13 h, 22 likes, 5 comments, 53.8% kept watching, 21 s average = 50% of the video.
 - Cow in the Nether (36 s): 26 views in the first 53 minutes, then 1K after 11 h, 17 likes, 53.2% kept watching, 21 s average = 58% of the video.
 - So: never judge a short in its first hours. Views come in waves with flat parts of about 40 minutes between them. Both openings lost almost half of the people, so a stronger first second is the thing to improve; compare with the videos that start in the action (from 3 January).
+
+## Really silly videos
+- The person asked for "the dumbest video you can". What works: change ONE thing about the cow's body and take it seriously (too long, wrong legs). `silly.js` has the parts: `vis()` hides head or legs, `longCow(path,length)` stretches her along any path (with a lump of food inside), `four()` gives legs of any length, `manCow()` stands on human legs.
+- `audio/script.py` reads `[[time,"text with *key* words"],...]`, speaks it with the channel voice, places it, and writes the captions in 2-3 words, in step with the voice (`VOX`).
