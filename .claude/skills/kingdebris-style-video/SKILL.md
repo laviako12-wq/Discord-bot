@@ -158,3 +158,8 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - "Subscribe" is not said at all: it is only a wooden sign in the background of the last scene.
 - Mix of huge views (from above) and small funny close-ups of single characters.
 - Use the methods, never the story: our videos have their own ideas, with cows.
+
+## Numbers after the first night (31 December 2026)
+- Cow taxi (42 s): 1.1K views after 13 h, 22 likes, 5 comments, 53.8% kept watching, 21 s average = 50% of the video.
+- Cow in the Nether (36 s): 26 views in the first 53 minutes, then 1K after 11 h, 17 likes, 53.2% kept watching, 21 s average = 58% of the video.
+- So: never judge a short in its first hours. Views come in waves with flat parts of about 40 minutes between them. Both openings lost almost half of the people, so a stronger first second is the thing to improve; compare with the videos that start in the action (from 3 January).
