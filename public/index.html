@@ -511,7 +511,7 @@ function renderBots(){
   const g=el('div',{class:'grid'});
   for(const b of myBots){ const on=Object.values(b.modules||{}).filter(m=>m&&m.on).length;
     g.append(el('div',{class:'card'},el('div',{class:'left'},el('span',{class:'ic',style:'width:48px;height:48px;border-radius:50%;background:'+b.color+';color:#fff;font-weight:700;font-size:20px'},(b.name[0]||'B').toUpperCase()),
-      el('div',null,el('strong',{style:'font-size:18px'},b.name),el('div',{class:'muted'},on+' systems on · '+(b.slash?'slash commands':'prefix '+b.prefix)))),
+      el('div',null,el('strong',{style:'font-size:18px'},b.name),el('div',{class:'muted'},on+' systems on · '+(b.slash?'slash commands':'prefix '+b.prefix)))),botStatusChip(b),
       el('div',{class:'left'},el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'builder',bot:b.id,mod:'overview'})},'Open builder'),
         el('button',{type:'button',class:'btn btn-danger btn-small',onclick:async()=>{ if(!await modal('Delete '+b.name+'?','All its settings are removed. This can\'t be undone.','Delete',true)) return; try{ await db.doc('data/users/'+myId+'/lists/bots/'+b.id).delete(); myBots=myBots.filter(x=>x.id!==b.id); render(); toast('Bot deleted.'); }catch(e){ toast('Could not delete.'); } }},'Delete')))); }
   if(myBots.length<maxBots()){ const f=el('form',{class:'card',style:'border-style:dashed'}); const n=el('input',{id:'bn',maxlength:'24',placeholder:'e.g. Blocky'});
@@ -534,7 +534,7 @@ function renderBuilder(){
   const b=myBots.find(x=>x.id===view.bot); if(!b) return go({page:'bots'});
   const L=myLevel();
   app.append(el('div',{class:'row',style:'margin:14px 0 16px'},el('div',{class:'left'},el('button',{type:'button',class:'btn btn-ghost',onclick:()=>go({page:'bots'})},'← My bots'),
-    el('span',{class:'ic',style:'width:44px;height:44px;border-radius:50%;background:'+b.color+';color:#fff;font-weight:700;font-size:18px'},(b.name[0]||'B').toUpperCase()),el('h1',{style:'margin:0;font-size:30px'},b.name)),
+    el('span',{class:'ic',style:'width:44px;height:44px;border-radius:50%;background:'+b.color+';color:#fff;font-weight:700;font-size:18px'},(b.name[0]||'B').toUpperCase()),el('h1',{style:'margin:0;font-size:30px'},b.name),botStatusChip(b)),
     el('span',{class:'badge'},'Level '+L+' · '+MODULES.filter(m=>m.lvl<=L).length+'/'+MODULES.length+' systems unlocked')));
   const side=el('div',{class:'side'});
   const item=(id,ic,name,extra,locked)=>el('button',{type:'button',class:'mod'+(locked?' locked':''),'aria-current':String(view.mod===id),onclick:()=>{ go({mod:id}); if(window.innerWidth<700){ const mn=document.querySelector('.builder .main'); if(mn) mn.scrollIntoView({block:'start'}); } }},el('span',{class:'ic'},ic),el('span',{style:'flex:1;font-weight:600'},name),extra);
@@ -578,6 +578,23 @@ function botSettings(b){ const f=el('form',{class:'card'});
     blur(); if(await saveBots([{...b,name:nm.slice(0,24),prefix:px.slice(0,3),slash:style.value==='slash',color,status:isPremium(myId)?s.value.trim().slice(0,60):b.status}])){ await reward(10,0,'save','Saved'); render(); } });
   const box=el('div',{style:'display:flex;flex-direction:column;gap:16px'}); box.append(f, el('div',{class:'card'},el('strong',null,'Preview'),dcPreview(b,[{text:(b.slash?'/':b.prefix)+'hello'},{bot:true,text:'Hi @Steve! 👋'}]))); return box; }
 
+
+/* Bot status chip with a refresh button. If the bot has a problem, refresh tries to start it again. */
+const BOT_DOT={online:'#3BD16F',starting:'#FAA61A',error:'#FF6B6B',off:'#A3A8C3'}, BOT_LABEL={online:'Online',starting:'Starting…',error:'Problem',off:'Off'};
+function botStatusChip(b){
+  const dot=el('span',{'aria-hidden':'true',style:'width:10px;height:10px;border-radius:50%;background:#A3A8C3;flex:none'}), label=el('span',{style:'font-size:13px;font-weight:600'},'…');
+  const btn=el('button',{type:'button',class:'btn btn-ghost btn-small','aria-label':'Refresh '+b.name+' status',title:'Refresh'},'🔄');
+  const wrap=el('span',{class:'left',style:'gap:8px;flex-wrap:nowrap'},el('span',{class:'badge',style:'gap:6px;min-height:36px',role:'status'},dot,label),btn);
+  const show=s=>{ dot.style.background=BOT_DOT[s.status]||'#A3A8C3'; label.textContent=(BOT_LABEL[s.status]||s.status)+(s.status==='online'&&s.servers?' · '+s.servers+(s.servers===1?' server':' servers'):''); wrap.title=s.error||''; };
+  const load=async()=>{ try{ const s=await BF.api('GET','/api/bots/'+b.id+'/status'); show(s); return s; }catch(e){ label.textContent='Unknown'; return null; } };
+  btn.addEventListener('click',async()=>{ btn.disabled=true; label.textContent='Checking…';
+    let s=await load();
+    if(s&&s.status==='error'&&s.hasToken){ label.textContent='Restarting…'; try{ await BF.api('POST','/api/bots/'+b.id+'/start'); }catch(e){ toast(e.message); }
+      for(let i=0;i<8;i++){ await new Promise(r=>setTimeout(r,2000)); s=await load(); if(!s||s.status!=='starting') break; }
+      toast(s&&s.status==='online'?'✅ '+b.name+' is back online!':'Still a problem: '+((s&&s.error)||'try again in a minute.')); }
+    else if(s) toast(s.status==='online'?'✅ '+b.name+' is online.':s.status==='off'?(s.hasToken?b.name+' is stopped. Press Start in Connect to Discord.':'Connect '+b.name+' to Discord first.'):b.name+': '+(BOT_LABEL[s.status]||s.status));
+    btn.disabled=false; if(view.page==='builder'&&view.mod==='connect') render(); });
+  load(); return wrap; }
 function connectPanel(b){
   const box=el('div',{style:'display:flex;flex-direction:column;gap:16px'});
   const stat=el('div',{class:'card'},el('span',{class:'muted'},'Checking your bot…'));
