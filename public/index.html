@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotForge – Build your own Discord bot</title>
+<meta name="description" content="Build your own Discord bot with no code. Level up to unlock 100+ systems, earn coins and get Premium.">
+<meta property="og:title" content="BotForge – Build your own Discord bot">
+<meta property="og:description" content="No code. Level up to unlock 100+ systems, earn coins and get Premium.">
+<meta property="og:image" content="/thumb.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🤖%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0E0F17;--panel:#171925;--panel2:#1F2233;--line:#2B2F45;--text:#F1F2F8;--muted:#A3A8C3;--main:#5865F2;--main2:#7983F5;--gold:#FFC53D;--green:#3BD16F;--danger:#FF6B6B}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 10% -10%,rgba(88,101,242,.28),transparent),radial-gradient(600px 300px at 95% 0%,rgba(59,209,111,.10),transparent)}
+h1,h2,h3,.brand{font-family:'Space Grotesk',sans-serif;letter-spacing:-.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--main2)}
+.wrap{position:relative;max-width:1120px;margin:0 auto;padding:0 18px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;background:none;border:none;cursor:pointer;padding:0}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#5865F2,#8B5CF6);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(88,101,242,.45)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:none;border-radius:11px;padding:11px 18px;font-weight:600;cursor:pointer;min-height:44px;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-main{background:var(--main);color:#fff}.btn-main:hover{background:#4752C4}
+.btn-ghost{background:var(--panel2);border:1px solid var(--line)}.btn-ghost:hover{background:#282C42}
+.btn-gold{background:var(--gold);color:#1A1500}
+.btn-green{background:var(--green);color:#06210F}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid #5A2A3A}
+.btn-small{padding:7px 12px;min-height:36px;font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.muted{color:var(--muted);font-size:14px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+input,textarea,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#0F1019}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--main);outline-offset:1px;border-color:var(--main)}
+textarea{resize:vertical;min-height:80px}
+.field{margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.left{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.notice{background:#1C1F33;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px;color:#D5D8F5}
+.warn{background:#3A1E16;border-color:#6A3522;color:#FFD0C0}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--panel2);border:1px solid var(--line)}
+.b-prem{background:linear-gradient(90deg,#FFC53D,#FF8A3D);color:#1A1100;border:none}
+.b-creator{background:#3A1540;color:#FF9CF0;border-color:#6A2A74}
+.b-owner{background:#4A3600;color:#FFD877;border-color:#6A5010}
+.xpbar{height:12px;border-radius:999px;background:#0F1019;border:1px solid var(--line);overflow:hidden}
+.xpbar>span{display:block;height:100%;background:linear-gradient(90deg,#5865F2,#3BD16F);border-radius:999px}
+.hero{padding:34px 0 22px}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;margin:0 0 12px}
+.grad{background:linear-gradient(90deg,#7983F5,#3BD16F,#FFC53D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:'Space Grotesk',sans-serif;font-size:26px}
+.mod{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:48px}
+.mod[aria-current="true"]{border-color:var(--main);background:#232845}
+.mod.locked{opacity:.55}
+.ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;background:#0F1019}
+.switch{position:relative;width:46px;height:26px;border-radius:999px;background:#3A3F5A;border:none;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked="true"]{background:var(--green)}.switch[aria-checked="true"]::after{left:23px}
+.dc{background:#313338;border-radius:12px;padding:14px;font-size:15px;color:#DBDEE1}
+.dc .msg{display:flex;gap:12px}
+.dc .bav{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+.dc .nm{font-weight:600;color:#fff}
+.dc .tag{background:#5865F2;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:2px}
+.dc .embed{margin-top:6px;background:#2B2D31;border-left:4px solid #5865F2;border-radius:4px;padding:10px 12px}
+.dc .foot{font-size:12px;color:#949BA4;margin-top:6px}
+.builder{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.builder .side{flex:1 1 260px;max-width:340px;display:flex;flex-direction:column;gap:8px}
+.builder .main{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.quest{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.quest.done{opacity:.6}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tablebox{overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:500;min-height:40px}
+.tab[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:#fff}
+.code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em;background:#0F1019;border:1px dashed var(--line);padding:5px 10px;border-radius:8px}
+.linkbtn{background:none;border:none;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:left}.linkbtn:hover{text-decoration:underline}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){.nav{width:100%;gap:6px}.nav .btn{min-height:40px;padding:8px 12px;font-size:14px}.nav .badge{min-height:40px!important}.modlist{max-height:42vh!important}.hero{padding:22px 0 14px}}
+@media (prefers-reduced-motion: reduce){.btn,.switch::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<button class="brand" id="home" type="button" aria-label="BotForge home">
+<span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4M9 14h.01M15 14h.01M2 13v3M22 13v3"></path></svg></span>BotForge
+</button>
+<nav class="nav" id="nav"></nav>
+</header>
+<main id="app" style="padding-bottom:70px"><p class="muted">Loading…</p></main>
+</div>
+
+<script>
+/* Connects the page to the BotForge server */
+(function(){
+  const api=async(method,url,body)=>{ const r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+    let j={}; try{ j=await r.json(); }catch(e){} if(!r.ok) throw new Error(j.error||'Something went wrong. Try again.'); return j; };
+  const subs=new Set(); let timer=null;
+  async function loop(){ await Promise.all([...subs].map(f=>f())); timer=setTimeout(loop,document.hidden?30000:6000); }
+  const kick=()=>{ clearTimeout(timer); timer=setTimeout(loop,50); };
+  const snapOf=docs=>({docs:docs.map(d=>({id:d.id,data:()=>d.data})),metadata:{fromCache:false}});
+  const enc=encodeURIComponent;
+  const db={
+    collection:p=>({onSnapshot:(cb,err)=>{ let last=null; const f=async()=>{ try{ const j=await api('GET','/api/col?path='+enc(p)); const t=JSON.stringify(j.docs); if(t!==last){ last=t; cb(snapOf(j.docs)); } }catch(e){ if(last===null&&err) err(e); } }; subs.add(f); f(); return ()=>subs.delete(f); }}),
+    doc:p=>({
+      set:async v=>{ await api('PUT','/api/doc?path='+enc(p),v); kick(); },
+      delete:async()=>{ await api('DELETE','/api/doc?path='+enc(p)); kick(); },
+      onSnapshot:(cb,err)=>{ let last=null; const f=async()=>{ try{ const j=await api('GET','/api/doc?path='+enc(p)); const t=JSON.stringify(j); if(t!==last){ last=t; cb({exists:!!j.exists,data:()=>j.data}); } }catch(e){ if(last===null&&err) err(e); } }; subs.add(f); f(); return ()=>subs.delete(f); }
+    })
+  };
+  const mePromise=api('GET','/api/me').catch(()=>({id:null}));
+  const user={id:async()=>(await mePromise).id||null,isOwner:async()=>!!(await mePromise).owner};
+  window.BF={api,me:()=>mePromise};
+  window.claude={use:async n=>n==='db'?db:n==='user'?user:null};
+  timer=setTimeout(loop,6000);
+})();
+</script>
+<script>
+/* ================= Game rules ================= */
+/* ===== 100 systems. Higher level = stronger systems. ===== */
+const M=(id,name,ic,lvl,cat,desc,fields,cmds,prev,src)=>({id,name,ic,lvl,cat,desc,fields:fields||[],cmds:cmds||[],prev:prev||null,src:src||''});
+const T='textarea', N='number';
+const MODULES=[
+/* ---- Level 1: the basics ---- */
+M('commands','Custom commands','💬',1,'Basics','Make your own commands like !hello or !rules.'),
+M('welcome','Welcome messages','👋',1,'Community','Greet new members with a custom message.',[['channel','Channel','welcome'],['message','Message','Welcome {user} to {server}! You are member #{count}.',T]],[],['','#{channel}\n{message}',1]),
+M('moderation','Moderation','🛡',1,'Moderation','Kick, ban, mute and clear messages.',[['logChannel','Mod log channel','mod-log'],['muteRole','Mute role','Muted']],['ban','kick','mute','unmute','clear'],['{p}ban @Griefer spamming','🔨 @Griefer was banned.\nReason: spamming\nLogged in #{logChannel}',1]),
+M('ping','Ping','🏓',1,'Basics','Check if your bot is awake.',[],['ping'],['{p}ping','🏓 Pong! 42ms']),
+M('help','Help menu','❓',1,'Basics','A list of all your bot\'s commands.',[['title','Menu title','Help menu']],['help'],['{p}help','📖 {title}\nType a command to use it!',1]),
+/* ---- Level 2 ---- */
+M('autorole','Auto roles','🏷',2,'Community','Give new members a role automatically.',[['role','Role','Member']],[],['','✅ Gave @Steve the {role} role']),
+M('polls','Polls','📊',2,'Community','Let your server vote on anything.',[],['poll'],['{p}poll "Best game?" Minecraft | Roblox','📊 Best game?\n1️⃣ Minecraft\n2️⃣ Roblox',1]),
+M('goodbye','Goodbye messages','🚪',2,'Community','Say bye when someone leaves.',[['channel','Channel','general'],['message','Message','{user} left the server. Bye! 👋',T]],[],['','{message}']),
+M('rules','Rules','📜',2,'Basics','Post your server rules with one command.',[['rules','Rules (one per line)','1. Be nice\n2. No spam\n3. Have fun',T]],['rules'],['{p}rules','📜 Server rules\n{rules}',1]),
+/* ---- Level 3 ---- */
+M('leveling','Leveling','⭐',3,'Leveling','Members earn XP for chatting and level up.',[['announce','Level-up message','GG {user}, you reached level {level}!',T],['xpPerMsg','XP per message','15',N]],['rank'],['lol that was epic','{announce}']),
+M('embed','Embed builder','🧱',3,'Utility','Send nice boxed messages with a title and color.',[['title','Default title','Announcement']],['embed'],['{p}embed New event tonight!','📣 {title}\nNew event tonight!',1]),
+M('userinfo','User info','🪪',3,'Utility','See when someone joined and their roles.',[],['userinfo'],['{p}userinfo @Steve','🪪 Steve\nJoined: 3 months ago\nRoles: Member, Gamer',1]),
+/* ---- Level 4 ---- */
+M('economy','Economy','🪙',4,'Economy','Your own server currency with daily rewards.',[['currency','Currency name','coins'],['daily','Daily reward','100',N]],['daily','balance','pay'],['{p}daily','💰 You got {daily} {currency}!\nCome back tomorrow for more.',1]),
+M('serverinfo','Server info','🏠',4,'Utility','Show member count, boosts and more.',[],['serverinfo'],['{p}serverinfo','🏠 Block Party\nMembers: 128 · Boosts: 3',1]),
+M('reminders','Reminders','⏰',4,'Utility','Members set reminders for later.',[['max','Max reminders per person','5',N]],['remind'],['{p}remind 10m check the oven','⏰ Okay! I\'ll remind you in 10 minutes.']),
+/* ---- Level 5 ---- */
+M('reactionroles','Reaction roles','😀',5,'Community','Members pick roles by clicking reactions.',[['roles','Roles (emoji name, one per line)','🎮 Gamer\n🎨 Artist',T]],[],['','Pick your roles!\n{roles}',1]),
+M('avatar','Avatar','🖼',5,'Fun','Show anyone\'s profile picture big.',[],['avatar'],['{p}avatar @Steve','🖼 Here is Steve\'s avatar!']),
+M('announce','Announcements','📣',5,'Utility','Staff post announcements with a ping.',[['channel','Announcement channel','announcements'],['ping','Ping','@everyone']],['announce'],['{p}announce Server update!','📣 {ping} Server update!',1]),
+M('suggestions','Suggestions','💡',5,'Community','Members suggest ideas and vote on them.',[['channel','Suggestions channel','suggestions']],['suggest'],['{p}suggest Add a music channel','💡 New suggestion in #{channel}\nAdd a music channel\n👍 0 · 👎 0',1]),
+/* ---- Level 6 ---- */
+M('tickets','Tickets','🎫',6,'Support','Private support tickets with a button, claim, close and saved transcripts.',[['category','Ticket category','Tickets'],['message','Message in a new ticket','Thanks for opening a ticket! Staff will help you soon.',T],['staffRole','Staff role','Staff'],['logChannel','Transcript channel','ticket-logs']],['ticket','close','ticketpanel'],['{p}ticket','🎫 Ticket #0012 opened\n{message}',1]),
+M('warnings','Warnings','⚠️',6,'Moderation','Warn members and punish after too many.',[['limit','Warnings before mute','3',N]],['warn','warnings','clearwarns'],['{p}warn @Alex rude','⚠️ @Alex was warned (2/{limit}).',1]),
+M('slowmode','Slowmode','🐢',6,'Moderation','Slow down busy channels.',[['seconds','Default seconds','5',N]],['slowmode'],['{p}slowmode','🐢 Slowmode set to {seconds} seconds.']),
+/* ---- Level 7 ---- */
+M('logging','Logging','📒',7,'Moderation','Log joins, leaves, edits and deletes.',[['channel','Log channel','logs']],[],['','📒 #{channel}\n@Steve joined the server\n@Alex edited a message',1]),
+M('dice','Dice & coinflip','🎲',7,'Fun','Roll dice and flip coins.',[['sides','Dice sides','6',N]],['roll','coinflip'],['{p}roll','🎲 You rolled a 4 (1–{sides})']),
+M('eightball','Magic 8-ball','🎱',7,'Fun','Ask a question, get an answer.',[],['8ball'],['{p}8ball will I win?','🎱 Signs point to yes.']),
+/* ---- Level 8 ---- */
+M('giveaways','Giveaways','🎁',8,'Events','Run giveaways with a timer and winners.',[['emoji','Enter emoji','🎉']],['giveaway','reroll'],['{p}giveaway 1h 1 Nitro','🎁 GIVEAWAY: Nitro\nReact with {emoji} to enter!\nEnds in 1 hour · 1 winner',1]),
+M('starboard','Starboard','🌟',8,'Community','Best messages get saved to a star channel.',[['stars','Stars needed','3',N],['channel','Channel','starboard']],[],['','🌟 {stars} · #{channel}\n"that was the funniest thing ever"',1]),
+M('afk','AFK','💤',8,'Utility','Tell people you\'re away.',[],['afk'],['{p}afk eating dinner','💤 Steve is AFK: eating dinner']),
+/* ---- Level 9 ---- */
+M('antiraid','Anti-raid','🚨',9,'Security','Stop raids and fake accounts.',[['joinLimit','Lock if this many join in 10s','10',N],['minAgeDays','Kick accounts younger than (days)','3',N]],[],['','🚨 Raid detected! {joinLimit} joins in 10s.\nServer locked. New accounts under {minAgeDays} days were kicked.',1]),
+M('antispam','Anti-spam','🧹',9,'Security','Stop people from spamming messages.',[['max','Max messages in 5 seconds','5',N]],[],['aaaa aaaa aaaa','🧹 @Spammer was muted for spamming.']),
+M('antilink','Anti-link','🔗',9,'Security','Block links and invite spam.',[['allow','Allowed sites','youtube.com, roblox.com']],[],['join my server discord.gg/xyz','🔗 Links aren\'t allowed here. (Allowed: {allow})']),
+/* ---- Level 10 ---- */
+M('games','Mini games','🎮',10,'Fun','Trivia, rock-paper-scissors and more.',[],['trivia','rps','guess'],['{p}rps rock','I picked ✂️ scissors. You win! 🎉']),
+M('counting','Counting channel','🔢',10,'Fun','Count together. Mess up and start over!',[['channel','Channel','counting']],[],['42','✅ 42 · next is 43']),
+M('wordchain','Word chain','🔤',10,'Fun','Each word starts with the last letter.',[['channel','Channel','word-chain']],[],['elephant','✅ Next word starts with "t"']),
+/* ---- Level 11 ---- */
+M('birthdays','Birthdays','🎂',11,'Community','Celebrate members on their birthday.',[['message','Birthday message','Happy birthday {user}! 🎂',T]],['birthday'],['','{message}',1]),
+M('tempvoice','Temp voice channels','🔊',11,'Utility','Join a channel to make your own voice room.',[['name','Room name','{user}\'s room']],[],['','🔊 Created voice room: Steve\'s room']),
+M('counter','Member counter','📈',11,'Utility','A channel name that shows your member count.',[['format','Format','Members: {count}']],[],['','📈 Channel renamed to "Members: 128"']),
+/* ---- Level 12 ---- */
+M('shop','Server shop','🛒',12,'Economy','Sell roles and items for your currency.',[['item','First item','VIP role'],['price','Price','5000',N]],['shop','buy'],['{p}shop','🛒 Shop\n{item} · {price}',1]),
+M('streaks','Daily streaks','🔥',12,'Economy','Bigger daily rewards for coming back.',[['bonus','Bonus per day','10',N]],['streak'],['{p}daily','🔥 7 day streak! +{bonus}×7 bonus']),
+M('work','Work','💼',12,'Economy','Members work jobs for currency.',[['pay','Pay per shift','50',N]],['work'],['{p}work','💼 You worked as a builder and earned {pay}!']),
+/* ---- Level 13 ---- */
+M('levelroles','Level roles','🏅',13,'Leveling','Give roles when members reach levels.',[['level','Level','10',N],['role','Role','Active']],[],['','🏅 @Steve reached level {level} and got {role}!']),
+M('leaderboard','Server leaderboard','🏆',13,'Leveling','Top chatters and richest members.',[],['top'],['{p}top','🏆 Top chatters\n1. Steve · Lv 24\n2. Alex · Lv 19',1]),
+M('xpboost','XP boost events','⚡',13,'Leveling','Double XP weekends for your server.',[['mult','Multiplier','2',N]],['xpboost'],['{p}xpboost 24h','⚡ {mult}× XP is on for 24 hours!']),
+/* ---- Level 14 ---- */
+M('verify','Verification','✅',14,'Security','New members press a button to get in.',[['role','Verified role','Verified']],[],['','✅ Press the button to verify and get {role}.',1]),
+M('antialt','Anti-alt','🕵',14,'Security','Catch brand-new alt accounts.',[['days','Min account age (days)','7',N]],[],['','🕵 New account (2 days old) blocked. Needs {days} days.']),
+M('nickfilter','Nickname filter','🔠',14,'Moderation','Fix rude or unreadable nicknames.',[['replace','Replace with','Nice Person']],[],['','🔠 Nickname changed to "{replace}"']),
+/* ---- Level 15 ---- */
+M('ai','Smart replies','✨',15,'Utility','Auto-answers for common questions (FAQ).',[['faq','Question: answer (one per line)','rules: Read #rules first!',T]],[],['what are the rules?','Read #rules first!']),
+M('autoresponder','Auto responder','🤖',15,'Utility','Reply when someone says a word.',[['trigger','Trigger word','gg'],['reply','Reply','GG! 🎉']],[],['{trigger}','{reply}']),
+M('translate','Translator','🌍',15,'Utility','Translate messages into other languages.',[['lang','Default language','English']],['translate'],['{p}translate שלום','🌍 ({lang}) Hello']),
+/* ---- Level 16 ---- */
+M('transcripts','Ticket transcripts','🧾',16,'Support','Save a copy of every closed ticket.',[['channel','Save to','ticket-logs']],[],['','🧾 Transcript of ticket #0012 saved to #{channel}']),
+M('modmail','Modmail','📬',16,'Support','Members DM the bot to talk to staff.',[['channel','Staff channel','modmail']],[],['(DM) I need help','📬 Message sent to staff. They\'ll answer soon!']),
+M('applications','Staff applications','📝',16,'Support','Let members apply to be staff.',[['questions','Questions (one per line)','How old are you?\nWhy do you want to help?',T]],['apply'],['{p}apply','📝 Application started! Check your DMs.']),
+/* ---- Level 17 ---- */
+M('bank','Bank & interest','🏦',17,'Economy','Save currency and earn interest.',[['rate','Daily interest (%)','2',N]],['deposit','withdraw'],['{p}deposit 500','🏦 Deposited 500. You earn {rate}% a day.']),
+M('jobs','Jobs & careers','👷',17,'Economy','Choose a job and get promoted.',[['jobs','Jobs (comma separated)','Builder, Miner, Chef']],['jobs'],['{p}jobs','👷 Jobs: {jobs}']),
+M('trading','Trading','🤝',17,'Economy','Members trade items safely.',[],['trade'],['{p}trade @Alex sword','🤝 Trade sent to Alex. Waiting for them to accept.']),
+/* ---- Level 18 ---- */
+M('pets','Pets','🐶',18,'Fun','Adopt, feed and level up a pet.',[['pets','Pets (comma separated)','Dog, Cat, Dragon']],['adopt','feed'],['{p}adopt','🐶 You adopted a Dragon! Feed it every day.']),
+M('fishing','Fishing','🎣',18,'Fun','Catch fish and sell them.',[],['fish'],['{p}fish','🎣 You caught a golden fish! +120']),
+M('mining','Mining','⛏',18,'Fun','Mine ores and craft tools.',[],['mine'],['{p}mine','⛏ You found 3 diamonds!']),
+/* ---- Level 19 ---- */
+M('events','Events calendar','📅',19,'Events','Plan events and remind everyone.',[['channel','Events channel','events']],['event'],['{p}event Movie night Fri 8pm','📅 Movie night · Friday 8 PM\nReact ✅ to join!',1]),
+M('scheduled','Scheduled messages','🗓',19,'Utility','Post messages at set times.',[['message','Message','Good morning everyone! ☀️',T],['time','Time','08:00']],[],['','{message}']),
+M('countdown','Countdown','⏳',19,'Events','Count down to a big day.',[['name','Event','Server birthday']],['countdown'],['{p}countdown','⏳ {name} in 3 days, 4 hours']),
+/* ---- Level 20 ---- */
+M('backups','Server backups','💾',20,'Security','Save roles and channels, restore anytime.',[['every','Backup every (days)','7',N]],['backup'],['{p}backup','💾 Backup saved! Auto-backup every {every} days.']),
+M('rolemenu','Role menus','📋',20,'Community','Dropdown menus to pick roles.',[['roles','Roles (comma separated)','Red, Blue, Green']],[],['','📋 Pick a color: {roles}',1]),
+M('embedpro','Embed designer','🎨',20,'Utility','Embeds with images, fields and buttons.',[['color','Color name','Purple']],['embedpro'],['{p}embedpro','🎨 Fancy {color} embed with 2 buttons',1]),
+/* ---- Level 21 ---- */
+M('antinuke','Anti-nuke','☢️',21,'Security','Stops admins who delete everything.',[['limit','Max deletes per minute','3',N]],[],['','☢️ @BadAdmin deleted {limit} channels fast. Their roles were removed.',1]),
+M('auditalerts','Audit alerts','🔔',21,'Security','Alerts when roles or permissions change.',[['channel','Alert channel','security']],[],['','🔔 @Alex got the Admin role. Was this okay?']),
+M('lockdown','Lockdown','🔒',21,'Moderation','Lock every channel with one command.',[],['lockdown','unlock'],['{p}lockdown','🔒 All channels are locked.']),
+/* ---- Level 22 ---- */
+M('youtube','YouTube alerts','📺',22,'Social','Post when a channel uploads a video.',[['channel','YouTube channel','@yourchannel'],['message','Message','New video from {channel}! 🎬',T]],[],['','{message}',1]),
+M('twitch','Twitch live alerts','🟣',22,'Social','Post when someone goes live.',[['streamer','Streamer','yourname']],[],['','🟣 {streamer} is LIVE now!',1]),
+M('tiktok','TikTok alerts','🎵',22,'Social','Post new TikToks automatically.',[['account','Account','@you']],[],['','🎵 New TikTok from {account}!',1]),
+/* ---- Level 23 ---- */
+M('reddit','Reddit feed','👽',23,'Social','Post top posts from a subreddit.',[['sub','Subreddit','r/Minecraft']],[],['','👽 Top post in {sub}: "I built a castle!"',1]),
+M('rss','News feed','📰',23,'Social','Post news from any website feed.',[['feed','Feed link','https://example.com/feed']],[],['','📰 New article from your feed',1]),
+M('weather','Weather','⛅',23,'Utility','Check the weather anywhere.',[['city','Default city','Tel Aviv']],['weather'],['{p}weather','⛅ {city}: 24°, sunny']),
+/* ---- Level 24 ---- */
+M('profiles','Profile cards','🃏',24,'Leveling','Cool cards with level, badges and bio.',[],['profile'],['{p}profile','🃏 Steve · Level 24\n🏅 3 badges · 🔥 12 day streak',1]),
+M('badges','Badges','🎖',24,'Leveling','Give members badges for doing things.',[['badge','First badge','Early supporter']],['badges'],['{p}badges','🎖 Steve\'s badges: {badge}']),
+M('achievements','Achievements','🏆',24,'Leveling','Unlock achievements like "100 messages".',[['goal','Messages for the first one','100',N]],[],['','🏆 Achievement unlocked: Chatter ({goal} messages)']),
+/* ---- Level 25 ---- */
+M('tournaments','Tournaments','⚔️',25,'Events','Brackets, rounds and winners.',[['game','Game','Bedwars']],['tournament'],['{p}tournament start','⚔️ {game} tournament! 16 players · round 1 starts now',1]),
+M('teams','Team picker','👥',25,'Fun','Split people into fair teams.',[['size','Team size','4',N]],['teams'],['{p}teams','👥 Team 1: Steve, Alex… (teams of {size})']),
+M('lfg','Looking for group','🔎',25,'Community','Find people to play with.',[['channel','LFG channel','lfg']],['lfg'],['{p}lfg Bedwars 2 spots','🔎 Steve wants to play Bedwars · 2 spots left']),
+/* ---- Level 26 ---- */
+M('invites','Invite tracker','📨',26,'Community','See who invited who.',[],['invites'],['{p}invites','📨 Steve invited 12 people']),
+M('referrals','Invite rewards','🎟',26,'Community','Reward members for inviting friends.',[['reward','Reward per invite','200',N]],[],['','🎟 Steve invited a friend and got {reward}!']),
+M('jtc','Join-to-create pro','🎙',26,'Utility','Voice rooms with owner controls.',[['limit','Default user limit','5',N]],[],['','🎙 Steve\'s room · limit {limit} · 🔒 lock 🔓 unlock']),
+/* ---- Level 27 ---- */
+M('stats','Server stats','📊',27,'Utility','Charts of messages and members.',[],['stats'],['{p}stats','📊 This week: 4,210 messages · +18 members',1]),
+M('aimod','Smart chat filter','🧠',27,'Security','Catches mean messages, not just bad words.',[['level','Strictness (1–3)','2',N]],[],['you are so dumb','🧠 Message removed: please be kind. (strictness {level})']),
+M('raidshield','Raid shield pro','🛡',27,'Security','Auto-lock + captcha when a raid starts.',[],[],['','🛡 Raid shield ON: captcha for new members, invites paused',1]),
+/* ---- Level 28 ---- */
+M('memberquests','Member quests','🗺',28,'Leveling','Daily quests for your members.',[['quest','Example quest','Send 20 messages']],['quests'],['{p}quests','🗺 Today: {quest} · reward 100']),
+M('seasons','Seasons pass','🎫',28,'Leveling','A season with 50 tiers of rewards.',[['tiers','Tiers','50',N]],['season'],['{p}season','🎫 Season 1 · tier 7/{tiers}']),
+M('challenges','Weekly challenges','🥇',28,'Events','Build, art or meme challenges with voting.',[['theme','This week\'s theme','Castles']],['challenge'],['{p}challenge','🥇 This week: {theme}! Post your entry.',1]),
+/* ---- Level 29 ---- */
+M('personality','Bot personality','🎭',29,'Premium','Pick how your bot talks: funny, cool, pirate…',[['style','Style','Pirate']],[],['hi bot','Ahoy matey! 🏴‍☠️ ({style} mode)']),
+M('autothreads','Auto threads','🧵',29,'Utility','Make a thread for every post in a channel.',[['channel','Channel','showcase']],[],['','🧵 Thread created for Steve\'s post in #{channel}']),
+M('sticky','Sticky messages','📌',29,'Utility','A message that always stays at the bottom.',[['message','Sticky message','Read the rules before posting! 📌',T]],[],['','📌 {message}']),
+M('clans','Clans','🛡',29,'Community','Members make clans and compete.',[['max','Max members per clan','10',N]],['clan'],['{p}clan create Dragons','🛡 Clan Dragons created! (max {max} members)']),
+/* ---- Level 30: ultimate ---- */
+M('stocks','Stock market','📈',30,'Economy','A pretend stock market with your currency.',[['stocks','Stocks (comma separated)','BLOCK, DIAMOND, CREEP']],['stocks','invest'],['{p}stocks','📈 {stocks}\nPrices change every hour!',1]),
+M('clanwars','Clan wars','⚔️',30,'Events','Weekly wars between clans with a trophy.',[['reward','Winner reward','10000',N]],['war'],['{p}war','⚔️ Dragons vs Wolves · winner gets {reward}',1]),
+M('megagiveaway','Mega giveaways','💎',30,'Events','Giveaways with requirements and many winners.',[['winners','Winners','5',N]],[],['','💎 MEGA GIVEAWAY · {winners} winners · must be level 5+',1]),
+M('ultimateguard','Ultimate guard','👑',30,'Security','Every security system working together.',[],[],['','👑 Ultimate guard: anti-raid, anti-nuke, anti-spam, verify and backups all ON',1]),
+/* ---- Level 31+ : legend tier ---- */
+M('casefiles','Case files','🗂',31,'Moderation','Every punishment saved with a case number.',[],['case'],['{p}case 17','🗂 Case #17 · @Alex · warn · "rude"',1]),
+M('appeals','Ban appeals','⚖️',31,'Moderation','Banned members can ask to come back.',[['channel','Appeals channel','appeals']],[],['','⚖️ New appeal from @Alex in #{channel}']),
+M('crossban','Shared ban list','🌐',32,'Security','Ban known raiders in all your servers at once.',[],[],['','🌐 @Raider was banned in 3 of your servers']),
+M('multiserver','Multi-server','🛰',32,'Premium','One bot, settings for many servers.',[['servers','Servers','3',N]],[],['','🛰 Running in {servers} servers']),
+M('customdash','Member dashboard','🖥',33,'Premium','A web page where members see their stats.',[],[],['','🖥 Your members can see their level, coins and badges online']),
+M('minigamespro','Arcade','🕹',33,'Fun','Hangman, tic-tac-toe, connect 4 and more.',[],['hangman','ttt','c4'],['{p}ttt @Alex','🕹 Tic-tac-toe! Steve ❌ vs Alex ⭕']),
+M('economyevents','Economy events','🎪',34,'Economy','Random events: double pay, treasure, sales.',[],[],['','🎪 Treasure chest appeared! First to type "open" wins 500']),
+M('auctions','Auctions','🔨',34,'Economy','Members bid on rare items.',[['item','Item','Golden sword']],['auction','bid'],['{p}auction','🔨 Auction: {item} · top bid 1,200',1]),
+M('legend','Legend mode','🐉',35,'Premium','Your bot gets a legend badge and all effects.',[],[],['','🐉 This server is powered by a Legend bot',1]),
+/* ===== More systems ===== */
+M('serverbuilder','Server builder','🏗',3,'Setup','Answer a few questions and it builds a whole server: channels, roles and rules.',[['style','Server type','Gaming community']],['setup'],['{p}setup','🏗 Built a {style} server: 12 channels, 6 roles, rules and welcome ✅',1]),
+M('buttonroles','Button roles','🔘',2,'Setup','Members pick roles by pressing buttons.',[['roles','Roles (comma separated)','Gamer, Artist, Builder']],['rolepanel'],['{p}rolepanel','🔘 Pick your roles: [{roles}]',1]),
+M('colorroles','Color roles','🌈',2,'Setup','Members choose the color of their name.',[['colors','Colors (comma separated)','Red, Blue, Green, Purple']],['color'],['{p}color Blue','🌈 Your name is now Blue! Options: {colors}']),
+M('stickyroles','Sticky roles','🧲',6,'Setup','People who leave and come back get their roles back.',[],[],['','🧲 Welcome back @Steve! Gave back 3 roles.']),
+M('tags','Tags','🏷',3,'Utility','Saved answers staff can post fast.',[['name','First tag','ip'],['text','Tag text','Server IP: play.example.net',T]],['tag'],['{p}tag {name}','{text}']),
+M('reports','Reports','🚩',4,'Moderation','Members report rule breakers to staff.',[['channel','Reports channel','reports']],['report'],['{p}report @Griefer stealing','🚩 Report sent to staff in #{channel}. Thanks!']),
+M('highlights','Highlights','🔦',5,'Utility','Get a DM when someone says a word you picked.',[['max','Max words per person','10',N]],['highlight'],['{p}highlight add minecraft','🔦 You\'ll get a DM when someone says "minecraft".']),
+M('temproles','Temp roles','⏱',7,'Moderation','Roles that go away by themselves after a time.',[['default','Default time','7d']],['temprole'],['{p}temprole @Steve VIP 7d','⏱ @Steve has VIP for {default}.']),
+M('massrole','Mass role','👥',8,'Moderation','Give or remove a role for many members at once.',[],['massrole'],['{p}massrole add Member','👥 Gave Member to 128 people.']),
+M('linkguard','Link guard','🪝',9,'Security','Blocks scam and phishing links.',[],[],['free nitro here: disc0rd-gift.xyz','🪝 Scam link removed. @Spammer was timed out.']),
+M('autoslowmode','Auto slowmode','🚦',10,'Moderation','Slows a busy chat by itself, then speeds it back up.',[['trigger','Messages per 10s to start','20',N]],[],['','🚦 Chat is busy ({trigger}+ msgs). Slowmode 5s turned on.']),
+M('qotd','Question of the day','❔',11,'Community','A new question for the server every day.',[['channel','Channel','qotd']],[],['','❔ Question of the day: what\'s your favorite game?',1]),
+M('chatrevive','Chat revive','💫',11,'Community','Posts a fun topic when the chat goes quiet.',[['minutes','Quiet minutes before','60',N]],[],['','💫 Chat is quiet! Topic: best snack while gaming?']),
+M('reputation','Reputation','👍',12,'Community','Give thank-you points to people who helped.',[],['rep'],['{p}rep @Alex','👍 +1 rep for Alex (now 14)']),
+M('social','Social actions','🤗',12,'Fun','Hugs, high-fives and fun profiles.',[],['hug','highfive','profile'],['{p}hug @Alex','🤗 Steve hugged Alex!']),
+M('bumpreminder','Bump reminder','📢',13,'Utility','Reminds you to bump your server on Disboard.',[['role','Ping role','Bumpers']],[],['','📢 @{role} time to bump! Type /bump']),
+M('wordle','Wordle','🟩',14,'Fun','Guess the 5-letter word.',[],['wordle'],['{p}wordle crane','🟩⬛🟨⬛🟩 4 tries left']),
+M('goals','Server goals','🎯',15,'Community','Goals with a progress bar, like 500 members.',[['goal','Goal','500 members']],['goal'],['{p}goal','🎯 {goal}: ▓▓▓▓▓░░░░░ 52%',1]),
+M('activity','Activity stats','📉',16,'Utility','Who is most active and in which channels.',[],['activity'],['{p}activity','📉 Most active: Steve · busiest channel: #general',1]),
+M('confessions','Confessions','🤫',17,'Community','Anonymous messages, checked by staff before posting.',[['channel','Channel','confessions']],['confess'],['{p}confess I still sleep with a teddy','🤫 Sent! Staff will check it before it goes to #{channel}.']),
+M('channeltools','Channel tools','🧰',19,'Utility','Auto-threads, auto-delete and auto-publish.',[['deleteAfter','Auto-delete after (minutes)','0',N]],['channeltools'],['','🧰 Thread made · auto-publish on · auto-delete: {deleteAfter} min']),
+M('updates','Bot updates','🆕',20,'Utility','News about your bot posted in a channel.',[['channel','Channel','bot-updates']],['updates'],['','🆕 Update 2.0: 10 new systems!',1]),
+M('cleanchat','Clean chat & trust','🧼',22,'Security','Bad-word filter, appeals and a trust score for members.',[['start','Starting trust score','100',N]],['cleanchat','trust'],['{p}trust @Alex','🧼 Alex · trust {start}/100 · 0 strikes',1]),
+M('staff','Staff management','🧑‍💼',23,'Moderation','Shifts, staff strikes, promotions and time off.',[['shift','Shift length (hours)','2',N]],['staff','shift'],['{p}shift start','🧑‍💼 Shift started! ({shift}h) · 3 staff on duty']),
+M('store','Store & orders','🛍',24,'Economy','Sell products and manage orders.',[['product','First product','Custom logo'],['price','Price','500',N]],['shop','order'],['{p}order {product}','🛍 Order #104: {product} · {price} · status: waiting',1]),
+M('erlc','ER:LC integration','🚓',25,'Games','Live server status, players, logs and sessions for ER:LC.',[['server','Private server code','ABC123']],['erlc'],['{p}erlc status','🚓 ER:LC {server} · 24/40 players · session ON',1])
+];
+MODULES.sort((a,b)=>a.lvl-b.lvl);
+const CATS=[...new Set(MODULES.map(m=>m.cat))];
+const MAX_LEVEL=Math.max(...MODULES.map(m=>m.lvl));
+const LEVELS=Array.from({length:MAX_LEVEL},(_,i)=>i===0?0:Math.round(100*Math.pow(i,1.7)/10)*10);
+
+const QUESTS = [
+  {id:'daily', name:'Claim your daily reward', xp:0, coins:0, auto:true},
+  {id:'save', name:'Save a change to your bot', xp:30, coins:20},
+  {id:'cmd', name:'Add a custom command', xp:40, coins:25},
+  {id:'module', name:'Turn on a module', xp:30, coins:20},
+  {id:'ad', name:'Watch 3 sponsors', xp:50, coins:40, need:3}
+];
+const SHOP = [
+  {id:'prem7', name:'Premium · 7 days', price:1500, ic:'★', desc:'No "Powered by BotForge", 2× XP, 3 bots, unlimited commands.'},
+  {id:'prem30', name:'Premium · 30 days', price:5000, ic:'★', desc:'Everything in Premium, for a month.'},
+  {id:'slot', name:'Extra bot slot', price:2000, ic:'🤖', desc:'Build one more bot (max 5).'},
+  {id:'boost', name:'XP boost · 24h', price:600, ic:'⚡', desc:'1.5× XP from everything for a day.'}
+];
+const AD_XP=15, AD_COINS=10, AD_MAX=5, AD_SECONDS=15, DAY=86400000;
+const FREE_CMDS=5, FREE_BOTS=1;
+const BAD_WORDS=['nigg','fuck','porn','scam'];
+
+/* ================= State ================= */
+const app=document.getElementById('app'), nav=document.getElementById('nav');
+let db=null,user=null,myId=null,iAmOwner=false,meLogin='';
+let profiles={}, stats={}, myBots=[], apps={}, conf=blankConf();
+let ready={profiles:false,stats:false,bots:false,conf:false};
+let view={page:'home',bot:null,mod:'commands',adminTab:'discord'};
+let loadErr=null, saving=false;
+function blankConf(){ return {official:{invite:'',guildName:''},ownerId:null,creators:{},ads:[],grants:{},banned:{},banReasons:{},codes:{},mods:{},log:[],maint:false,announce:{text:'',color:'blue',on:false},event:{name:'',mult:1,until:0},everyone:{xp:0,coins:0},settings:{startCoins:100,dailyMult:1,adXp:15,adCoins:10,adMax:5}}; }
+let codeTexts={};
+
+/* ================= Helpers ================= */
+function el(tag,attrs,...kids){ const e=document.createElement(tag);
+  if(attrs) for(const k in attrs){ const v=attrs[k]; if(k==='class') e.className=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==null&&v!==undefined&&v!==false) e.setAttribute(k,v===true?'':v); }
+  for(const k of kids){ if(k==null||k===false) continue; e.append(k instanceof Node?k:document.createTextNode(String(k))); } return e; }
+const today=()=>new Date().toISOString().slice(0,10);
+const yesterday=()=>new Date(Date.now()-DAY).toISOString().slice(0,10);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h;};
+const fmt=n=>Math.floor(n).toLocaleString('en-US');
+const fmtDate=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const me=()=>profiles[myId];
+const hasAccount=()=>!!(me()&&me().username);
+const blur=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();};
+const clean=s=>BAD_WORDS.some(w=>String(s).toLowerCase().includes(w));
+function modal(title,body,okLabel,danger){ return new Promise(res=>{ const close=v=>{ov.remove();res(v);};
+  const ok=el('button',{type:'button',class:danger?'btn btn-danger':'btn btn-main',onclick:()=>close(true)},okLabel||'OK');
+  const box=el('div',{class:'card',role:'dialog','aria-modal':'true','aria-labelledby':'dlg-t',style:'max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6)'},el('h3',{id:'dlg-t',style:'margin:0;font-size:20px'},title),body?el('p',{class:'muted',style:'margin:0'},body):null,
+    el('div',{class:'left',style:'justify-content:flex-end'},el('button',{type:'button',class:'btn btn-ghost',onclick:()=>close(false)},'Cancel'),ok));
+  const ov=el('div',{style:'position:fixed;inset:0;background:rgba(5,5,12,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50',onclick:e=>{if(e.target===ov)close(false);}},box);
+  document.body.append(ov); ok.focus(); }); }
+function toast(msg,gold){ const t=el('div',{role:'status',style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:'+(gold?'linear-gradient(90deg,#FFC53D,#FF8A3D);color:#1A1100':'#262A40;color:#fff')+';border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:60;max-width:90vw;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)'},msg); document.body.append(t); setTimeout(()=>t.remove(),3200); }
+
+/* ================= XP, levels, coins ================= */
+function st(uid){ return stats[uid]||{xp:0,coins:0,spent:0,streak:0,lastDaily:'',qDate:'',q:{},adDate:'',ads:0,premiumUntil:0,boostUntil:0,slots:0}; }
+function refCount(uid){ let n=0; for(const id in profiles) if(profiles[id].ref===uid&&id!==uid) n++; return n; }
+function totalXp(uid){ const g=conf.grants[uid]||{}; return Math.max(0,(st(uid).xp||0)+(+g.xp||0)+(conf.everyone.xp||0)+(conf.creators[uid]?refCount(uid)*100:0)); }
+function coins(uid){ const g=conf.grants[uid]||{}; const s=st(uid); return Math.max(0,(s.coins||0)+(+g.coins||0)+(conf.everyone.coins||0)+(conf.creators[uid]?refCount(uid)*150:0)-(s.spent||0)); }
+function levelOf(xp){ let l=1; for(let i=0;i<LEVELS.length;i++) if(xp>=LEVELS[i]) l=i+1; return l; }
+function levelProgress(xp){ const l=levelOf(xp); const a=LEVELS[l-1], b=LEVELS[l]; if(b===undefined) return {l,pct:100,need:0}; return {l,pct:Math.round((xp-a)/(b-a)*100),need:b-xp}; }
+const isPremium=uid=>(st(uid).premiumUntil||0)>Date.now()||(conf.grants[uid]&&conf.grants[uid].premium===true);
+const isCreator=uid=>!!conf.creators[uid];
+const isBanned=uid=>!!conf.banned[uid];
+function xpMult(){ let m=1; if(isPremium(myId)) m*=2; if((st(myId).boostUntil||0)>Date.now()) m*=1.5; if(eventOn()) m*=conf.event.mult; return m; }
+const maxBots=()=>Math.min(5,(isPremium(myId)?3:FREE_BOTS)+(st(myId).slots||0));
+const myLevel=()=>levelOf(totalXp(myId));
+
+async function saveStats(patch){ const prev=stats[myId]; const next={...st(myId),...patch}; stats[myId]=next; try{ await db.doc('stats/'+myId).set(next); return true; }catch(e){ if(prev) stats[myId]=prev; else delete stats[myId]; toast(e.message||'Could not save.'); return false; } }
+/* add XP + coins, handle quest progress and level-ups */
+async function reward(xp,c,questId,label){
+  if(isBanned(myId)) return;
+  const before=myLevel(); const s={...st(myId)}; const d=today();
+  if(s.qDate!==d){ s.qDate=d; s.q={}; }
+  let extraXp=0, extraC=0, doneNow=null;
+  if(questId){ const q=QUESTS.find(x=>x.id===questId); const cur=+(s.q[questId]||0); const need=q.need||1;
+    if(cur<need){ s.q={...s.q,[questId]:cur+1}; if(cur+1===need){ extraXp=q.xp; extraC=q.coins; doneNow=q; } } }
+  const gx=Math.round((xp+extraXp)*xpMult()); s.xp=(s.xp||0)+gx; s.coins=(s.coins||0)+c+extraC;
+  if(!await saveStats(s)) return;
+  if(doneNow) toast('Quest done: '+doneNow.name+' · +'+Math.round(doneNow.xp*xpMult())+' XP, +'+doneNow.coins+' coins');
+  else if(label&&gx) toast(label+' · +'+gx+' XP'+(c?', +'+c+' coins':''));
+  const after=myLevel();
+  if(after>before){ const un=MODULES.filter(m=>m.lvl>before&&m.lvl<=after);
+    setTimeout(()=>toast('🎉 Level '+after+'!'+(un.length?' Unlocked: '+un.map(m=>m.name).join(', '):''),true),1200); }
+  softRender();
+}
+
+/* ================= Render ================= */
+function softRender(){ const a=document.activeElement; if(a&&app.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; render(); }
+function go(p){ Object.assign(view,p); render(); window.scrollTo(0,0); }
+document.getElementById('home').onclick=()=>go({page:'home'});
+const AV_COLORS=['#5865F2','#3BA55C','#ED4245','#FAA61A','#EB459E','#9B59B6','#1ABC9C','#E67E22','#34495E','#2C2F33'];
+const AV_EMOJIS=['','🤖','😎','🐉','🦊','🐱','🐶','👾','🎮','⚡','🔥','💎','🌙','🍕','🚀','👑'];
+const BANNERS=[{id:'blurple',css:'linear-gradient(135deg,#5865F2,#8B5CF6)'},{id:'ocean',css:'linear-gradient(135deg,#1ABC9C,#2A63C6)'},{id:'sunset',css:'linear-gradient(135deg,#FF8A3D,#EB459E)'},{id:'forest',css:'linear-gradient(135deg,#3BA55C,#1F6E36)'},{id:'night',css:'linear-gradient(135deg,#2C2F33,#111217)'},
+  {id:'gold',css:'linear-gradient(135deg,#FFC53D,#FF8A3D)',prem:true},{id:'galaxy',css:'linear-gradient(135deg,#8B5CF6,#EB459E,#FFC53D)',prem:true},{id:'aurora',css:'linear-gradient(135deg,#3BD16F,#5865F2,#EB459E)',prem:true}];
+const bannerCss=p=>{ const b=BANNERS.find(x=>x.id===(p&&p.banner))||BANNERS[0]; return b.css; };
+function avatar(uid,size){ const p=profiles[uid]||{}; const s=size||36; const L=p.emoji||((p.display||p.username||'?')[0]||'?').toUpperCase();
+  const bg=AV_COLORS.includes(p.avColor)?p.avColor:'hsl('+hue(uid)+' 55% 45%)';
+  return el('span',{'aria-hidden':'true',style:'width:'+s+'px;height:'+s+'px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none;font-size:'+Math.round(s*(p.emoji?.5:.42))+'px;background:'+bg+(isPremium(uid)?';box-shadow:0 0 0 2px var(--bg),0 0 0 4px #FFC53D':'')},L); }
+function badges(uid){ const o=[]; if(conf.ownerId===uid||(uid===myId&&iAmOwner)) o.push(el('span',{class:'badge b-owner'},'Owner')); if(isPremium(uid)) o.push(el('span',{class:'badge b-prem'},'★ Premium')); if(isCreator(uid)) o.push(el('span',{class:'badge b-creator'},'🎬 Creator')); o.push(el('span',{class:'badge'},'Lv '+levelOf(totalXp(uid)))); return o; }
+function renderNav(){ nav.replaceChildren();
+  const b=(label,page)=>el('button',{type:'button',class:'btn btn-ghost',style:view.page===page?'border-color:var(--main)':'',onclick:()=>go({page})},label);
+  if(hasAccount()){
+    nav.append(el('button',{type:'button',class:'btn btn-ghost','aria-label':'Profile settings',style:'display:flex;gap:8px;align-items:center;padding:5px 12px 5px 5px'+(view.page==='settings'?';border-color:var(--main)':''),onclick:()=>go({page:'settings'})},avatar(myId,32),'⚙'));
+    nav.append(el('span',{class:'badge',style:'min-height:36px;font-size:13px','aria-label':fmt(coins(myId))+' coins'},'🪙 '+fmt(coins(myId))),
+      el('span',{class:'badge',style:'min-height:36px;font-size:13px;background:#232845;border-color:#3A4380'},'Lv '+myLevel()));
+    if(iAmOwner) nav.append(el('button',{type:'button',class:'btn btn-gold',style:view.page==='admin'?'outline:2px solid #fff':'',onclick:()=>go({page:'admin'})},'👑 Admin'));
+    nav.append(b('My bots','bots'),b('Quests','quests'),b('Shop','shop'),b('Creators','creators'),b('Leaderboard','leaderboard')); }
+  else nav.append(b('Creators','creators'),b('Leaderboard','leaderboard'),!myId?el('button',{type:'button',class:'btn btn-ghost',onclick:()=>go({page:'signup',auth:'login'})},'Log in'):null,el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'signup',auth:'register'})},'Get started')); }
+function render(){ renderNav(); app.replaceChildren();
+  if(loadErr) return app.append(el('div',{class:'notice warn'},loadErr));
+  if(conf.maint&&!iAmOwner) return app.append(el('div',{class:'card',style:'margin-top:30px;align-items:flex-start'},el('span',{class:'ic',style:'width:56px;height:56px;font-size:28px'},'🛠'),el('h1',{style:'margin:0'},'BotForge is being updated'),el('p',{class:'muted',style:'margin:0'},'We\'ll be back soon. Your bots and coins are safe.')));
+  if(conf.maint&&iAmOwner) app.append(el('div',{class:'notice warn',style:'margin:12px 0'},'🛠 Maintenance mode is ON. Only you can use BotForge.'));
+  if(conf.announce.on&&conf.announce.text){ const cc={blue:['#1C2250','#3A4380'],green:['#123823','#1E5A36'],gold:['#3D2F0A','#6A5010'],red:['#3A1616','#6A2A2A']}[conf.announce.color]; app.append(el('div',{class:'notice',role:'status',style:'margin:12px 0;background:'+cc[0]+';border-color:'+cc[1]+';white-space:pre-wrap'},'📣 '+conf.announce.text)); }
+  if(eventOn()) app.append(el('div',{class:'notice',style:'margin:12px 0;background:linear-gradient(90deg,#3D2F0A,#1C2250);border-color:#6A5010'},'⚡ '+(conf.event.name||'XP event')+': '+conf.event.mult+'× XP for everyone until '+new Date(conf.event.until).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})+'!'));
+  if(hasAccount()&&isBanned(myId)) return app.append(el('div',{class:'notice warn',style:'margin-top:20px'},'Your account is banned from BotForge.'+(conf.banReasons[myId]?' Reason: '+conf.banReasons[myId]:'')));
+  const pages={rules:renderRules,terms:renderTerms,privacy:renderPrivacy,faq:renderFaq,settings:renderSettings,home:renderHome,signup:renderSignup,bots:renderBots,builder:renderBuilder,quests:renderQuests,shop:renderShop,creators:renderCreators,leaderboard:renderLeaderboard,admin:renderAdmin,profile:renderProfile};
+  if(['bots','builder','quests','shop','settings'].includes(view.page)&&!hasAccount()) view.page='signup';
+  (pages[view.page]||renderHome)(); app.append(footer()); }
+
+/* ---------- Home ---------- */
+function renderHome(){
+  app.append(el('div',{class:'hero'},el('h1',null,'Build your own ',el('span',{class:'grad'},'Discord bot')),
+    el('p',{class:'muted',style:'font-size:18px;margin:0 0 18px;max-width:640px'},'No code. Pick systems, set them up your way, and level up to unlock more. Earn XP, collect coins, and get Premium.'),
+    el('div',{class:'left'},el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:hasAccount()?'bots':'signup'})},hasAccount()?'Open my bots':'Start building · free'),el('button',{type:'button',class:'btn btn-ghost',onclick:()=>go({page:'creators'})},'Creator program'))));
+  if(myId&&ready.profiles&&!hasAccount()) app.append(el('div',{class:'notice',style:'margin-bottom:16px'},el('div',{class:'row'},el('span',null,'Almost done! Pick your display name to finish your account.'),el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'signup'})},'Finish account'))));
+  if(hasAccount()) app.append(levelCard());
+  if(conf.official&&conf.official.invite) app.append(el('div',{class:'card',style:'margin-top:16px;background:linear-gradient(135deg,#2A3080,#1C2250);border-color:#3A4380'},el('div',{class:'row'},el('div',null,el('strong',{style:'font-size:18px'},'💬 Join the BotForge Discord'),el('div',{class:'muted',style:'color:#C9CCF5'},'Giveaways, free codes, help, and XP for chatting when you link your account.')),el('a',{href:conf.official.invite,target:'_blank',rel:'noopener noreferrer',class:'btn',style:'background:#fff;color:#1C2250;text-decoration:none'},'Join server'))));
+  const L=hasAccount()?myLevel():0;
+  app.append(el('h2',{style:'font-size:26px;margin:28px 0 6px'},MODULES.length+' systems to unlock'),el('p',{class:'muted',style:'margin:0 0 14px'},'Every level unlocks new systems. The higher you go, the stronger they get.'));
+  const tiers=[[1,5,'Starter'],[6,10,'Builder'],[11,15,'Pro'],[16,20,'Expert'],[21,25,'Master'],[26,30,'Elite'],[31,MAX_LEVEL,'Legend']];
+  for(const [a1,b1,tn] of tiers){ const ms=MODULES.filter(m=>m.lvl>=a1&&m.lvl<=b1&&!m.off); const un=ms.filter(m=>L>=m.lvl).length;
+    const det=el('details',{class:'card',style:'margin-bottom:10px',open:a1===1?true:null},el('summary',{style:'cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none'},
+      el('span',null,el('strong',{style:'font-size:18px'},tn),el('span',{class:'muted'},' · Levels '+a1+'–'+b1+' · '+ms.length+' systems')),el('span',{class:'badge'},hasAccount()?un+'/'+ms.length+' unlocked':'▾')),
+      el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px'},...ms.map(m=>el('div',{class:'quest',style:'align-items:flex-start'+(hasAccount()&&L<m.lvl?';opacity:.6':'')},el('span',{class:'ic'},m.ic),
+        el('div',{style:'min-width:0'},el('strong',{style:'font-size:14px'},m.name,m.src?el('span',{class:'badge',style:'margin-left:6px;font-size:10px;padding:2px 6px;color:#C9B8FF'}):null),el('div',{class:'muted',style:'font-size:12px'},(hasAccount()&&L>=m.lvl?'✓ ':'🔒 Lv '+m.lvl+' · ')+m.desc))))));
+    app.append(det); }
+  app.append(el('h2',{style:'font-size:26px;margin:32px 0 14px'},'How it works'));
+  const steps=[['1','Build a bot','Give it a name and turn on systems.'],['2','Earn XP','Daily rewards, quests and watching sponsors.'],['3','Level up','Unlock economy, tickets, giveaways and more.'],['4','Go Premium','Spend coins to remove "Powered by BotForge".']];
+  app.append(el('div',{class:'grid'},...steps.map(s=>el('div',{class:'card'},el('span',{class:'ic',style:'background:#232845;color:#fff;font-weight:700'},s[0]),el('strong',null,s[1]),el('span',{class:'muted'},s[2])))));
+}
+function levelCard(){ const xp=totalXp(myId), p=levelProgress(xp), s=st(myId);
+  const claimed=s.lastDaily===today();
+  return el('div',{class:'card',style:'margin-top:8px'},
+    el('div',{class:'row'},el('div',{class:'left'},avatar(myId,52),el('div',null,el('div',{class:'left'},el('strong',{style:'font-size:18px'},me().display||me().username),...badges(myId)),el('div',{class:'muted'},'@'+me().username))),
+      el('button',{type:'button',class:claimed?'btn btn-ghost':'btn btn-gold',disabled:claimed,onclick:claimDaily},claimed?'Daily claimed ✓ · streak '+(s.streak||0):'🎁 Claim daily reward')),
+    el('div',{class:'row'},el('span',{class:'muted'},'Level '+p.l+' · '+fmt(xp)+' XP'),el('span',{class:'muted'},p.need?fmt(p.need)+' XP to level '+(p.l+1):'Max level!')),
+    el('div',{class:'xpbar',role:'progressbar','aria-valuenow':String(p.pct),'aria-valuemin':'0','aria-valuemax':'100','aria-label':'Level progress'},el('span',{style:'width:'+p.pct+'%'})),
+    el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(120px,1fr))'},
+      el('div',{class:'stat'},el('b',null,'🪙 '+fmt(coins(myId))),el('span',{class:'muted'},'Coins')),
+      el('div',{class:'stat'},el('b',null,'🔥 '+(s.streak||0)),el('span',{class:'muted'},'Day streak')),
+      el('div',{class:'stat'},el('b',null,String(myBots.length)+' / '+maxBots()),el('span',{class:'muted'},'Bots')),
+      el('div',{class:'stat'},el('b',null,xpMult()+'×'),el('span',{class:'muted'},'XP boost')))); }
+async function claimDaily(){ const s=st(myId); if(s.lastDaily===today()) return;
+  const streak=s.lastDaily===yesterday()?(s.streak||0)+1:1; const dm=S().dailyMult; const xp=Math.round((50+Math.min(streak,10)*10)*dm), c=Math.round((30+Math.min(streak,10)*5)*dm);
+  stats[myId]={...s,lastDaily:today(),streak};
+  await reward(xp,c,'daily','Daily reward, day '+streak); }
+
+/* ---------- Sign up ---------- */
+function renderAuth(){
+  const mode=view.auth||'register';
+  app.append(el('div',{class:'hero',style:'padding-bottom:12px'},el('h1',null,mode==='login'?'Welcome ':'Join ',el('span',{class:'grad'},mode==='login'?'back':'BotForge'))));
+  const tabs=el('div',{class:'tabs',style:'margin-bottom:14px'},el('button',{type:'button',class:'tab','aria-pressed':String(mode==='register'),onclick:()=>go({auth:'register'})},'Create account'),el('button',{type:'button',class:'tab','aria-pressed':String(mode==='login'),onclick:()=>go({auth:'login'})},'Log in'));
+  const f=el('form',{class:'card',style:'max-width:480px'});
+  const u=el('input',{id:'al',maxlength:'20',autocomplete:'username',placeholder:'e.g. botmaster_7'}), p=el('input',{id:'ap',type:'password',maxlength:'100',autocomplete:mode==='login'?'current-password':'new-password'});
+  const p2=el('input',{id:'ap2',type:'password',maxlength:'100',autocomplete:'new-password'}), agree=el('input',{type:'checkbox',id:'aagree',style:'width:auto;margin-top:3px'});
+  const msg=el('p',{class:'muted',style:'margin:0'},'');
+  f.append(el('div',{class:'field'},el('label',{for:'al'},'Username'),u),el('div',{class:'field'},el('label',{for:'ap'},'Password'+(mode==='register'?' (at least 8 characters)':'')),p));
+  if(mode==='register') f.append(el('div',{class:'field'},el('label',{for:'ap2'},'Password again'),p2),
+    el('label',{for:'aagree',class:'left',style:'font-weight:500;cursor:pointer;flex-wrap:nowrap;align-items:flex-start'},agree,el('span',null,'I\'m 13 or older, and I agree to the ',el('button',{type:'button',class:'linkbtn',style:'color:var(--main2);text-decoration:underline',onclick:()=>go({page:'rules'})},'Rules'),' and ',el('button',{type:'button',class:'linkbtn',style:'color:var(--main2);text-decoration:underline',onclick:()=>go({page:'terms'})},'Terms'),'. If I\'m under 18, a parent said it\'s okay.')),
+    el('div',{class:'notice'},'🔐 Use a nickname, not your real name. Pick a password you don\'t use anywhere else, and never share it.'));
+  f.append(el('button',{type:'submit',class:'btn btn-main'},mode==='login'?'Log in':'Create account'),msg);
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); const login=u.value.trim().toLowerCase();
+    if(mode==='register'){ if(!/^[a-z0-9_]{3,20}$/.test(login)) return msg.textContent='Username: 3–20 letters, numbers or _.'; if(clean(login)) return msg.textContent='Pick a different username.';
+      if(p.value.length<8) return msg.textContent='Password must be at least 8 characters.'; if(p.value!==p2.value) return msg.textContent='The two passwords are different.'; if(!agree.checked) return msg.textContent='Please tick the box to agree to the rules.'; }
+    msg.textContent=mode==='login'?'Logging in…':'Creating…';
+    try{ await BF.api('POST',mode==='login'?'/api/login':'/api/register',{login,password:p.value,agree:agree.checked}); location.hash=mode==='login'?'':'signup'; location.reload(); }catch(e){ msg.textContent=e.message; } });
+  app.append(tabs,f); }
+function renderSignup(){
+  if(hasAccount()) return go({page:'bots'});
+  app.append(el('div',{class:'hero',style:'padding-bottom:16px'},el('h1',null,'Create your ',el('span',{class:'grad'},'account')),el('p',{class:'muted',style:'margin:0'},'You start at level 1 with '+fmt(S().startCoins)+' coins.')));
+  if(!db||!myId) return renderAuth();
+  const f=el('form',{class:'card',style:'max-width:540px'});
+  const u=el('input',{id:'u',maxlength:'20',readonly:true,value:meLogin||''}), d=el('input',{id:'d',maxlength:'30',placeholder:'e.g. Bot Master'}), c=el('input',{id:'c',maxlength:'20',placeholder:'optional',style:'text-transform:uppercase'});
+  const agree=el('input',{type:'checkbox',id:'agree',checked:true,style:'width:auto;margin-top:3px'});
+  const msg=el('p',{class:'muted',style:'margin:0'});
+  f.append(el('div',{class:'field'},el('label',{for:'u'},'Username'),u),el('div',{class:'field'},el('label',{for:'d'},'Display name'),d),
+    el('div',{class:'field'},el('label',{for:'c'},'Creator code (gives you +200 XP and +200 coins)'),c),
+    
+    el('label',{for:'agree',class:'left',style:'font-weight:500;cursor:pointer;flex-wrap:nowrap;align-items:flex-start'},agree,el('span',null,'I\'m 13 or older, and I agree to the ',el('button',{type:'button',class:'linkbtn',style:'color:var(--main2);text-decoration:underline',onclick:()=>go({page:'rules'})},'Rules'),' and ',el('button',{type:'button',class:'linkbtn',style:'color:var(--main2);text-decoration:underline',onclick:()=>go({page:'terms'})},'Terms'),'. If I\'m under 18, a parent said it\'s okay.')),
+    el('button',{type:'submit',class:'btn btn-main'},'Create account'),msg);
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); const un=u.value.trim().toLowerCase(), dn=d.value.trim(), code=c.value.trim().toUpperCase();
+    if(!agree.checked) return msg.textContent='Please tick the box to agree to the rules.';
+    if(!/^[a-z0-9_]{3,20}$/.test(un)) return msg.textContent='Username must be 3–20 letters, numbers or _.';
+    if(!dn) return msg.textContent='Add a display name.';
+    if(clean(un+dn)) return msg.textContent='Pick a different name.';
+    if(!ready.profiles) return msg.textContent='Still loading, try again.';
+    if(Object.entries(profiles).some(([id,p])=>id!==myId&&p.username===un)) return msg.textContent='That username is taken.';
+    let ref=''; if(code){ const hit=Object.entries(conf.creators).find(([id,cr])=>cr.code===code); if(!hit) return msg.textContent='That creator code doesn\'t exist.'; ref=hit[0]; }
+    msg.textContent='Creating…'; blur();
+    try{ await db.doc('profiles/'+myId).set({username:un,display:dn,ref,t:Date.now()});
+      await saveStats({xp:ref?200:0,coins:(ref?200:0)+S().startCoins,spent:0,streak:0,lastDaily:'',qDate:'',q:{},adDate:'',ads:0,premiumUntil:0,boostUntil:0,slots:0});
+      toast('Welcome to BotForge!'+(ref?' Creator bonus added!':'')); go({page:'bots'}); }
+    catch(e){ msg.textContent='Could not create the account. Try again.'; } });
+  app.append(f); }
+
+/* ---------- Bots ---------- */
+function newBot(name){ return {id:newId(),name,color:'#5865F2',prefix:'!',status:'Playing with BotForge',t:Date.now(),modules:{commands:{on:true,list:[{cmd:'hello',reply:'Hi {user}! 👋'}]}}}; }
+function cfgOf(b,m){ const d={on:false}; for(const f of m.fields) d[f[0]]=f[3]===N?+f[2]:f[2]; return {...d,...((b.modules||{})[m.id]||{})}; }
+async function saveBots(list){ saving=true; try{ await Promise.all(list.map(b=>db.doc('data/users/'+myId+'/lists/bots/'+b.id).set(b))); myBots=myBots.map(x=>list.find(b=>b.id===x.id)||x); for(const b of list) if(!myBots.some(x=>x.id===b.id)) myBots.push(b); return true; }catch(e){ toast('Could not save your bot.'); return false; } finally{ saving=false; } }
+function renderBots(){
+  app.append(levelCard(), el('div',{class:'row',style:'margin:26px 0 14px'},el('h2',{style:'font-size:26px;margin:0'},'My bots ('+myBots.length+' / '+maxBots()+')')));
+  if(!ready.bots) return app.append(el('p',{class:'muted'},'Loading your bots…'));
+  const g=el('div',{class:'grid'});
+  for(const b of myBots){ const on=Object.values(b.modules||{}).filter(m=>m&&m.on).length;
+    g.append(el('div',{class:'card'},el('div',{class:'left'},el('span',{class:'ic',style:'width:48px;height:48px;border-radius:50%;background:'+b.color+';color:#fff;font-weight:700;font-size:20px'},(b.name[0]||'B').toUpperCase()),
+      el('div',null,el('strong',{style:'font-size:18px'},b.name),el('div',{class:'muted'},on+' systems on · '+(b.slash?'slash commands':'prefix '+b.prefix)))),
+      el('div',{class:'left'},el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'builder',bot:b.id,mod:'overview'})},'Open builder'),
+        el('button',{type:'button',class:'btn btn-danger btn-small',onclick:async()=>{ if(!await modal('Delete '+b.name+'?','All its settings are removed. This can\'t be undone.','Delete',true)) return; try{ await db.doc('data/users/'+myId+'/lists/bots/'+b.id).delete(); myBots=myBots.filter(x=>x.id!==b.id); render(); toast('Bot deleted.'); }catch(e){ toast('Could not delete.'); } }},'Delete')))); }
+  if(myBots.length<maxBots()){ const f=el('form',{class:'card',style:'border-style:dashed'}); const n=el('input',{id:'bn',maxlength:'24',placeholder:'e.g. Blocky'});
+    f.append(el('strong',{style:'font-size:18px'},'+ New bot'),el('label',{for:'bn',style:'margin:0'},'Bot name'),n,el('button',{type:'submit',class:'btn btn-green'},'Create bot'));
+    f.addEventListener('submit',async ev=>{ ev.preventDefault(); const name=n.value.trim(); if(!name) return toast('Give your bot a name.'); if(clean(name)) return toast('Pick a different name.');
+      const b=newBot(name.slice(0,24)); blur(); if(await saveBots([b])){ await reward(myBots.length===1?100:20,myBots.length===1?50:0,null,myBots.length===1?'First bot created':'Bot created'); go({page:'builder',bot:b.id,mod:'overview'}); } });
+    g.append(f); }
+  else g.append(el('div',{class:'card',style:'border-style:dashed'},el('strong',null,'Need more bots?'),el('span',{class:'muted'},'Premium gives 3 bots, or buy an extra slot in the Shop.'),el('button',{type:'button',class:'btn btn-gold',onclick:()=>go({page:'shop'})},'Open shop')));
+  app.append(g); }
+
+function fillVars(text,b){ return String(text||'').replace(/\{user\}/g,'@Steve').replace(/\{server\}/g,'Block Party').replace(/\{count\}/g,'128').replace(/\{level\}/g,'5'); }
+function dcPreview(b,lines){ const prem=isPremium(myId);
+  return el('div',{class:'dc','aria-label':'Discord preview'},...lines.map(l=>el('div',{class:'msg',style:'margin-bottom:10px'},
+    l.bot?el('span',{class:'bav',style:'background:'+b.color},(b.name[0]||'B').toUpperCase()):el('span',{class:'bav',style:'background:#3BA55C'},'S'),
+    el('div',{style:'min-width:0'},el('div',null,el('span',{class:'nm'},l.bot?b.name:'Steve'),l.bot?el('span',{class:'tag'},'BOT'):null,el('span',{style:'font-size:12px;color:#949BA4;margin-left:6px'},'Today at 4:20 PM')),
+      l.embed?el('div',{class:'embed',style:'border-left-color:'+b.color},el('div',{style:'white-space:pre-wrap'},l.text),!prem?el('div',{class:'foot'},'⚡ Powered by BotForge'):null)
+        :el('div',{style:'white-space:pre-wrap;overflow-wrap:anywhere'},l.text,l.bot&&!prem&&l.foot!==false?el('div',{class:'foot'},'⚡ Powered by BotForge'):null))))); }
+
+function renderBuilder(){
+  const b=myBots.find(x=>x.id===view.bot); if(!b) return go({page:'bots'});
+  const L=myLevel();
+  app.append(el('div',{class:'row',style:'margin:14px 0 16px'},el('div',{class:'left'},el('button',{type:'button',class:'btn btn-ghost',onclick:()=>go({page:'bots'})},'← My bots'),
+    el('span',{class:'ic',style:'width:44px;height:44px;border-radius:50%;background:'+b.color+';color:#fff;font-weight:700;font-size:18px'},(b.name[0]||'B').toUpperCase()),el('h1',{style:'margin:0;font-size:30px'},b.name)),
+    el('span',{class:'badge'},'Level '+L+' · '+MODULES.filter(m=>m.lvl<=L).length+'/'+MODULES.length+' systems unlocked')));
+  const side=el('div',{class:'side'});
+  const item=(id,ic,name,extra,locked)=>el('button',{type:'button',class:'mod'+(locked?' locked':''),'aria-current':String(view.mod===id),onclick:()=>{ go({mod:id}); if(window.innerWidth<700){ const mn=document.querySelector('.builder .main'); if(mn) mn.scrollIntoView({block:'start'}); } }},el('span',{class:'ic'},ic),el('span',{style:'flex:1;font-weight:600'},name),extra);
+  const sq=el('input',{id:'msearch',type:'search',placeholder:'Search '+MODULES.length+' systems…',value:view.mq||''});
+  const cat=el('select',{id:'mcat','aria-label':'Category'},el('option',{value:''},'All categories'),...CATS.map(c=>el('option',{value:c,selected:view.mcat===c},c)));
+  const showSel=el('select',{id:'mshow','aria-label':'Show'},...[['all','All systems'],['unlocked','Unlocked'],['on','Turned on'],['locked','Locked']].map(([v,l])=>el('option',{value:v,selected:(view.mshow||'all')===v},l)));
+  const list=el('div',{class:'modlist',style:'display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow:auto;padding-right:2px'});
+  const fillSide=()=>{ list.replaceChildren(); const q=(view.mq||'').toLowerCase(); let lastLvl=0;
+    for(const m of MODULES){ if(m.off&&!iAmOwner) continue; const locked=isLocked(m); const on=cfgOf(b,m).on;
+      if(q&&!(m.name+' '+m.desc+' '+m.cat).toLowerCase().includes(q)) continue; if(view.mcat&&m.cat!==view.mcat) continue;
+      const sh=view.mshow||'all'; if(sh==='unlocked'&&locked) continue; if(sh==='locked'&&!locked) continue; if(sh==='on'&&!on) continue;
+      if(m.lvl!==lastLvl){ lastLvl=m.lvl; list.append(el('div',{class:'muted',style:'font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:6px 2px 0'},'Level '+m.lvl+(L>=m.lvl?' · unlocked':''))); }
+      list.append(item(m.id,m.ic,m.name,locked?el('span',{class:'badge'},m.off?'Off':m.prem&&L>=m.lvl?'★':'🔒'):on?el('span',{class:'badge',style:'background:#123823;color:#7CE3A1;border-color:#1E5A36'},'ON'):null,locked)); }
+    if(!list.childNodes.length) list.append(el('p',{class:'muted'},'No systems match.')); };
+  sq.addEventListener('input',()=>{ view.mq=sq.value; fillSide(); });
+  cat.onchange=()=>{ view.mcat=cat.value; fillSide(); }; showSel.onchange=()=>{ view.mshow=showSel.value; fillSide(); };
+  side.append(item('overview','⚙','Bot settings',null),item('connect','🔌','Connect to Discord',null),el('label',{for:'msearch',class:'sr'},'Search systems'),sq,el('div',{class:'left',style:'flex-wrap:nowrap'},cat,showSel),list);
+  fillSide();
+  const main=el('div',{class:'main'});
+  if(view.mod==='overview') main.append(botSettings(b)); else if(view.mod==='connect') main.append(connectPanel(b));
+  else { const m=MODULES.find(x=>x.id===view.mod); if(!m) view.mod='overview', main.append(botSettings(b)); else if(isLocked(m)) main.append(lockedPanel(m)); else main.append(modulePanel(b,m)); }
+  app.append(el('div',{class:'builder'},side,main)); }
+
+function lockedPanel(m){ if(m.off) return el('div',{class:'card'},el('h2',{style:'margin:0'},m.name),el('div',{class:'notice warn'},'This system is turned off by the owner right now.'));
+  if(m.prem&&myLevel()>=m.lvl) return el('div',{class:'card',style:'align-items:flex-start'},el('span',{class:'ic',style:'width:56px;height:56px;font-size:28px'},'★'),el('h2',{style:'margin:0'},m.name),el('p',{class:'muted',style:'margin:0'},m.desc),el('div',{class:'notice'},'This system is Premium-only.'),el('button',{type:'button',class:'btn btn-gold',onclick:()=>go({page:'shop'})},'Get Premium'));
+  const need=LEVELS[m.lvl-1]-totalXp(myId);
+  return el('div',{class:'card',style:'align-items:flex-start'},el('span',{class:'ic',style:'width:56px;height:56px;font-size:28px'},'🔒'),el('h2',{style:'margin:0'},m.name),el('p',{class:'muted',style:'margin:0'},m.desc),
+    el('div',{class:'notice'},'Reach level '+m.lvl+' to unlock this. You need '+fmt(need)+' more XP.'),el('div',{class:'left'},el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'quests'})},'Earn XP'),el('button',{type:'button',class:'btn btn-gold',onclick:()=>go({page:'shop'})},'Get a boost'))); }
+
+function botSettings(b){ const f=el('form',{class:'card'});
+  const style=el('select',{id:'bstyle'},el('option',{value:'prefix',selected:!b.slash},'Prefix commands (like !help)'),el('option',{value:'slash',selected:!!b.slash},'Slash commands (like /help)'));
+  const n=el('input',{id:'bname',maxlength:'24',value:b.name}), p=el('input',{id:'bpre',maxlength:'3',value:b.prefix}), s=el('input',{id:'bstat',maxlength:'60',value:b.status,disabled:!isPremium(myId)});
+  const colors=['#5865F2','#3BA55C','#ED4245','#FAA61A','#EB459E','#9B59B6','#1ABC9C','#2C2F33']; let color=b.color; const sw=el('div',{class:'left'});
+  const paint=()=>sw.replaceChildren(...colors.map(c=>el('button',{type:'button','aria-label':'Color '+c,'aria-pressed':String(c===color),style:'width:36px;height:36px;border-radius:50%;cursor:pointer;background:'+c+';border:3px solid '+(c===color?'#fff':'transparent'),onclick:()=>{color=c;paint();}}))); paint();
+  f.append(el('h2',{style:'margin:0;font-size:22px'},'Bot settings'),el('div',{class:'field'},el('label',{for:'bname'},'Name'),n),el('div',{class:'field'},el('label',{for:'bstyle'},'Command style'),style),el('div',{class:'field'},el('label',{for:'bpre'},'Prefix (for prefix commands)'),p),
+    el('div',{class:'field'},el('span',{style:'font-size:14px;font-weight:600;display:block;margin-bottom:8px'},'Avatar color'),sw),
+    el('div',{class:'field'},el('label',{for:'bstat'},'Status text '+(isPremium(myId)?'':'(★ Premium)')),s),
+    el('div',{class:'notice'},isPremium(myId)?'★ Premium: your bot has no "Powered by BotForge" tag.':'Free bots show "⚡ Powered by BotForge" under their messages. Premium removes it.'),
+    el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},'Save'));
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); const nm=n.value.trim(), px=p.value.trim(); if(!nm||!px) return toast('Name and prefix are needed.'); if(clean(nm)) return toast('Pick a different name.');
+    blur(); if(await saveBots([{...b,name:nm.slice(0,24),prefix:px.slice(0,3),slash:style.value==='slash',color,status:isPremium(myId)?s.value.trim().slice(0,60):b.status}])){ await reward(10,0,'save','Saved'); render(); } });
+  const box=el('div',{style:'display:flex;flex-direction:column;gap:16px'}); box.append(f, el('div',{class:'card'},el('strong',null,'Preview'),dcPreview(b,[{text:(b.slash?'/':b.prefix)+'hello'},{bot:true,text:'Hi @Steve! 👋'}]))); return box; }
+
+function connectPanel(b){
+  const box=el('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  const stat=el('div',{class:'card'},el('span',{class:'muted'},'Checking your bot…'));
+  const showStatus=async()=>{ let s; try{ s=await BF.api('GET','/api/bots/'+b.id+'/status'); }catch(e){ stat.replaceChildren(el('div',{class:'notice warn'},e.message)); return; }
+    const dot={online:'#3BD16F',starting:'#FAA61A',error:'#FF6B6B',off:'#A3A8C3'}[s.status]||'#A3A8C3';
+    const label={online:'Online',starting:'Starting…',error:'Problem',off:'Off'}[s.status]||s.status;
+    stat.replaceChildren(el('div',{class:'row'},el('div',{class:'left'},el('span',{'aria-hidden':'true',style:'width:14px;height:14px;border-radius:50%;background:'+dot}),el('strong',{style:'font-size:18px'},label),s.tag?el('span',{class:'muted'},s.tag):null,s.status==='online'?el('span',{class:'badge'},s.servers+(s.servers===1?' server':' servers')):null),
+      el('div',{class:'left'},s.hasToken&&s.enabled?el('button',{type:'button',class:'btn btn-ghost',onclick:async()=>{ try{ await BF.api('POST','/api/bots/'+b.id+'/stop'); toast('Bot stopped.'); }catch(e){ toast(e.message); } showStatus(); }},'Stop'):null,
+        s.hasToken&&!s.enabled?el('button',{type:'button',class:'btn btn-green',onclick:async()=>{ try{ await BF.api('POST','/api/bots/'+b.id+'/start'); toast('Starting…'); }catch(e){ toast(e.message); } setTimeout(showStatus,2500); }},'Start'):null,
+        s.hasToken&&s.status==='error'?el('button',{type:'button',class:'btn btn-green',onclick:async()=>{ try{ await BF.api('POST','/api/bots/'+b.id+'/start'); }catch(e){ toast(e.message); } setTimeout(showStatus,2500); }},'Try again'):null)),
+      s.error?el('div',{class:'notice warn'},s.error):null,
+      s.invite?el('a',{href:s.invite,target:'_blank',rel:'noopener noreferrer',class:'btn btn-main',style:'align-self:flex-start;text-decoration:none'},'➕ Add '+b.name+' to your server'):null,
+      s.hasToken?el('button',{type:'button',class:'btn btn-danger btn-small',style:'align-self:flex-start',onclick:async()=>{ if(!await modal('Remove the token?','Your bot stops and BotForge forgets the token.','Remove',true)) return; try{ await BF.api('DELETE','/api/bots/'+b.id+'/token'); toast('Token removed.'); }catch(e){ toast(e.message); } showStatus(); }},'Remove token'):null);
+    if(s.status==='starting') setTimeout(()=>{ if(view.page==='builder'&&view.mod==='connect'&&view.bot===b.id) showStatus(); },3000); };
+  const tok=el('input',{id:'btok',type:'password',autocomplete:'off',spellcheck:'false',placeholder:'Paste your bot token'}); const msg=el('p',{class:'muted',style:'margin:0'});
+  const f=el('form',{class:'card'},el('h2',{style:'margin:0;font-size:22px'},'🔌 Connect to Discord'),
+    el('ol',{style:'margin:0;padding-left:20px;line-height:1.9;color:#D5D8F5'},
+      el('li',null,'Open the ',el('a',{href:'https://discord.com/developers/applications',target:'_blank',rel:'noopener noreferrer'},'Discord Developer Portal ↗'),' and press New Application.'),
+      el('li',null,'Go to Bot, press Reset Token, and copy it.'),
+      el('li',null,'On the same page, turn on Server Members Intent and Message Content Intent.'),
+      el('li',null,'Paste the token here and press Save & start.'),
+      el('li',null,'Press "Add to your server" when it shows up.')),
+    el('div',{class:'notice'},'🔐 Your token is locked (encrypted) on our server. Nobody can see it after you save it, not even the owner. Never paste it anywhere else.'),
+    el('label',{for:'btok',style:'margin:0'},'Bot token'),tok,el('button',{type:'submit',class:'btn btn-green',style:'align-self:flex-start'},'Save & start'),msg);
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); const t=tok.value.trim(); if(!t) return msg.textContent='Paste your token first.'; msg.textContent='Saving…'; blur();
+    try{ await BF.api('POST','/api/bots/'+b.id+'/token',{token:t}); tok.value=''; msg.textContent=''; toast('Saved! Starting your bot…'); await reward(50,25,'save','Bot connected'); setTimeout(showStatus,2500); }catch(e){ msg.textContent=e.message; } });
+  box.append(stat,f,el('div',{class:'notice'},'Systems that already work on Discord: custom commands, welcome, goodbye, auto roles, moderation, tickets, anti-spam, anti-link, anti-raid, suggestions, starboard, leveling, economy, polls, 8-ball, dice, avatar, user info, server info, rules, help, ping and auto responder. More are coming.'));
+  showStatus(); return box; }
+function toggle(label,on,onchange){ const s=el('button',{type:'button',class:'switch',role:'switch','aria-checked':String(!!on),'aria-label':label,onclick:()=>onchange(!on)}); return s; }
+function modulePanel(b,m){
+  const cfg=cfgOf(b,m);
+  const upd=async(patch,quest)=>{ const nb={...b,modules:{...b.modules,[m.id]:{...cfg,...patch}}}; blur(); if(await saveBots([nb])){ await reward(10,0,quest||'save',quest==='module'?null:'Saved'); if(quest==='module') await reward(0,0,'save'); render(); } };
+  const head=el('div',{class:'card'},el('div',{class:'row'},el('div',{class:'left'},el('span',{class:'ic',style:'width:48px;height:48px;font-size:24px'},m.ic),el('div',null,el('div',{class:'left'},el('h2',{style:'margin:0;font-size:22px'},m.name),m.src?el('span',{class:'badge',style:'background:#2A1F4A;border-color:#4A3A80;color:#C9B8FF'},'🎨 From '+m.src):null),el('span',{class:'muted'},m.desc))),
+    el('div',{class:'left'},el('span',{class:'muted'},cfg.on?'On':'Off'),toggle('Turn '+m.name+(cfg.on?' off':' on'),cfg.on,v=>upd({on:v},v?'module':'save')))));
+  const box=el('div',{style:'display:flex;flex-direction:column;gap:16px'}); box.append(head);
+  const form=(fields,prev)=>{ const f=el('form',{class:'card'}); const inputs={};
+    for(const [k,label,type,extra] of fields){ const id='f-'+k; let inp;
+      if(type==='textarea'){ inp=el('textarea',{id,maxlength:'400'}); inp.value=cfg[k]??''; } else if(type==='number'){ inp=el('input',{id,type:'number',min:extra&&extra.min||0,max:extra&&extra.max||100000,value:cfg[k]??''}); } else inp=el('input',{id,maxlength:'80',value:cfg[k]??''});
+      inputs[k]=inp; f.append(el('div',{class:'field'},el('label',{for:id},label),inp)); }
+    f.append(el('div',{class:'muted'},'Tags you can use: {user} {server} {count} {level}'),el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},'Save'));
+    f.addEventListener('submit',ev=>{ ev.preventDefault(); const patch={}; for(const k in inputs){ const v=inputs[k].value; if(clean(v)) return toast('Please keep it friendly.'); patch[k]=inputs[k].type==='number'?(+v||0):v.trim(); } upd(patch); });
+    box.append(f); if(prev) box.append(el('div',{class:'card'},el('strong',null,'Preview'),dcPreview(b,prev(cfg)))); };
+  const P=b.slash?'/':b.prefix;
+  const rep1=t=>String(t||'').replace(/\{p\}/g,P).replace(/\{(\w+)\}/g,(x,k)=>(k in cfg&&k!=='on'&&!['user','server','count','level'].includes(k))?String(cfg[k]):x); const sub=t=>fillVars(rep1(rep1(t)),b);
+  if(m.id==='commands'){
+      const list=Array.isArray(cfg.list)?cfg.list:[]; const max=isPremium(myId)?Infinity:FREE_CMDS;
+      const card=el('div',{class:'card'},el('div',{class:'row'},el('strong',null,'Commands ('+list.length+(max===Infinity?'':' / '+max)+')'),!isPremium(myId)?el('span',{class:'muted'},'★ Premium: unlimited'):null));
+      list.forEach((c,i)=>card.append(el('div',{class:'row',style:'background:var(--panel2);border-radius:10px;padding:10px 12px'},el('div',{style:'min-width:0'},el('span',{class:'code'},P+c.cmd),el('div',{class:'muted',style:'margin-top:4px;overflow-wrap:anywhere'},c.reply)),
+        el('button',{type:'button',class:'btn btn-danger btn-small',onclick:()=>upd({list:list.filter((_,j)=>j!==i)})},'Delete'))));
+      const cmd=el('input',{id:'ncmd',maxlength:'20',placeholder:'rules'}), rep=el('textarea',{id:'nrep',maxlength:'300',placeholder:'Read #rules before chatting!'});
+      const f=el('form',{style:'display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px'},el('label',{for:'ncmd',style:'margin:0'},'New command (without '+P+')'),cmd,el('label',{for:'nrep',style:'margin:0'},'Bot replies'),rep,el('button',{type:'submit',class:'btn btn-green',style:'align-self:flex-start'},'+ Add command'));
+      f.addEventListener('submit',async ev=>{ ev.preventDefault(); const c=cmd.value.trim().toLowerCase().replace(/^[!?.$]/,''), r=rep.value.trim();
+        if(!/^[a-z0-9_-]{1,20}$/.test(c)) return toast('Command: letters, numbers, - or _ only.'); if(!r) return toast('Write what the bot replies.'); if(clean(r)) return toast('Please keep it friendly.');
+        if(list.some(x=>x.cmd===c)) return toast('That command already exists.'); if(list.length>=max) return toast('Free bots can have '+FREE_CMDS+' commands. Get Premium for unlimited.');
+        const nb={...b,modules:{...b.modules,commands:{...cfg,list:[...list,{cmd:c,reply:r}]}}}; blur(); if(await saveBots([nb])){ await reward(10,5,'cmd','Command added'); render(); } });
+      card.append(f); box.append(card);
+      if(list[0]) box.append(el('div',{class:'card'},el('strong',null,'Preview'),dcPreview(b,[{text:P+list[list.length-1].cmd},{bot:true,text:fillVars(list[list.length-1].reply,b)}])));
+      return box; }
+  if(m.fields.length) form(m.fields.map(f=>[f[0],f[1],f[3]||'text']), null);
+  if(m.cmds.length) box.append(el('div',{class:'card'},el('strong',null,'Commands'),el('div',{class:'left'},...m.cmds.map(x=>el('span',{class:'code'},P+x)))));
+  if(m.prev){ const [u,bt,emb]=m.prev; const lines=[]; if(u) lines.push({text:sub(u)}); lines.push({bot:true,embed:!!emb,text:sub(bt)});
+    box.append(el('div',{class:'card'},el('strong',null,'Preview'),dcPreview(b,lines))); }
+  const next=MODULES.filter(x=>x.cat===m.cat&&x.lvl>Math.max(m.lvl,myLevel())&&!x.off).slice(0,2);
+  if(next.length) box.append(el('div',{class:'notice'},'Level up to get stronger '+m.cat.toLowerCase()+' systems: ',next.map(x=>x.name+' (Lv '+x.lvl+')').join(', ')));
+  return box; }
+
+/* ---------- Quests & sponsors ---------- */
+function renderQuests(){
+  const s=st(myId); const d=today(); const q=s.qDate===d?s.q:{};
+  app.append(el('div',{class:'hero',style:'padding-bottom:14px'},el('h1',null,'Daily ',el('span',{class:'grad'},'quests')),el('p',{class:'muted',style:'margin:0'},'New quests every day. Finish them for XP and coins.')), levelCard());
+  const list=el('div',{class:'card',style:'margin-top:16px'},el('h2',{style:'margin:0;font-size:22px'},'Today'));
+  for(const x of QUESTS){ const need=x.need||1; const cur=x.id==='daily'?(s.lastDaily===d?1:0):Math.min(+(q[x.id]||0),need); const done=cur>=need;
+    list.append(el('div',{class:'quest'+(done?' done':'')},el('span',{class:'ic'},done?'✅':'🎯'),el('div',{style:'flex:1'},el('strong',null,x.name),el('div',{class:'muted'},x.id==='daily'?'XP and coins grow with your streak':'+'+x.xp+' XP · +'+x.coins+' coins'+(need>1?' · '+cur+'/'+need:''))),
+      x.id==='daily'&&!done?el('button',{type:'button',class:'btn btn-gold btn-small',onclick:claimDaily},'Claim'):null)); }
+  app.append(list);
+  const ads=s.adDate===d?s.ads:0;
+  app.append(el('div',{class:'card',style:'margin-top:16px'},el('div',{class:'row'},el('div',null,el('h2',{style:'margin:0;font-size:22px'},'📺 Watch a sponsor'),el('span',{class:'muted'},'+'+S().adXp+' XP and +'+S().adCoins+' coins each · '+ads+'/'+S().adMax+' today')),
+    el('button',{type:'button',class:'btn btn-main',disabled:ads>=S().adMax,onclick:watchAd},ads>=S().adMax?'Come back tomorrow':'Watch (15s)')))); }
+function pickAd(){ const ads=conf.ads.filter(a=>a&&a.title); if(ads.length) return ads[Math.floor(Math.random()*ads.length)];
+  const cr=Object.keys(conf.creators).filter(id=>profiles[id]); if(cr.length){ const id=cr[Math.floor(Math.random()*cr.length)]; const c=conf.creators[id]; return {title:'Check out '+(profiles[id].display||profiles[id].username),text:'Use creator code '+c.code+' and support them!',link:/^https:\/\//.test(c.link||'')?c.link:''}; }
+  return {title:'Invite your friends to BotForge',text:'Building bots is more fun together. Share the site with your friends!'}; }
+function watchAd(){ const s=st(myId); const d=today(); const ads=s.adDate===d?s.ads:0; if(ads>=S().adMax) return;
+  const ad=pickAd(); let left=AD_SECONDS; const timer=el('strong',{'aria-live':'polite'},left+'s');
+  const claim=el('button',{type:'button',class:'btn btn-green',disabled:true,onclick:async()=>{ ov.remove(); stats[myId]={...st(myId),adDate:d,ads:ads+1}; await reward(S().adXp,S().adCoins,'ad','Sponsor watched'); }},'Claim reward');
+  const box=el('div',{class:'card',role:'dialog','aria-modal':'true','aria-labelledby':'ad-t',style:'max-width:480px;width:100%'},el('span',{class:'badge',style:'align-self:flex-start'},'Sponsored'),
+    el('h3',{id:'ad-t',style:'margin:0;font-size:24px'},String(ad.title)),el('p',{style:'margin:0;line-height:1.6;white-space:pre-wrap'},String(ad.text||'')),
+    ad.link?el('a',{href:ad.link,target:'_blank',rel:'noopener noreferrer'},'Open ↗'):null,
+    window.BF_ADSENSE?el('ins',{class:'adsbygoogle',style:'display:block;min-height:120px','data-ad-client':window.BF_ADSENSE,'data-ad-format':'auto','data-full-width-responsive':'true'}):null,
+    el('div',{class:'row'},el('span',{class:'muted'},'Reward in ',timer),el('div',{class:'left'},el('button',{type:'button',class:'btn btn-ghost',onclick:()=>{clearInterval(iv);ov.remove();}},'Close'),claim)));
+  const ov=el('div',{style:'position:fixed;inset:0;background:rgba(5,5,12,.8);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50'},box);
+  document.body.append(ov); if(window.BF_ADSENSE){ try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){} }
+  const iv=setInterval(()=>{ if(document.hidden) return; left--; timer.textContent=left>0?left+'s':'now!'; if(left<=0){ clearInterval(iv); claim.disabled=false; claim.focus(); } },1000); }
+
+/* ---------- Shop ---------- */
+function renderShop(){
+  const c=coins(myId); const s=st(myId);
+  app.append(el('div',{class:'hero',style:'padding-bottom:14px'},el('h1',null,'Coin ',el('span',{class:'grad'},'shop')),el('p',{class:'muted',style:'margin:0'},'Spend the coins you earned. Coins can\'t be bought with real money.')),
+    el('div',{class:'card',style:'margin-bottom:16px'},el('div',{class:'row'},el('div',{class:'stat'},el('b',null,'🪙 '+fmt(c)),el('span',{class:'muted'},'Your coins')),
+      el('div',{class:'muted'},isPremium(myId)?'★ Premium '+(s.premiumUntil?'until '+fmtDate(s.premiumUntil):'forever'):'No Premium yet',(s.boostUntil||0)>Date.now()?' · ⚡ Boost until '+new Date(s.boostUntil).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''))));
+  const prem=el('div',{class:'card',style:'margin-bottom:16px;border-color:#A8842A;box-shadow:0 0 0 1px rgba(255,197,61,.3)'},el('h2',{style:'margin:0;font-size:22px'},'★ Premium'),
+    el('ul',{style:'margin:0;padding-left:20px;line-height:1.9'},el('li',null,'No "Powered by BotForge" on your bots'),el('li',null,'2× XP from everything'),el('li',null,'3 bots instead of 1'),el('li',null,'Unlimited custom commands'),el('li',null,'Custom bot status and a gold ring')));
+  app.append(prem);
+  const g=el('div',{class:'grid'});
+  for(const it of SHOP){ const can=c>=it.price&&!(it.id==='slot'&&(s.slots||0)>=4);
+    g.append(el('div',{class:'card'},el('div',{class:'row'},el('span',{class:'ic',style:'width:44px;height:44px;font-size:22px'},it.ic),el('span',{class:'badge'},'🪙 '+fmt(it.price))),el('strong',null,it.name),el('span',{class:'muted'},it.desc),
+      el('button',{type:'button',class:it.id.startsWith('prem')?'btn btn-gold':'btn btn-main',disabled:!can,onclick:()=>buy(it)},can?'Buy':c<it.price?'Need '+fmt(it.price-c)+' more':'Max reached'))); }
+  app.append(g, redeemBox()); }
+async function buy(it){ if(coins(myId)<it.price) return; if(!await modal('Buy '+it.name+'?','It costs '+fmt(it.price)+' coins.','Buy')) return;
+  const s={...st(myId)}; s.spent=(s.spent||0)+it.price;
+  if(it.id==='prem7'||it.id==='prem30') s.premiumUntil=Math.max(Date.now(),s.premiumUntil||0)+(it.id==='prem7'?7:30)*DAY;
+  if(it.id==='slot') s.slots=(s.slots||0)+1;
+  if(it.id==='boost') s.boostUntil=Math.max(Date.now(),s.boostUntil||0)+DAY;
+  if(await saveStats(s)){ toast('Bought '+it.name+'!',true); render(); } }
+
+/* ---------- Creators ---------- */
+function renderCreators(){
+  app.append(el('div',{class:'hero',style:'padding-bottom:14px'},el('h1',null,'Creator ',el('span',{class:'grad'},'program')),el('p',{class:'muted',style:'margin:0;font-size:17px'},'Make videos about Discord or bots? Get your own code and earn rewards.')));
+  app.append(el('div',{class:'grid',style:'margin-bottom:18px'},...[['🎟','Your own code','Fans use it when they sign up and get +200 XP and +200 coins.'],['🪙','Earn for every fan','+150 coins and +100 XP for each person who uses your code.'],['🎬','Creator badge','A Creator badge on your name everywhere.'],['📺','Free sponsor slot','Your channel shows up in the sponsor videos.']].map(x=>el('div',{class:'card'},el('span',{class:'ic',style:'width:44px;height:44px;font-size:22px'},x[0]),el('strong',null,x[1]),el('span',{class:'muted'},x[2])))));
+  const list=Object.keys(conf.creators).filter(id=>profiles[id]).sort((a,b)=>refCount(b)-refCount(a));
+  if(list.length){ app.append(el('h2',{style:'font-size:24px;margin:0 0 12px'},'Our creators'));
+    app.append(el('div',{class:'grid',style:'margin-bottom:18px'},...list.map(id=>el('div',{class:'card'},el('div',{class:'left'},avatar(id),el('div',null,el('strong',null,profiles[id].display||profiles[id].username),el('div',{class:'muted',style:'font-size:13px'},refCount(id)+' fans joined'))),
+      el('div',{class:'left'},el('span',{class:'muted'},'Code:'),el('span',{class:'code'},conf.creators[id].code)))))); }
+  if(!hasAccount()) return app.append(el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'signup'})},'Create an account to apply'));
+  if(isCreator(myId)){ const c=conf.creators[myId]; return app.append(el('div',{class:'card',style:'border-color:#6A2A74'},el('h2',{style:'margin:0;font-size:22px'},'🎬 You\'re a creator!'),el('div',{class:'left'},el('span',null,'Your code:'),el('span',{class:'code',style:'font-size:20px'},c.code)),
+    el('div',{class:'muted'},refCount(myId)+' people joined with your code · you earned 🪙 '+fmt(refCount(myId)*150)+' and '+fmt(refCount(myId)*100)+' XP'))); }
+  const a=apps[myId]; const f=el('form',{class:'card'});
+  const plat=el('select',{id:'cp'},...['YouTube','TikTok','Twitch','Other'].map(x=>el('option',{value:x,selected:a&&a.platform===x},x)));
+  const link=el('input',{id:'cl',maxlength:'120',placeholder:'https://youtube.com/@you',value:a?a.link:''}), subs=el('input',{id:'cs',inputmode:'numeric',maxlength:'10',value:a?String(a.subs||''):''}), code=el('input',{id:'cc',maxlength:'12',placeholder:'e.g. STEVE',value:a?a.code:'',style:'text-transform:uppercase'});
+  const msg=el('p',{class:'muted',style:'margin:0'});
+  f.append(el('h2',{style:'margin:0;font-size:22px'},a?'Your application':'Apply'),a?el('div',{class:'notice'},a.status==='declined'?'Not approved this time. You can update and try again.':'Sent. The owner will review it.'):null,
+    el('div',{class:'field'},el('label',{for:'cp'},'Platform'),plat),el('div',{class:'field'},el('label',{for:'cl'},'Channel link'),link),el('div',{class:'field'},el('label',{for:'cs'},'Followers'),subs),el('div',{class:'field'},el('label',{for:'cc'},'The code you want (3–12 letters or numbers)'),code),
+    el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},a?'Update':'Apply'),msg);
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); const l=link.value.trim(), cd=code.value.trim().toUpperCase();
+    if(!/^https:\/\//.test(l)) return msg.textContent='Add your channel link, starting with https://';
+    if(!/^[A-Z0-9]{3,12}$/.test(cd)) return msg.textContent='Code: 3–12 letters or numbers.'; if(clean(cd)) return msg.textContent='Pick a different code.';
+    if(Object.values(conf.creators).some(c=>c.code===cd)) return msg.textContent='That code is taken.';
+    blur(); try{ await db.doc('creatorapp/'+myId).set({platform:plat.value,link:l.slice(0,120),subs:parseInt(subs.value.replace(/\D/g,''),10)||0,code:cd,status:'pending',t:Date.now()}); toast('Application sent!'); render(); }catch(e){ msg.textContent='Could not send.'; } });
+  app.append(f); }
+
+/* ---------- Leaderboard & profile ---------- */
+function renderLeaderboard(){
+  app.append(el('div',{class:'hero',style:'padding-bottom:14px'},el('h1',null,'Leader',el('span',{class:'grad'},'board'))));
+  const ids=Object.keys(profiles).filter(id=>!isBanned(id)&&(!profiles[id].hideLb||id===myId)).sort((a,b)=>totalXp(b)-totalXp(a)).slice(0,50);
+  if(!ids.length) return app.append(el('p',{class:'muted'},'No one here yet.'));
+  const t=el('table',null,el('thead',null,el('tr',null,el('th',null,'#'),el('th',null,'Builder'),el('th',null,'Level'),el('th',null,'XP'),el('th',null,'Streak'))));
+  const tb=el('tbody'); ids.forEach((id,i)=>tb.append(el('tr',{style:id===myId?'background:#1C2040':''},el('td',null,i<3?['🥇','🥈','🥉'][i]:String(i+1)),
+    el('td',null,el('button',{type:'button',class:'btn btn-ghost btn-small',style:'display:flex;gap:8px;align-items:center;background:none;border:none;padding:0',onclick:()=>go({page:'profile',uid:id})},avatar(id,30),profiles[id].display||profiles[id].username)),
+    el('td',null,String(levelOf(totalXp(id)))),el('td',null,fmt(totalXp(id))),el('td',null,'🔥 '+(st(id).streak||0)))));
+  t.append(tb); app.append(el('div',{class:'card tablebox'},t)); }
+function profileCard(id){ const p=profiles[id]||{}; const xp=totalXp(id), lp=levelProgress(xp); const s=st(id);
+  const link=/^https:\/\//.test(p.link||'')?p.link:'';
+  return el('div',{class:'card',style:'margin-top:14px;padding:0;overflow:hidden'},el('div',{style:'height:110px;background:'+bannerCss(p)}),
+    el('div',{style:'padding:0 20px 20px;display:flex;flex-direction:column;gap:12px'},
+      el('div',{class:'left',style:'gap:16px;margin-top:-40px;align-items:flex-end'},el('span',{style:'border:5px solid var(--panel);border-radius:50%;display:inline-flex'},avatar(id,84)),
+        el('div',{style:'padding-bottom:4px'},el('h1',{style:'margin:0;font-size:28px'},p.display||p.username),el('div',{class:'muted'},'@'+p.username+(p.pronouns?' · '+p.pronouns:'')))),
+      el('div',{class:'left'},...badges(id)),
+      p.bio?el('p',{style:'margin:0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere'},p.bio):null,
+      (p.game||link)?el('div',{class:'left'},p.game?el('span',{class:'badge'},'🎮 '+p.game):null,link?el('a',{href:link,target:'_blank',rel:'noopener noreferrer',style:'font-size:14px'},'🔗 My channel ↗'):null):null,
+      el('div',{class:'xpbar'},el('span',{style:'width:'+lp.pct+'%'})),el('span',{class:'muted'},'Level '+lp.l+' · '+fmt(xp)+' XP · 🔥 '+(s.streak||0)+' day streak · '+MODULES.filter(m=>m.lvl<=lp.l).length+' systems unlocked'))); }
+
+function renderSettings(){
+  const p={...me()}; const prem=isPremium(myId);
+  app.append(el('div',{class:'hero',style:'padding-bottom:10px'},el('h1',null,'Profile ',el('span',{class:'grad'},'settings')),el('p',{class:'muted',style:'margin:0'},'Change how you look on BotForge. Your username @'+p.username+' can\'t be changed.')));
+  const previewBox=el('div');
+  let avColor=AV_COLORS.includes(p.avColor)?p.avColor:'', emoji=AV_EMOJIS.includes(p.emoji)?p.emoji:'', banner=BANNERS.some(b=>b.id===p.banner)?p.banner:'blurple';
+  const f=el('form',{class:'card'});
+  const disp=el('input',{id:'sdisp',maxlength:'30',value:p.display||''});
+  const pron=el('input',{id:'spron',maxlength:'20',value:p.pronouns||'',placeholder:'optional'});
+  const bio=el('textarea',{id:'sbio',maxlength:'200',placeholder:'Tell people about you and your bots'}); bio.value=p.bio||'';
+  const game=el('input',{id:'sgame',maxlength:'30',value:p.game||'',placeholder:'e.g. Minecraft'});
+  const link=el('input',{id:'slink',maxlength:'120',value:p.link||'',placeholder:'https://youtube.com/@you'});
+  const hide=el('input',{type:'checkbox',id:'shide',checked:!!p.hideLb,style:'width:auto'});
+  const colorRow=el('div',{class:'left'}), emojiRow=el('div',{class:'left'}), bannerRow=el('div',{class:'left'});
+  const live=()=>({...p,display:disp.value.trim()||p.username,bio:bio.value.trim(),pronouns:pron.value.trim(),game:game.value.trim(),link:link.value.trim(),avColor,emoji,banner});
+  const refresh=()=>{ const keep=profiles[myId]; profiles[myId]=live(); previewBox.replaceChildren(el('strong',null,'Preview'),profileCard(myId)); profiles[myId]=keep; };
+  const paint=()=>{
+    colorRow.replaceChildren(el('button',{type:'button','aria-label':'Automatic color','aria-pressed':String(!avColor),style:'width:36px;height:36px;border-radius:50%;cursor:pointer;background:conic-gradient(#5865F2,#3BA55C,#FAA61A,#EB459E,#5865F2);border:3px solid '+(!avColor?'#fff':'transparent'),onclick:()=>{avColor='';paint();}}),
+      ...AV_COLORS.map(c=>el('button',{type:'button','aria-label':'Color '+c,'aria-pressed':String(c===avColor),style:'width:36px;height:36px;border-radius:50%;cursor:pointer;background:'+c+';border:3px solid '+(c===avColor?'#fff':'transparent'),onclick:()=>{avColor=c;paint();}})));
+    emojiRow.replaceChildren(...AV_EMOJIS.map(e=>el('button',{type:'button','aria-label':e?'Emoji '+e:'First letter','aria-pressed':String(e===emoji),style:'width:40px;height:40px;border-radius:10px;cursor:pointer;font-size:20px;background:var(--panel2);border:2px solid '+(e===emoji?'var(--main)':'var(--line)'),onclick:()=>{emoji=e;paint();}},e||'Aa')));
+    bannerRow.replaceChildren(...BANNERS.map(b=>{ const locked=b.prem&&!prem; return el('button',{type:'button','aria-label':'Banner '+b.id+(locked?' (Premium)':''),'aria-pressed':String(b.id===banner),disabled:locked,
+      style:'width:76px;height:40px;border-radius:10px;cursor:'+(locked?'not-allowed':'pointer')+';background:'+b.css+';border:3px solid '+(b.id===banner?'#fff':'transparent')+';color:#fff;font-size:12px;font-weight:700;opacity:'+(locked?'.5':'1'),onclick:()=>{banner=b.id;paint();}},locked?'★':''); }));
+    refresh(); };
+  [disp,pron,bio,game,link].forEach(i=>i.addEventListener('input',refresh));
+  const msg=el('p',{class:'muted',style:'margin:0'});
+  f.append(el('div',{class:'field'},el('label',{for:'sdisp'},'Display name'),disp),
+    el('div',{class:'field'},el('label',{for:'spron'},'Pronouns'),pron),
+    el('div',{class:'field'},el('label',{for:'sbio'},'About me (200 characters)'),bio),
+    el('div',{class:'field'},el('label',{for:'sgame'},'Favorite game'),game),
+    el('div',{class:'field'},el('label',{for:'slink'},'YouTube, TikTok or Twitch link'),link),
+    el('div',{class:'field'},el('span',{style:'font-size:14px;font-weight:600;display:block;margin-bottom:8px'},'Avatar emoji'),emojiRow),
+    el('div',{class:'field'},el('span',{style:'font-size:14px;font-weight:600;display:block;margin-bottom:8px'},'Avatar color'),colorRow),
+    el('div',{class:'field'},el('span',{style:'font-size:14px;font-weight:600;display:block;margin-bottom:8px'},'Banner'+(prem?'':' (★ = Premium)')),bannerRow),
+    el('label',{for:'shide',class:'left',style:'font-weight:500;cursor:pointer'},hide,'Hide me from the leaderboard'),
+    el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},'Save profile'),msg);
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); const v=live();
+    if(!disp.value.trim()) return msg.textContent='Add a display name.';
+    if(clean(v.display+' '+v.bio+' '+v.pronouns+' '+v.game)) return msg.textContent='Please keep it friendly.';
+    if(v.link&&!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|tiktok\.com|twitch\.tv)\//i.test(v.link)) return msg.textContent='Link must be YouTube, TikTok or Twitch and start with https://';
+    if(/(\+?\d[\d\s-]{8,}\d)/.test(v.bio)) return msg.textContent='Don\'t put phone numbers in your bio.';
+    const out={username:p.username,ref:p.ref||'',t:p.t||Date.now(),display:v.display.slice(0,30),bio:v.bio.slice(0,200),pronouns:v.pronouns.slice(0,20),game:v.game.slice(0,30),link:v.link.slice(0,120),avColor,emoji,banner,hideLb:hide.checked};
+    msg.textContent='Saving…'; blur();
+    try{ await db.doc('profiles/'+myId).set(out); profiles[myId]={...profiles[myId],...out}; toast('Profile saved!'); await reward(0,0,'save'); render(); }catch(e){ msg.textContent='Could not save.'; } });
+  app.append(el('div',{class:'builder'},el('div',{class:'main'},f),el('div',{class:'side',style:'max-width:420px;flex:1 1 320px'},previewBox)));
+  paint();
+  const lk=el('div',{class:'card',style:'margin-top:22px'},el('h2',{style:'margin:0;font-size:20px'},'💬 Link Discord'),el('span',{class:'muted'},'Loading…'));
+  (async()=>{ let st; try{ st=await BF.api('GET','/api/discord/status'); }catch(e){ lk.remove(); return; } if(!st.available){ lk.remove(); return; }
+    const join=st.invite?el('a',{href:st.invite,target:'_blank',rel:'noopener noreferrer'},'BotForge Discord ↗'):el('span',null,'BotForge Discord');
+    if(st.linked) lk.replaceChildren(el('h2',{style:'margin:0;font-size:20px'},'💬 Discord linked ✅'),el('p',{class:'muted',style:'margin:0'},'Chatting in the ',join,' gives you XP here. Today: '+st.xpToday+' / '+st.cap+' XP.'),
+      el('button',{type:'button',class:'btn btn-ghost btn-small',style:'align-self:flex-start',onclick:async()=>{ try{ await BF.api('POST','/api/discord/unlink'); toast('Discord unlinked.'); render(); }catch(e){ toast(e.message); } }},'Unlink'));
+    else { const out=el('div'); lk.replaceChildren(el('h2',{style:'margin:0;font-size:20px'},'💬 Link Discord'),el('p',{class:'muted',style:'margin:0'},'Link your Discord account and get XP and coins for chatting in the ',join,' (up to '+st.cap+' XP a day).'),
+      el('button',{type:'button',class:'btn btn-main',style:'align-self:flex-start',onclick:async()=>{ try{ const r=await BF.api('POST','/api/discord/link-code'); out.replaceChildren(el('div',{class:'notice'},'In the BotForge Discord, type ',el('span',{class:'code'},'/link '+r.code),' or ',el('span',{class:'code'},'!link '+r.code),'. The code works for 15 minutes.')); }catch(e){ toast(e.message); } }},'Get code'),out); } })();
+  app.append(lk);
+  const op=el('input',{id:'op',type:'password',autocomplete:'current-password'}), np=el('input',{id:'np',type:'password',autocomplete:'new-password'}), pm=el('p',{class:'muted',style:'margin:0'});
+  const pf=el('form',{class:'card',style:'margin-top:22px'},el('h2',{style:'margin:0;font-size:20px'},'🔑 Password & login'),
+    el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px'},el('div',null,el('label',{for:'op'},'Current password'),op),el('div',null,el('label',{for:'np'},'New password (8+ characters)'),np)),
+    el('div',{class:'left'},el('button',{type:'submit',class:'btn btn-main'},'Change password'),el('button',{type:'button',class:'btn btn-ghost',onclick:async()=>{ try{ await BF.api('POST','/api/logout'); }catch(e){} location.reload(); }},'Log out')),pm);
+  pf.addEventListener('submit',async ev=>{ ev.preventDefault(); if(np.value.length<8) return pm.textContent='New password must be at least 8 characters.'; pm.textContent='Saving…';
+    try{ await BF.api('POST','/api/password',{oldPassword:op.value,newPassword:np.value}); op.value=''; np.value=''; pm.textContent='Password changed.'; toast('Password changed!'); }catch(e){ pm.textContent=e.message; } });
+  const dp=el('input',{id:'dp',type:'password',autocomplete:'current-password'}), dm=el('p',{class:'muted',style:'margin:0'});
+  const df=el('form',{class:'card',style:'margin-top:16px;border-color:#5A2A3A'},el('h2',{style:'margin:0;font-size:20px;color:var(--danger)'},'Delete account'),
+    el('p',{class:'muted',style:'margin:0'},'Removes your account, profile, level, coins and all your bots. This can\'t be undone.'),
+    el('div',{class:'field',style:'max-width:320px'},el('label',{for:'dp'},'Type your password to confirm'),dp),el('button',{type:'submit',class:'btn btn-danger',style:'align-self:flex-start'},'Delete my account'),dm);
+  df.addEventListener('submit',async ev=>{ ev.preventDefault(); if(!dp.value) return dm.textContent='Type your password.';
+    if(!await modal('Delete your account?','You lose your level, coins, Premium and every bot. This can\'t be undone.','Delete everything',true)) return;
+    try{ await BF.api('POST','/api/delete-account',{password:dp.value}); location.reload(); }catch(e){ dm.textContent=e.message; } });
+  app.append(pf,df);
+}
+
+function renderProfile(){ const id=view.uid, p=profiles[id]; if(!p) return go({page:'leaderboard'}); const xp=totalXp(id), lp=levelProgress(xp);
+  app.append(el('div',{class:'left',style:'margin-top:14px'},el('button',{type:'button',class:'btn btn-ghost',onclick:()=>go({page:'leaderboard'})},'← Leaderboard'),id===myId?el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'settings'})},'⚙ Edit profile'):null),
+    profileCard(id));
+  if(iAmOwner&&id!==myId) app.append(ownerTools(id)); }
+
+
+/* ---------- Info pages ---------- */
+function infoPage(title,sections){ app.append(el('div',{class:'hero',style:'padding-bottom:10px'},el('h1',null,title)));
+  app.append(el('div',{class:'card',style:'max-width:780px;gap:18px'},...sections.map(([h,items])=>el('div',null,el('h2',{style:'margin:0 0 8px;font-size:20px'},h),
+    Array.isArray(items)?el('ul',{style:'margin:0;padding-left:20px;line-height:1.8;color:#D5D8F5'},...items.map(x=>el('li',null,x))):el('p',{style:'margin:0;line-height:1.7;color:#D5D8F5'},items))))); }
+function renderRules(){ infoPage('Community rules',[
+  ['Be kind',['No bullying, hate, threats or harassment.','No swearing in names, bios or bot messages.','Treat everyone the way you want to be treated.']],
+  ['Stay safe',['Never share your real name, address, school, phone number or passwords.','Never post your Discord bot token anywhere. Anyone who has it controls your bot.','If someone makes you feel unsafe, tell a trusted adult and report it.']],
+  ['Play fair',['No cheating XP or coins, and no using bugs on purpose. Found a bug? Tell the owner.','One account per person.','No scams, fake giveaways or spam.']],
+  ['Bots',['Your bot must follow Discord\'s rules.','No bots that spam, raid, steal accounts or hurt other servers.']],
+  ['What happens if you break the rules','Staff can remove XP or coins, take away Premium, or ban your account. Bans can have a reason that you will see.']]); }
+function renderTerms(){ infoPage('Terms',[
+  ['Who can use BotForge','You must be 13 or older, the same age Discord requires. If you are under 18, ask a parent or guardian before you sign up.'],
+  ['Coins, XP and Premium',['Coins and XP are just for fun inside BotForge. They have no real-money value.','You can\'t buy coins with real money, and you can\'t turn them into money or items outside BotForge.','Premium bought with coins or codes can end if the owner resets accounts or closes BotForge.']],
+  ['Your bots','You own the settings you make. Running bots on Discord is not available yet. When it is, you will be able to turn it on from "Connect to Discord".'],
+  ['Changes','The owner can change levels, systems, rewards and these terms at any time. Big changes will be posted in the announcement bar.'],
+  ['No guarantee','BotForge is a project in progress. Things can break or change, so don\'t keep anything important only here.']]); }
+function renderPrivacy(){ infoPage('Privacy',[
+  ['What we keep',['Your username, display name and the profile things you choose to add (bio, favorite game, channel link, avatar and banner).','Your level, XP, coins, streak, quests and purchases.','Your bots and their settings. Only you can see these.','Creator applications, if you send one.']],
+  ['Who can see it','Your profile, level and creator status are public on BotForge. Your bots are private. The owner can see public information and everything in the owner panel.'],
+  ['What we don\'t do',['We don\'t ask for your real name, email or phone number.','We don\'t sell your information or show you targeted ads.','We never ask for your Discord password.']],
+  ['Where it\'s stored','On BotForge\'s own server. Passwords are stored scrambled (hashed), so nobody, not even the owner, can read them.'],
+  ['Delete your data','Go to ⚙ Profile settings → Delete my account. Your profile, level, coins and bots are removed.']]); }
+function renderFaq(){ const qa=[['Is BotForge free?','Yes. Everything is free. Premium is bought with coins you earn, not real money.'],['How do I level up?','Claim your daily reward, finish daily quests, watch sponsors, and build your bots. Every level unlocks new systems.'],
+  ['How many systems are there?',MODULES.filter(m=>!m.off).length+' systems over '+MAX_LEVEL+' levels. The higher the level, the stronger the systems.'],['Can I put my bot in my Discord server?','Not yet. Hosting is coming soon. For now you can design and set up your bot.'],
+  ['What does Premium do?','No "Powered by BotForge" on your bots, 2× XP, 3 bots, unlimited commands, a custom status, special banners and a gold ring.'],['What is a creator code?','Creators share codes in their videos. Use one when you sign up to get +200 XP and +200 coins.'],
+  ['I found a bug or someone is breaking the rules','Tell the owner. Staff can fix it and ban people who break the rules.']];
+  app.append(el('div',{class:'hero',style:'padding-bottom:10px'},el('h1',null,'Questions')),el('div',{style:'max-width:780px;display:flex;flex-direction:column;gap:10px'},...qa.map(([q,a])=>el('details',{class:'card'},el('summary',{style:'cursor:pointer;font-weight:600'},q),el('p',{style:'margin:0;line-height:1.7;color:#D5D8F5'},a))))); }
+function footer(){ const l=(t,p)=>el('button',{type:'button',class:'linkbtn',style:'color:var(--muted);font-weight:500',onclick:()=>go({page:p})},t);
+  return el('footer',{style:'border-top:1px solid var(--line);margin-top:48px;padding:22px 0;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center'},
+    el('span',{class:'muted'},'© 2027 BotForge · Not made by or connected to Discord.'),el('div',{class:'left',style:'gap:18px'},l('Rules','rules'),l('Terms','terms'),l('Privacy','privacy'),l('Questions','faq'))); }
+/* ---------- Admin (owner) ---------- */
+const S=()=>conf.settings;
+function eventOn(){ return conf.event&&conf.event.until>Date.now()&&conf.event.mult>1; }
+function isLocked(m){ return m.off || myLevel()<m.lvl || (m.prem&&!isPremium(myId)); }
+function applyMods(){ for(const m of MODULES){ if(m.baseLvl===undefined) m.baseLvl=m.lvl; const o=conf.mods[m.id]||{}; m.lvl=o.lvl>0?o.lvl:m.baseLvl; m.off=!!o.off; m.prem=!!o.prem; } MODULES.sort((a,b)=>a.lvl-b.lvl); }
+async function saveConf(patch,logText){ const next={...conf,...patch}; if(logText) next.log=[{t:Date.now(),text:String(logText).slice(0,140)},...(conf.log||[])].slice(0,60);
+  try{ await db.doc('config/main').set(next); conf=next; return true; }catch(e){ toast('Only the owner can change this.'); return false; } }
+const uname=id=>profiles[id]?'@'+profiles[id].username:'someone';
+async function sha(text){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('botforge-v1:'+text)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function randomCode(){ const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const r=crypto.getRandomValues(new Uint8Array(8)); let s=''; r.forEach((x,i)=>{ s+=a[x%a.length]; if(i===3) s+='-'; }); return 'BOT-'+s; }
+const codeUses=h=>Object.values(stats).filter(x=>(x.redeemed||[]).includes(h)).length;
+const rewardText=c=>c.type==='premium'?(c.amount?c.amount+' days of Premium':'Premium forever'):fmt(c.amount)+(c.type==='xp'?' XP':' coins');
+
+function redeemBox(){ const f=el('form',{class:'card',style:'margin-top:18px'}); const input=el('input',{id:'rcode',maxlength:'30',placeholder:'BOT-XXXX-XXXX',autocomplete:'off',style:'text-transform:uppercase;font-family:ui-monospace,Menlo,monospace'}); const msg=el('p',{class:'muted',style:'margin:0'});
+  f.append(el('h2',{style:'margin:0;font-size:22px'},'🎁 Redeem a code'),el('label',{for:'rcode'},'Code'),input,el('button',{type:'submit',class:'btn btn-gold',style:'align-self:flex-start'},'Redeem'),msg);
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); const code=input.value.trim().toUpperCase(); if(!code) return msg.textContent='Type a code.';
+    const h=await sha(code); const c=conf.codes[h]; if(!c) return msg.textContent='That code doesn\'t exist.';
+    if(c.exp&&Date.now()>c.exp) return msg.textContent='That code has expired.';
+    const s={...st(myId)}; s.redeemed=[...(s.redeemed||[])]; if(s.redeemed.includes(h)) return msg.textContent='You already used this code.';
+    if(c.max&&codeUses(h)>=c.max) return msg.textContent='This code has run out.';
+    s.redeemed.push(h); if(c.type==='coins') s.coins=(s.coins||0)+c.amount; if(c.type==='xp') s.xp=(s.xp||0)+c.amount; if(c.type==='premium') s.premiumUntil=c.amount?Math.max(Date.now(),s.premiumUntil||0)+c.amount*DAY:Date.now()+3650*DAY;
+    blur(); if(await saveStats(s)){ toast('Code redeemed: '+rewardText(c)+'!',true); render(); } });
+  return f; }
+
+function ownerTools(id){ const g=conf.grants[id]||{}; const s=st(id);
+  const xp=el('input',{id:'gxp',type:'number',value:'100'}), co=el('input',{id:'gco',type:'number',value:'500'}), lv=el('input',{id:'glv',type:'number',min:'1',max:String(MAX_LEVEL),value:String(levelOf(totalXp(id)))});
+  const reason=el('input',{id:'gban',maxlength:'100',placeholder:'Reason (optional)',value:conf.banReasons[id]||''});
+  const give=async(kind,val)=>{ const cur={...(conf.grants[id]||{})}; if(kind==='xp') cur.xp=(+cur.xp||0)+val; if(kind==='coins') cur.coins=(+cur.coins||0)+val;
+    if(await saveConf({grants:{...conf.grants,[id]:cur}},(val>=0?'Gave ':'Took ')+fmt(Math.abs(val))+' '+(kind==='xp'?'XP':'coins')+(val>=0?' to ':' from ')+uname(id))) toast('Done!'); };
+  const premDays=async days=>{ const ns={...s}; ns.premiumUntil=days===null?0:days===0?Date.now()+3650*DAY:Math.max(Date.now(),s.premiumUntil||0)+days*DAY;
+    const cur={...(conf.grants[id]||{})}; if(days===null) cur.premium=false;
+    try{ await db.doc('stats/'+id).set(ns); stats[id]=ns; await saveConf({grants:{...conf.grants,[id]:cur}},(days===null?'Removed Premium from ':'Gave Premium ('+(days||'forever')+(days?' days':'')+') to ')+uname(id)); toast('Done!'); render(); }catch(e){ toast('Could not update.'); } };
+  const setLevel=async()=>{ const L=Math.max(1,Math.min(MAX_LEVEL,+lv.value||1)); const need=LEVELS[L-1]; const cur={...(conf.grants[id]||{})}; cur.xp=(+cur.xp||0)+(need-totalXp(id));
+    if(await saveConf({grants:{...conf.grants,[id]:cur}},'Set '+uname(id)+' to level '+L)) toast('Level set to '+L+'!'); };
+  const resetAll=async()=>{ if(!await modal('Reset '+uname(id)+'?','Their XP, coins, streak, Premium and purchases go back to zero. Their bots stay.','Reset',true)) return;
+    try{ await db.doc('stats/'+id).set({xp:0,coins:0,spent:0,streak:0,lastDaily:'',qDate:'',q:{},adDate:'',ads:0,premiumUntil:0,boostUntil:0,slots:0,redeemed:s.redeemed||[]}); const gr={...conf.grants}; delete gr[id]; await saveConf({grants:gr},'Reset '+uname(id)); toast('Reset.'); render(); }catch(e){ toast('Could not reset.'); } };
+  const code=el('input',{id:'gcode',maxlength:'12',placeholder:'e.g. STEVE',style:'text-transform:uppercase',value:conf.creators[id]?conf.creators[id].code:''});
+  return el('div',{class:'card',style:'margin-top:16px;border-color:#6A5010'},el('h2',{style:'margin:0;font-size:20px'},'👑 Owner tools'),
+    el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(220px,1fr))'},
+      el('div',null,el('label',{for:'gxp'},'XP (negative takes away)'),el('div',{class:'left',style:'flex-wrap:nowrap'},xp,el('button',{type:'button',class:'btn btn-main btn-small',onclick:()=>give('xp',+xp.value||0)},'Give'))),
+      el('div',null,el('label',{for:'gco'},'Coins (negative takes away)'),el('div',{class:'left',style:'flex-wrap:nowrap'},co,el('button',{type:'button',class:'btn btn-gold btn-small',onclick:()=>give('coins',+co.value||0)},'Give'))),
+      el('div',null,el('label',{for:'glv'},'Set level'),el('div',{class:'left',style:'flex-wrap:nowrap'},lv,el('button',{type:'button',class:'btn btn-main btn-small',onclick:setLevel},'Set')))),
+    el('div',null,el('span',{style:'font-size:14px;font-weight:600;display:block;margin-bottom:8px'},'Premium: '+(isPremium(id)?'yes'+(s.premiumUntil>Date.now()+3000*DAY?' (forever)':s.premiumUntil?' until '+fmtDate(s.premiumUntil):''):'no')),
+      el('div',{class:'left'},...[[7,'+7 days'],[30,'+30 days'],[0,'Forever'],[null,'Remove']].map(([d,l])=>el('button',{type:'button',class:d===null?'btn btn-ghost btn-small':'btn btn-gold btn-small',onclick:()=>premDays(d)},l)))),
+    el('div',null,el('label',{for:'gcode'},isCreator(id)?'Creator code':'Make creator (their code)'),el('div',{class:'left',style:'flex-wrap:nowrap'},code,
+      el('button',{type:'button',class:'btn btn-ghost btn-small',onclick:async()=>{ const c=code.value.trim().toUpperCase(); if(!/^[A-Z0-9]{3,12}$/.test(c)) return toast('Code: 3–12 letters or numbers.'); if(Object.entries(conf.creators).some(([o,x])=>o!==id&&x.code===c)) return toast('That code is taken.');
+        if(await saveConf({creators:{...conf.creators,[id]:{code:c,link:(conf.creators[id]||{}).link||profiles[id].link||'',t:Date.now()}}},(isCreator(id)?'Changed creator code of ':'Made creator: ')+uname(id)+' ('+c+')')){ toast('Saved!'); render(); } }},isCreator(id)?'Save':'Make creator'),
+      isCreator(id)?el('button',{type:'button',class:'btn btn-danger btn-small',onclick:async()=>{ const c={...conf.creators}; delete c[id]; await saveConf({creators:c},'Removed creator '+uname(id)); render(); }},'Remove'):null)),
+    el('div',null,el('label',{for:'gban'},'Ban'),el('div',{class:'left',style:'flex-wrap:nowrap'},reason,
+      el('button',{type:'button',class:'btn btn-danger btn-small',onclick:async()=>{ const on=!isBanned(id); if(!await modal((on?'Ban ':'Unban ')+uname(id)+'?',on?'They won\'t be able to use BotForge.':'',on?'Ban':'Unban',on)) return;
+        const b={...conf.banned}, r={...conf.banReasons}; if(on){ b[id]=true; r[id]=reason.value.trim().slice(0,100); } else { delete b[id]; delete r[id]; }
+        await saveConf({banned:b,banReasons:r},(on?'Banned ':'Unbanned ')+uname(id)+(on&&reason.value.trim()?' · '+reason.value.trim():'')); render(); }},isBanned(id)?'Unban':'Ban'))),
+    el('div',{class:'left'},el('button',{type:'button',class:'btn btn-danger btn-small',onclick:resetAll},'Reset XP, coins and Premium'))); }
+
+function renderAdmin(){
+  if(!iAmOwner) return go({page:'home'});
+  app.append(el('div',{class:'hero',style:'padding-bottom:14px'},el('h1',null,'👑 Owner ',el('span',{class:'grad'},'panel')),el('p',{class:'muted',style:'margin:0'},'Everything on BotForge, in one place.')));
+  if(conf.ownerId!==myId) app.append(el('div',{class:'notice warn',style:'margin-bottom:14px'},el('div',{class:'row'},el('span',null,'Claim the owner badge so everyone sees you as Owner.'),el('button',{type:'button',class:'btn btn-gold',onclick:()=>saveConf({ownerId:myId},'Claimed owner')},'Claim owner'))));
+  const pend=Object.entries(apps).filter(([id,a])=>a.status==='pending'&&profiles[id]&&!isCreator(id));
+  const T=[['discord','🏠 Discord server'],['dash','📊 Dashboard'],['users','👥 Users'],['creators','🎬 Creators'+(pend.length?' ('+pend.length+')':'')],['codes','🎁 Codes'],['systems','🧩 Systems'],['site','⚙ Site settings'],['events','⚡ Events & gifts'],['ads','📺 Sponsors'],['log','📜 Log']];
+  if(!T.some(t=>t[0]===view.adminTab)) view.adminTab='discord';
+  const tabs=el('div',{class:'tabs',style:'margin-bottom:16px'}); for(const [k,l] of T) tabs.append(el('button',{type:'button',class:'tab','aria-pressed':String(view.adminTab===k),onclick:()=>go({adminTab:k})},l));
+  app.append(tabs);
+  ({discord:aDiscord,dash:aDash,users:aUsers,creators:()=>aCreators(pend),codes:aCodes,systems:aSystems,site:aSite,events:aEvents,ads:aAds,log:aLog})[view.adminTab]();
+}
+function aDiscord(){
+  const box=el('div',{style:'display:flex;flex-direction:column;gap:16px'},el('p',{class:'muted',style:'margin:0'},'Only you can see this. Your own BotForge Discord server, run by the official BotForge bot.'));
+  app.append(box);
+  (async()=>{ let s; try{ s=await BF.api('GET','/api/official/status'); }catch(e){ box.append(el('div',{class:'notice warn'},e.message)); return; }
+    const dot={online:'#3BD16F',starting:'#FAA61A',error:'#FF6B6B',off:'#A3A8C3'}[s.status]||'#A3A8C3';
+    box.append(el('div',{class:'card'},el('div',{class:'row'},el('div',{class:'left'},el('span',{'aria-hidden':'true',style:'width:14px;height:14px;border-radius:50%;background:'+dot}),el('strong',{style:'font-size:18px'},'Official bot: '+({online:'Online',starting:'Starting…',error:'Problem',off:'Not set up'}[s.status]||s.status)),s.tag?el('span',{class:'muted'},s.tag):null),
+        s.guild?el('span',{class:'badge'},'🏠 '+s.guild):null),
+      s.error?el('div',{class:'notice warn'},s.error):null,
+      s.status==='off'?el('ol',{style:'margin:0;padding-left:20px;line-height:1.9;color:#D5D8F5'},el('li',null,'Make a new application and bot in the Discord Developer Portal, just for BotForge.'),el('li',null,'Turn on Server Members Intent and Message Content Intent.'),el('li',null,'In Railway, add the variables OFFICIAL_BOT_TOKEN (the bot\'s token) and SITE_URL (your website link), then restart.')):null,
+      s.addUrl&&!s.guild?el('a',{href:s.addUrl,target:'_blank',rel:'noopener noreferrer',class:'btn btn-main',style:'align-self:flex-start;text-decoration:none'},'➕ Add the official bot to your server'):null,
+      s.invite?el('div',{class:'left'},el('span',{class:'muted'},'Invite link:'),el('a',{href:s.invite,target:'_blank',rel:'noopener noreferrer'},s.invite)):null,
+      s.status==='online'?el('div',{class:'left'},el('span',{class:'muted'},fmt(s.linked)+' accounts linked')):null));
+    if(s.status!=='online') return;
+    const bm=el('p',{class:'muted',style:'margin:0'});
+    box.append(el('div',{class:'card'},el('h2',{style:'margin:0;font-size:20px'},'🏗 Build the perfect server'),
+      el('p',{class:'muted',style:'margin:0'},'Makes roles (Owner, Staff, Creator, Premium, Linked, Giveaway pings) and channels: welcome, rules, announcements, a website channel with your link, updates, giveaways, codes, level-ups, general, show-your-bot, ideas, link-account, support with a ticket button, bug reports, a voice hangout, and a hidden staff area with mod log and ticket transcripts. Safe to press again: it only adds what\'s missing and refreshes the bot\'s messages.'),
+      el('button',{type:'button',class:'btn btn-gold',style:'align-self:flex-start',onclick:async()=>{ if(!await modal(s.built?'Rebuild the server?':'Build the server?','The bot adds roles and channels to '+(s.guild||'your server')+'.','Build')) return; bm.textContent='Building… this takes a few seconds.';
+        try{ const r=await BF.api('POST','/api/official/build'); toast('Server built!',true); bm.textContent='Done! '+(r.invite?'Invite: '+r.invite:''); }catch(e){ bm.textContent=e.message; } }},s.built?'🔄 Rebuild / refresh':'🏗 Build server'),bm));
+    if(!s.built) return;
+    const gp=el('input',{id:'gp',maxlength:'200',placeholder:'e.g. 30 days of Premium'}), gm=el('select',{id:'gm'},...[[10,'10 minutes'],[60,'1 hour'],[1440,'1 day'],[4320,'3 days'],[10080,'1 week']].map(([v,l])=>el('option',{value:String(v),selected:v===1440},l))), gw=el('input',{id:'gw',type:'number',min:'1',max:'20',value:'1'}), gmsg=el('p',{class:'muted',style:'margin:0'});
+    const gf=el('form',{class:'card'},el('h2',{style:'margin:0;font-size:20px'},'🎉 Start a giveaway'),el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px'},el('div',null,el('label',{for:'gp'},'Prize'),gp),el('div',null,el('label',{for:'gm'},'How long'),gm),el('div',null,el('label',{for:'gw'},'Winners'),gw)),
+      el('button',{type:'submit',class:'btn btn-gold',style:'align-self:flex-start'},'Start giveaway'),gmsg,
+      s.giveaways.length?el('div',null,...s.giveaways.map(g=>el('div',{class:'row',style:'border-top:1px solid var(--line);padding:8px 0'},el('span',null,'🎉 '+g.prize+' · '+g.winners+(g.winners===1?' winner':' winners')),el('span',{class:'muted'},g.done?'Won by: '+g.result:'Ends '+new Date(g.ends).toLocaleString())))):null);
+    gf.addEventListener('submit',async ev=>{ ev.preventDefault(); gmsg.textContent='Posting…'; try{ await BF.api('POST','/api/official/giveaway',{prize:gp.value,minutes:+gm.value,winners:+gw.value}); toast('Giveaway posted!',true); go({}); }catch(e){ gmsg.textContent=e.message; } });
+    const live=Object.keys(conf.codes).filter(h=>codeTexts[h]&&!(conf.codes[h].exp&&Date.now()>conf.codes[h].exp));
+    const cs=el('select',{id:'cs'},...live.map(h=>el('option',{value:h},codeTexts[h]+' · '+rewardText(conf.codes[h])))), cmsg=el('p',{class:'muted',style:'margin:0'});
+    const cf=el('form',{class:'card'},el('h2',{style:'margin:0;font-size:20px'},'🎟 Drop a code'),live.length?el('div',{class:'field'},el('label',{for:'cs'},'Code to post in #codes'),cs):el('p',{class:'muted',style:'margin:0'},'Make a code in the 🎁 Codes tab first.'),
+      live.length?el('button',{type:'submit',class:'btn btn-gold',style:'align-self:flex-start'},'Post code'):null,cmsg);
+    cf.addEventListener('submit',async ev=>{ ev.preventDefault(); cmsg.textContent='Posting…'; try{ await BF.api('POST','/api/official/drop',{h:cs.value}); cmsg.textContent='Posted in #codes!'; toast('Code posted!'); }catch(e){ cmsg.textContent=e.message; } });
+    const at=el('textarea',{id:'oat',maxlength:'2000'}), aw=el('select',{id:'oaw'},el('option',{value:'announcements'},'#announcements'),el('option',{value:'updates'},'#updates')), amsg=el('p',{class:'muted',style:'margin:0'});
+    const af=el('form',{class:'card'},el('h2',{style:'margin:0;font-size:20px'},'📣 Post an announcement'),el('div',{class:'field'},el('label',{for:'oaw'},'Channel'),aw),el('div',{class:'field'},el('label',{for:'oat'},'Message'),at),el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},'Post'),amsg);
+    af.addEventListener('submit',async ev=>{ ev.preventDefault(); amsg.textContent='Posting…'; try{ await BF.api('POST','/api/official/announce',{text:at.value,where:aw.value}); at.value=''; amsg.textContent='Posted!'; }catch(e){ amsg.textContent=e.message; } });
+    box.append(el('div',{class:'card'},el('h2',{style:'margin:0;font-size:20px'},'🎫 Tickets'),
+      s.tickets&&s.tickets.length?el('div',null,...s.tickets.map(t=>el('div',{class:'row',style:'border-top:1px solid var(--line);padding:8px 0'},el('span',null,'#'+String(t.num).padStart(4,'0')+(t.claimed?' · claimed':'')),el('span',{class:'badge',style:t.closed?'':'background:#123823;color:#7CE3A1;border-color:#1E5A36'},t.closed?'Closed':'Open'),el('span',{class:'muted'},new Date(t.opened).toLocaleString())))):el('p',{class:'muted',style:'margin:0'},'No tickets yet. Members open them with the button in #support.'),
+      el('p',{class:'muted',style:'margin:0'},'Systems running in your server: '+(s.systems||[]).join(', '))));
+    box.append(gf,cf,af,el('div',{class:'notice'},'XP for chatting: linked members get +5 XP and +1 coin per message (one message a minute counts, up to 300 XP a day). Premium, Creator and Owner roles are given to linked members by themselves.'));
+  })(); }
+function aDash(){ const ids=Object.keys(profiles); const d=today();
+  const active=ids.filter(id=>st(id).lastDaily===d).length, prem=ids.filter(isPremium).length, cr=Object.keys(conf.creators).length, banned=Object.keys(conf.banned).length;
+  const xpAll=ids.reduce((a,id)=>a+totalXp(id),0), coinsAll=ids.reduce((a,id)=>a+coins(id),0);
+  const newWeek=ids.filter(id=>(profiles[id].t||0)>Date.now()-7*DAY).length;
+  const tile=(ic,v,l)=>el('div',{class:'card'},el('span',{class:'muted'},ic+' '+l),el('b',{style:"font-family:'Space Grotesk',sans-serif;font-size:30px"},v));
+  app.append(el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(170px,1fr))'},tile('👥',fmt(ids.length),'Users'),tile('🆕',fmt(newWeek),'New this week'),tile('🔥',fmt(active),'Active today'),tile('★',fmt(prem),'Premium'),
+    tile('🎬',fmt(cr),'Creators'),tile('⛔',fmt(banned),'Banned'),tile('✨',fmt(xpAll),'XP in total'),tile('🪙',fmt(coinsAll),'Coins in total')));
+  const lv={}; ids.forEach(id=>{ const l=levelOf(totalXp(id)); lv[l]=(lv[l]||0)+1; }); const maxN=Math.max(1,...Object.values(lv));
+  app.append(el('div',{class:'card',style:'margin-top:16px'},el('strong',null,'Users by level'),
+    ...(ids.length?Object.keys(lv).sort((a,b)=>a-b).map(l=>el('div',{class:'left',style:'flex-wrap:nowrap'},el('span',{class:'muted',style:'width:60px'},'Lv '+l),el('div',{style:'flex:1;height:14px;background:#0F1019;border-radius:999px;overflow:hidden'},el('div',{style:'height:100%;width:'+(lv[l]/maxN*100)+'%;background:linear-gradient(90deg,#5865F2,#3BD16F)'})),el('span',{style:'width:40px;text-align:right'},String(lv[l])))):[el('span',{class:'muted'},'No users yet.')])));
+  const st1=[conf.maint?'🛠 Maintenance mode is ON':null,conf.announce.on?'📣 Announcement is showing':null,eventOn()?'⚡ '+conf.event.mult+'× XP event is running':null].filter(Boolean);
+  if(st1.length) app.append(el('div',{class:'notice',style:'margin-top:16px'},st1.join(' · ')));
+}
+function aUsers(){ const q=el('input',{id:'usearch',type:'search',placeholder:'Search by name or @username',value:view.uq||''}); const box=el('div');
+  const fill=()=>{ box.replaceChildren(); const t=(view.uq||'').toLowerCase().replace(/^@/,'');
+    const ids=Object.keys(profiles).filter(id=>!t||(profiles[id].username+' '+profiles[id].display).toLowerCase().includes(t)).sort((a,b)=>totalXp(b)-totalXp(a));
+    const tbl=el('table',null,el('thead',null,el('tr',null,el('th',null,'User'),el('th',null,'Level'),el('th',null,'Coins'),el('th',null,'Status'),el('th',null,''))));
+    const tb=el('tbody'); ids.forEach(id=>tb.append(el('tr',null,el('td',null,el('div',{class:'left',style:'flex-wrap:nowrap'},avatar(id,30),el('div',null,el('div',null,profiles[id].display),el('span',{class:'muted',style:'font-size:12px'},'@'+profiles[id].username)))),
+      el('td',null,String(levelOf(totalXp(id)))),el('td',null,fmt(coins(id))),el('td',null,el('div',{class:'left'},isBanned(id)?el('span',{class:'badge',style:'color:#FF9C9C'},'Banned'):null,isPremium(id)?el('span',{class:'badge b-prem'},'★'):null,isCreator(id)?el('span',{class:'badge b-creator'},'🎬'):null)),
+      el('td',null,id===myId?el('span',{class:'muted'},'You'):el('button',{type:'button',class:'btn btn-ghost btn-small',onclick:()=>go({page:'profile',uid:id})},'Manage')))));
+    tbl.append(tb); box.append(ids.length?el('div',{class:'card tablebox'},tbl):el('p',{class:'muted'},'No users found.')); };
+  q.addEventListener('input',()=>{ view.uq=q.value; fill(); });
+  app.append(el('label',{for:'usearch',class:'sr'},'Search users'),el('div',{style:'margin-bottom:12px;max-width:420px'},q),box); fill(); }
+function aCreators(pend){
+  app.append(el('h2',{style:'font-size:22px;margin:0 0 10px'},'Requests'));
+  if(!pend.length) app.append(el('p',{class:'muted'},'No requests waiting.'));
+  for(const [id,a] of pend) app.append(el('div',{class:'card',style:'margin-bottom:12px'},el('div',{class:'left'},avatar(id),el('strong',null,profiles[id].display),el('span',{class:'muted'},'@'+profiles[id].username)),
+    el('div',null,String(a.platform)+' · '+fmt(a.subs)+' followers · ',/^https:\/\//.test(a.link)?el('a',{href:a.link,target:'_blank',rel:'noopener noreferrer'},a.link):String(a.link)),el('div',{class:'left'},el('span',{class:'muted'},'Wants code'),el('span',{class:'code'},String(a.code))),
+    el('div',{class:'left'},el('button',{type:'button',class:'btn btn-gold btn-small',onclick:async()=>{ if(Object.values(conf.creators).some(c=>c.code===a.code)) return toast('That code is already used by another creator.');
+        if(await saveConf({creators:{...conf.creators,[id]:{code:String(a.code),link:String(a.link),t:Date.now()}}},'Approved creator '+uname(id))){ try{ await db.doc('creatorapp/'+id).set({...a,status:'approved'}); }catch(e){} toast('Creator approved!'); render(); } }},'Approve'),
+      el('button',{type:'button',class:'btn btn-danger btn-small',onclick:async()=>{ try{ await db.doc('creatorapp/'+id).set({...a,status:'declined'}); toast('Declined.'); }catch(e){} }},'Decline'))));
+  const cr=Object.keys(conf.creators).filter(id=>profiles[id]).sort((a,b)=>refCount(b)-refCount(a));
+  app.append(el('h2',{style:'font-size:22px;margin:22px 0 10px'},'Creators ('+cr.length+')'));
+  if(!cr.length) return app.append(el('p',{class:'muted'},'No creators yet. You can also make someone a creator from Users → Manage.'));
+  const tbl=el('table',null,el('thead',null,el('tr',null,el('th',null,'Creator'),el('th',null,'Code'),el('th',null,'Fans'),el('th',null,''))));
+  const tb=el('tbody'); cr.forEach(id=>tb.append(el('tr',null,el('td',null,el('div',{class:'left'},avatar(id,30),profiles[id].display)),el('td',null,el('span',{class:'code'},conf.creators[id].code)),el('td',null,String(refCount(id))),
+    el('td',null,el('button',{type:'button',class:'btn btn-ghost btn-small',onclick:()=>go({page:'profile',uid:id})},'Manage'))))); tbl.append(tb); app.append(el('div',{class:'card tablebox'},tbl)); }
+function aCodes(){
+  app.append(el('p',{class:'muted',style:'margin:0 0 12px'},'Make codes for giveaways, videos or friends. People type them in the Shop. Only you can see the code text.'));
+  const f=el('form',{class:'card',style:'margin-bottom:16px'});
+  const type=el('select',{id:'ktype'},el('option',{value:'coins'},'Coins'),el('option',{value:'xp'},'XP'),el('option',{value:'premium'},'Premium days'));
+  const amount=el('input',{id:'kamt',type:'number',min:'0',value:'500'}), max=el('input',{id:'kmax',type:'number',min:'0',value:'10'});
+  const exp=el('select',{id:'kexp'},...[['0','Never'],['1','1 day'],['7','7 days'],['30','30 days']].map(([v,l])=>el('option',{value:v},l)));
+  const custom=el('input',{id:'kcustom',maxlength:'20',placeholder:'leave empty for a random code',style:'text-transform:uppercase'}), label=el('input',{id:'klabel',maxlength:'40',placeholder:'e.g. YouTube giveaway'});
+  const amtLabel=el('label',{for:'kamt'},'Amount'); type.onchange=()=>{ amtLabel.textContent=type.value==='premium'?'Days (0 = forever)':'Amount'; if(type.value==='premium') amount.value='7'; };
+  const msg=el('p',{class:'muted',style:'margin:0'});
+  f.append(el('h2',{style:'margin:0;font-size:20px'},'Create a code'),el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px'},
+      el('div',null,el('label',{for:'ktype'},'Reward'),type),el('div',null,amtLabel,amount),el('div',null,el('label',{for:'kmax'},'Max uses (0 = no limit)'),max),el('div',null,el('label',{for:'kexp'},'Expires'),exp)),
+    el('div',{class:'field'},el('label',{for:'kcustom'},'Custom code (optional)'),custom),el('div',{class:'field'},el('label',{for:'klabel'},'Note for you'),label),el('button',{type:'submit',class:'btn btn-gold',style:'align-self:flex-start'},'Create code'),msg);
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); let code=custom.value.trim().toUpperCase(); if(code&&!/^[A-Z0-9-]{4,20}$/.test(code)) return msg.textContent='Custom codes: 4–20 letters, numbers or -'; if(!code) code=randomCode();
+    const h=await sha(code); if(conf.codes[h]) return msg.textContent='That code already exists.';
+    const amt=Math.max(0,Math.min(1000000,+amount.value||0)); if(type.value!=='premium'&&!amt) return msg.textContent='Set an amount.';
+    const meta={type:type.value,amount:amt,max:Math.max(0,+max.value||0),exp:+exp.value?Date.now()+(+exp.value)*DAY:0,label:label.value.trim().slice(0,40),made:Date.now()};
+    blur(); try{ await db.doc('codes/'+h.slice(0,24)).set({code,h}); }catch(e){ return msg.textContent='Could not save the code.'; }
+    if(await saveConf({codes:{...conf.codes,[h]:meta}},'Created code '+code+' ('+rewardText(meta)+')')){ codeTexts[h]=code; toast('Code created: '+code,true); render(); } });
+  app.append(f);
+  const hs=Object.keys(conf.codes).sort((a,b)=>conf.codes[b].made-conf.codes[a].made); if(!hs.length) return app.append(el('p',{class:'muted'},'No codes yet.'));
+  for(const h of hs){ const c=conf.codes[h], txt=codeTexts[h], used=codeUses(h), expired=c.exp&&Date.now()>c.exp;
+    app.append(el('div',{class:'card',style:'margin-bottom:10px'+(expired?';opacity:.6':'')},el('div',{class:'row'},el('div',{class:'left'},el('span',{class:'code',style:'font-size:16px'},txt||'(hidden)'),
+        txt?el('button',{type:'button',class:'btn btn-ghost btn-small',onclick:async()=>{ try{ await navigator.clipboard.writeText(txt); toast('Copied!'); }catch(e){ toast('Copy it by hand: '+txt); } }},'Copy'):null),el('span',{class:'badge b-prem'},rewardText(c))),
+      el('span',{class:'muted'},'Used '+used+(c.max?' / '+c.max:'')+' · '+(c.exp?(expired?'expired':'expires '+fmtDate(c.exp)):'never expires')+(c.label?' · '+c.label:'')),
+      el('div',{class:'left'},!expired?el('button',{type:'button',class:'btn btn-ghost btn-small',onclick:()=>saveConf({codes:{...conf.codes,[h]:{...c,exp:Date.now()}}},'Stopped code '+(txt||''))},'Stop'):null,
+        el('button',{type:'button',class:'btn btn-danger btn-small',onclick:async()=>{ if(!await modal('Delete this code?','People who already used it keep what they got.','Delete',true)) return; const cs={...conf.codes}; delete cs[h]; await saveConf({codes:cs},'Deleted code '+(txt||'')); try{ await db.doc('codes/'+h.slice(0,24)).delete(); }catch(e){} render(); }},'Delete')))); } }
+function aSystems(){
+  app.append(el('p',{class:'muted',style:'margin:0 0 12px'},'Change the level of any system, make it Premium-only, or turn it off for everyone.'));
+  const q=el('input',{id:'ssearch',type:'search',placeholder:'Search systems',value:view.sq||''}); const box=el('div',{style:'display:flex;flex-direction:column;gap:8px'});
+  const fill=()=>{ box.replaceChildren(); const t=(view.sq||'').toLowerCase();
+    for(const m of MODULES.filter(x=>!t||(x.name+' '+x.cat).toLowerCase().includes(t))){ const o=conf.mods[m.id]||{};
+      const lvl=el('input',{type:'number',min:'1',max:String(MAX_LEVEL),value:String(m.lvl),'aria-label':m.name+' level',style:'width:80px'});
+      const setMod=async(patch,txt)=>{ const n={...o,...patch}; if(!n.off) delete n.off; if(!n.prem) delete n.prem; if(!n.lvl||n.lvl===m.baseLvl) delete n.lvl; const mods={...conf.mods}; if(Object.keys(n).length) mods[m.id]=n; else delete mods[m.id];
+        if(await saveConf({mods},txt)){ applyMods(); toast('Saved.'); fill(); } };
+      lvl.addEventListener('change',()=>{ const v=Math.max(1,Math.min(MAX_LEVEL,+lvl.value||m.baseLvl)); setMod({lvl:v},m.name+' → level '+v); });
+      box.append(el('div',{class:'quest',style:m.off?'opacity:.55':''},el('span',{class:'ic'},m.ic),el('div',{style:'flex:1;min-width:0'},el('strong',null,m.name),el('div',{class:'muted',style:'font-size:12px'},m.cat+(m.baseLvl!==m.lvl?' · normally level '+m.baseLvl:''))),
+        el('div',{class:'left'},el('span',{class:'muted',style:'font-size:13px'},'Level'),lvl,
+          el('button',{type:'button',class:'btn btn-small '+(m.prem?'btn-gold':'btn-ghost'),'aria-pressed':String(m.prem),onclick:()=>setMod({prem:!m.prem},m.name+(m.prem?' is no longer':' is now')+' Premium-only')},'★ Premium'),
+          el('button',{type:'button',class:'btn btn-small '+(m.off?'btn-danger':'btn-ghost'),'aria-pressed':String(m.off),onclick:()=>setMod({off:!m.off},m.name+(m.off?' turned back on':' turned off'))},m.off?'Off':'On')))); } };
+  q.addEventListener('input',()=>{ view.sq=q.value; fill(); });
+  app.append(el('div',{class:'left',style:'margin-bottom:12px'},el('label',{for:'ssearch',class:'sr'},'Search systems'),el('div',{style:'flex:1 1 260px;max-width:420px'},q),
+    Object.keys(conf.mods).length?el('button',{type:'button',class:'btn btn-ghost btn-small',onclick:async()=>{ if(!await modal('Reset all systems?','Every system goes back to its normal level and turns on.','Reset',true)) return; if(await saveConf({mods:{}},'Reset all systems')){ applyMods(); render(); } }},'Reset all'):null),box); fill(); }
+function aSite(){
+  const x=S(); const f=el('form',{class:'card'});
+  const sc=el('input',{id:'xs',type:'number',min:'0',value:String(x.startCoins)}), dm=el('input',{id:'xd',type:'number',min:'0',step:'0.5',value:String(x.dailyMult)}),
+    ax=el('input',{id:'xax',type:'number',min:'0',value:String(x.adXp)}), ac=el('input',{id:'xac',type:'number',min:'0',value:String(x.adCoins)}), am=el('input',{id:'xam',type:'number',min:'0',max:'50',value:String(x.adMax)});
+  f.append(el('h2',{style:'margin:0;font-size:20px'},'Rewards'),el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px'},
+      el('div',null,el('label',{for:'xs'},'Coins for new users'),sc),el('div',null,el('label',{for:'xd'},'Daily reward ×'),dm),el('div',null,el('label',{for:'xax'},'XP per sponsor'),ax),el('div',null,el('label',{for:'xac'},'Coins per sponsor'),ac),el('div',null,el('label',{for:'xam'},'Sponsors per day'),am)),
+    el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},'Save rewards'));
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); const ns={startCoins:Math.max(0,+sc.value||0),dailyMult:Math.max(0,+dm.value||0),adXp:Math.max(0,+ax.value||0),adCoins:Math.max(0,+ac.value||0),adMax:Math.max(0,Math.min(50,+am.value||0))};
+    blur(); if(await saveConf({settings:ns},'Changed reward settings')){ toast('Saved!'); render(); } });
+  const an=conf.announce; const at=el('textarea',{id:'ant',maxlength:'200'}); at.value=an.text||''; const acol=el('select',{id:'anc'},...[['blue','Blue'],['green','Green'],['gold','Gold'],['red','Red']].map(([v,l])=>el('option',{value:v,selected:an.color===v},l)));
+  const af=el('form',{class:'card',style:'margin-top:16px'},el('h2',{style:'margin:0;font-size:20px'},'📣 Announcement bar'),el('p',{class:'muted',style:'margin:0'},'Shows at the top of every page for everyone.'),
+    el('div',{class:'field'},el('label',{for:'ant'},'Message'),at),el('div',{class:'field'},el('label',{for:'anc'},'Color'),acol),
+    el('div',{class:'left'},el('button',{type:'submit',class:'btn btn-main'},an.on?'Update':'Show announcement'),an.on?el('button',{type:'button',class:'btn btn-ghost',onclick:()=>saveConf({announce:{...an,on:false}},'Hid announcement')},'Hide'):null));
+  af.addEventListener('submit',async ev=>{ ev.preventDefault(); const t=at.value.trim(); if(!t) return toast('Write a message.'); blur(); if(await saveConf({announce:{text:t.slice(0,200),color:acol.value,on:true}},'Announcement: '+t)){ toast('Announcement is live!'); render(); } });
+  const mf=el('div',{class:'card',style:'margin-top:16px;border-color:'+(conf.maint?'#6A3522':'var(--line)')},el('div',{class:'row'},el('div',{style:'flex:1 1 300px'},el('h2',{style:'margin:0;font-size:20px'},'🛠 Maintenance mode'),el('span',{class:'muted'},'Closes BotForge for everyone except you, while you fix things.')),
+    el('button',{type:'button',class:conf.maint?'btn btn-green':'btn btn-danger',onclick:async()=>{ if(!conf.maint&&!await modal('Turn on maintenance?','Nobody but you can use BotForge until you turn it off.','Turn on',true)) return; await saveConf({maint:!conf.maint},'Maintenance '+(conf.maint?'off':'on')); render(); }},conf.maint?'Turn off':'Turn on')));
+  app.append(f,af,mf); }
+function aEvents(){
+  const ev=conf.event; const name=el('input',{id:'en',maxlength:'40',value:ev.name||'Double XP weekend'}), mult=el('select',{id:'em'},...[2,3,5].map(n=>el('option',{value:String(n),selected:ev.mult===n},n+'× XP'))), hours=el('select',{id:'eh'},...[[1,'1 hour'],[24,'1 day'],[48,'2 days'],[168,'1 week']].map(([v,l])=>el('option',{value:String(v)},l)));
+  const f=el('form',{class:'card'},el('h2',{style:'margin:0;font-size:20px'},'⚡ XP event'),eventOn()?el('div',{class:'notice'},ev.name+' · '+ev.mult+'× XP until '+new Date(ev.until).toLocaleString()):null,
+    el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px'},el('div',null,el('label',{for:'en'},'Name'),name),el('div',null,el('label',{for:'em'},'Boost'),mult),el('div',null,el('label',{for:'eh'},'How long'),hours)),
+    el('div',{class:'left'},el('button',{type:'submit',class:'btn btn-gold'},eventOn()?'Restart event':'Start event'),eventOn()?el('button',{type:'button',class:'btn btn-ghost',onclick:()=>saveConf({event:{...ev,until:0}},'Ended XP event').then(render)},'End now'):null));
+  f.addEventListener('submit',async e=>{ e.preventDefault(); blur(); const n={name:name.value.trim()||'XP event',mult:+mult.value,until:Date.now()+(+hours.value)*3600000}; if(await saveConf({event:n},'Started '+n.mult+'× XP event: '+n.name)){ toast('Event started!',true); render(); } });
+  const gx=el('input',{id:'gax',type:'number',value:'0'}), gc=el('input',{id:'gac',type:'number',value:'500'});
+  const g=el('form',{class:'card',style:'margin-top:16px'},el('h2',{style:'margin:0;font-size:20px'},'🎁 Gift everyone'),el('p',{class:'muted',style:'margin:0'},'Every user, now and later, gets this. So far: '+fmt(conf.everyone.xp)+' XP and '+fmt(conf.everyone.coins)+' coins.'),
+    el('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px'},el('div',null,el('label',{for:'gax'},'XP'),gx),el('div',null,el('label',{for:'gac'},'Coins'),gc)),el('button',{type:'submit',class:'btn btn-gold',style:'align-self:flex-start'},'Send gift'));
+  g.addEventListener('submit',async e=>{ e.preventDefault(); const x=+gx.value||0, c=+gc.value||0; if(!x&&!c) return toast('Set XP or coins.'); if(!await modal('Gift everyone?',(x?fmt(x)+' XP ':'')+(c?fmt(c)+' coins ':'')+'to all users.','Send gift')) return;
+    blur(); if(await saveConf({everyone:{xp:conf.everyone.xp+x,coins:conf.everyone.coins+c}},'Gifted everyone '+(x?fmt(x)+' XP ':'')+(c?fmt(c)+' coins':''))){ toast('Gift sent to everyone!',true); render(); } });
+  app.append(f,g); }
+function aAds(){
+  app.append(el('p',{class:'muted',style:'margin:0 0 12px'},'These show when people press "Watch a sponsor". With none, BotForge shows your creators instead.'));
+  conf.ads.forEach((a,i)=>app.append(el('div',{class:'card',style:'margin-bottom:10px'},el('strong',null,String(a.title)),el('span',{class:'muted'},String(a.text||'')),el('button',{type:'button',class:'btn btn-danger btn-small',style:'align-self:flex-start',onclick:()=>saveConf({ads:conf.ads.filter((_,j)=>j!==i)},'Deleted sponsor '+a.title).then(render)},'Delete'))));
+  const f=el('form',{class:'card'}); const t=el('input',{id:'at',maxlength:'60'}), x=el('textarea',{id:'ax',maxlength:'300'}), l=el('input',{id:'al',maxlength:'200',placeholder:'https://… (optional)'});
+  f.append(el('h2',{style:'margin:0;font-size:20px'},'Add a sponsor'),el('div',{class:'field'},el('label',{for:'at'},'Title'),t),el('div',{class:'field'},el('label',{for:'ax'},'Text'),x),el('div',{class:'field'},el('label',{for:'al'},'Link'),l),el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},'Add'));
+  f.addEventListener('submit',async ev=>{ ev.preventDefault(); if(!t.value.trim()) return toast('Add a title.'); const link=l.value.trim(); if(link&&!/^https:\/\//.test(link)) return toast('Links must start with https://');
+    blur(); if(await saveConf({ads:[...conf.ads,{title:t.value.trim(),text:x.value.trim(),link}].slice(-20)},'Added sponsor '+t.value.trim())){ toast('Sponsor added.'); render(); } });
+  app.append(f); }
+function aLog(){ const L=conf.log||[]; if(!L.length) return app.append(el('p',{class:'muted'},'Nothing yet. Everything you do in the owner panel shows up here.'));
+  app.append(el('div',{class:'card'},...L.map(x=>el('div',{class:'row',style:'border-bottom:1px solid var(--line);padding:8px 0'},el('span',null,String(x.text)),el('span',{class:'muted',style:'font-size:12px'},new Date(x.t).toLocaleString()))))); }
+
+/* ================= Data ================= */
+(async function init(){
+  if(location.hash==='#signup'){ view.page='signup'; history.replaceState(null,'',location.pathname); }
+  render();
+  const timer=setTimeout(()=>{ if(!ready.profiles&&!loadErr){ loadErr='Could not connect to BotForge. Check your internet and reload the page.'; render(); } },10000);
+  db=await claude.use('db'); user=await claude.use('user');
+  if(!db){ clearTimeout(timer); loadErr='Could not connect to BotForge.'; render(); return; }
+  try{ myId=user?await user.id():null; iAmOwner=user?((await user.isOwner())??false):false; meLogin=((await BF.me()).login)||''; }catch(e){}
+  const obj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
+  const num=v=>typeof v==='number'&&isFinite(v)?v:0;
+  db.collection('profiles').onSnapshot(s=>{ clearTimeout(timer); const n={}; s.docs.forEach(d=>{ const v=d.data(); if(v&&typeof v.username==='string') n[d.id]={username:v.username.slice(0,20),display:String(v.display||v.username).slice(0,30),ref:typeof v.ref==='string'?v.ref:'',t:num(v.t),bio:String(v.bio||'').slice(0,200),pronouns:String(v.pronouns||'').slice(0,20),game:String(v.game||'').slice(0,30),link:typeof v.link==='string'&&/^https:\/\//.test(v.link)?v.link.slice(0,120):'',avColor:typeof v.avColor==='string'?v.avColor:'',emoji:AV_EMOJIS.includes(v.emoji)?v.emoji:'',banner:typeof v.banner==='string'?v.banner:'',hideLb:!!v.hideLb}; }); profiles=n; if(!(s.metadata&&s.metadata.fromCache)) ready.profiles=true; softRender(); },()=>{ clearTimeout(timer); loadErr='Could not load BotForge.'; render(); });
+  db.collection('stats').onSnapshot(s=>{ const n={}; s.docs.forEach(d=>{ const v=obj(d.data()); n[d.id]={xp:num(v.xp),coins:num(v.coins),spent:num(v.spent),streak:num(v.streak),lastDaily:String(v.lastDaily||''),qDate:String(v.qDate||''),q:obj(v.q),adDate:String(v.adDate||''),ads:num(v.ads),premiumUntil:num(v.premiumUntil),boostUntil:num(v.boostUntil),slots:num(v.slots),redeemed:Array.isArray(v.redeemed)?v.redeemed.filter(x=>typeof x==='string'):[]}; });
+    if(myId&&stats[myId]&&!n[myId]) n[myId]=stats[myId]; stats=n; ready.stats=true; softRender(); },()=>{});
+  db.collection('creatorapp').onSnapshot(s=>{ const n={}; s.docs.forEach(d=>{ const v=obj(d.data()); n[d.id]={platform:String(v.platform||''),link:String(v.link||''),subs:num(v.subs),code:String(v.code||''),status:['pending','approved','declined'].includes(v.status)?v.status:'pending',t:num(v.t)}; }); apps=n; softRender(); },()=>{});
+  db.doc('config/main').onSnapshot(s=>{ const v=s.exists?obj(s.data()):{}; const cr={}; for(const [id,c] of Object.entries(obj(v.creators))) if(c&&typeof c.code==='string') cr[id]={code:c.code,link:String(c.link||''),t:num(c.t)};
+    const gr={}; for(const [id,g] of Object.entries(obj(v.grants))) gr[id]={xp:num(g&&g.xp),coins:num(g&&g.coins),premium:!!(g&&g.premium)};
+    const D=blankConf(); const codes={}; for(const [h,c] of Object.entries(obj(v.codes))) if(c&&['coins','xp','premium'].includes(c.type)) codes[h]={type:c.type,amount:num(c.amount),max:num(c.max),exp:num(c.exp),label:String(c.label||''),made:num(c.made)};
+    const mods={}; for(const [id,o] of Object.entries(obj(v.mods))) if(o&&typeof o==='object') mods[id]={off:!!o.off,prem:!!o.prem,lvl:num(o.lvl)};
+    const se=obj(v.settings), an=obj(v.announce), evv=obj(v.event), evr=obj(v.everyone);
+    conf={ownerId:typeof v.ownerId==='string'?v.ownerId:null,creators:cr,ads:Array.isArray(v.ads)?v.ads.filter(a=>a&&typeof a.title==='string').map(a=>({title:a.title,text:String(a.text||''),link:/^https:\/\//.test(a.link||'')?a.link:''})):[],grants:gr,banned:obj(v.banned),
+      banReasons:obj(v.banReasons),codes,mods,log:Array.isArray(v.log)?v.log.filter(x=>x&&typeof x.text==='string').slice(0,60):[],maint:!!v.maint,
+      announce:{text:String(an.text||'').slice(0,200),color:['blue','green','gold','red'].includes(an.color)?an.color:'blue',on:!!an.on},
+      event:{name:String(evv.name||''),mult:Math.min(10,Math.max(1,num(evv.mult)||1)),until:num(evv.until)},everyone:{xp:num(evr.xp),coins:num(evr.coins)},
+      official:{invite:/^https:\/\/discord\.gg\//.test(obj(v.official).invite||'')?obj(v.official).invite:'',guildName:String(obj(v.official).guildName||'')},
+      settings:{startCoins:'startCoins' in se?num(se.startCoins):D.settings.startCoins,dailyMult:'dailyMult' in se?num(se.dailyMult):1,adXp:'adXp' in se?num(se.adXp):15,adCoins:'adCoins' in se?num(se.adCoins):10,adMax:'adMax' in se?num(se.adMax):5}};
+    applyMods();
+    ready.conf=true; softRender(); },()=>{});
+  if(iAmOwner) db.collection('codes').onSnapshot(s=>{ const n={}; s.docs.forEach(d=>{ const v=d.data(); if(v&&typeof v.code==='string'&&typeof v.h==='string') n[v.h]=v.code; }); codeTexts=n; softRender(); },()=>{});
+  if(myId) db.collection('data/users/'+myId+'/lists/bots').onSnapshot(s=>{ if(saving) return; myBots=s.docs.map(d=>d.data()).filter(b=>b&&typeof b.name==='string'&&b.modules).sort((a,b)=>(a.t||0)-(b.t||0)); if(!(s.metadata&&s.metadata.fromCache)) ready.bots=true; softRender(); },()=>{ ready.bots=true; });
+})();
+</script>
+</body>
+</html>
