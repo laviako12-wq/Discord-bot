@@ -193,7 +193,11 @@ function createOfficial({ db, readDoc, writeDoc, token, siteUrl, isPremium, isCr
       const s = readDoc('stats/' + link.uid) || {}; const p = readDoc('profiles/' + link.uid) || {}; return it.reply({ embeds: [embed(`**@${p.username || '?'}** · level ${levelFor(s.xp || 0)} · ${s.xp || 0} XP · 🔥 ${s.streak || 0} day streak`, '⭐ Your BotForge rank')], ephemeral: true }).catch(() => {}); }
   });
   if (runner) { sysEntry = { bkey: 'official', uid: '__official__', cfg: OFFICIAL_CFG, client, noFooter: true }; runner.attach(sysEntry); }
-  client.login(token).catch(e => { state.status = 'error'; state.error = /disallowed intents/i.test(String(e.message)) ? 'Turn on Server Members Intent and Message Content Intent for the official bot in the Discord Developer Portal.' : 'Could not start: ' + String(e.message || e).slice(0, 150); });
+  const login = () => client.login(token).catch(e => { state.status = 'error'; state.error = /disallowed intents/i.test(String(e.message)) ? 'Turn on Server Members Intent and Message Content Intent for the official bot in the Discord Developer Portal.' : /invalid token|TokenInvalid/i.test(String(e.message)) ? 'The token in Railway doesn\'t work. Copy a new one from the Discord Developer Portal into OFFICIAL_BOT_TOKEN.' : 'Could not start: ' + String(e.message || e).slice(0, 150); });
+  login();
+  let readyOnce = false;
+  client.on('ready', () => { if (readyOnce) { state.status = 'online'; state.error = ''; } readyOnce = true; });
+  async function restart() { state.status = 'starting'; state.error = ''; try { await client.destroy(); } catch (e) {} await new Promise(r => setTimeout(r, 1000)); login(); }
 
   return {
     state,
@@ -202,7 +206,7 @@ function createOfficial({ db, readDoc, writeDoc, token, siteUrl, isPremium, isCr
         tickets: runner ? runner.tickets('official').slice(0, 15).map(t => ({ num: t.num, user: t.user, opened: t.opened, closed: t.closed || 0, claimed: !!t.claimed_by })) : [],
         systems: Object.keys(OFFICIAL_CFG.modules),
         giveaways: q.listGa.all().map(g => ({ prize: g.prize, winners: g.winners, ends: g.ends, done: !!g.done, result: g.result })), linked: q.allLinks.all().length }),
-      build, giveaway, dropCode, announce,
+      build, giveaway, dropCode, announce, restart,
       newLinkCode(uid) { q.delCodesOf.run(uid); const code = 'BF-' + crypto.randomBytes(3).toString('hex').toUpperCase(); q.addCode.run(code, uid, Date.now() + 15 * 60000); return code; },
       linkStatus(uid) { const l = q.linkByUid.get(uid); const d = today(); return { linked: !!l, xpToday: l ? (q.xpDay.get(uid, d) || { xp: 0 }).xp : 0, cap: DAILY_XP_CAP, invite: official().invite || '' }; },
       unlink(uid) { q.delLink.run(uid); },

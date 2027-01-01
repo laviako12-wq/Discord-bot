@@ -933,6 +933,13 @@ function aDiscord(){
         s.guild?el('span',{class:'badge'},'🏠 '+s.guild):null),
       s.error?el('div',{class:'notice warn'},s.error):null,
       s.status==='off'?el('ol',{style:'margin:0;padding-left:20px;line-height:1.9;color:#D5D8F5'},el('li',null,'Make a new application and bot in the Discord Developer Portal, just for BotForge.'),el('li',null,'Turn on Server Members Intent and Message Content Intent.'),el('li',null,'In Railway, add the variables OFFICIAL_BOT_TOKEN (the bot\'s token) and SITE_URL (your website link), then restart.')):null,
+      el('div',{class:'left'},el('button',{type:'button',class:'btn btn-ghost btn-small','aria-label':'Refresh official bot status',onclick:async ev=>{ const b=ev.currentTarget; b.disabled=true; b.textContent='Checking…';
+          let st=null; try{ st=await BF.api('GET','/api/official/status'); }catch(e){ toast(e.message); }
+          if(st&&st.status==='error'){ b.textContent='Restarting…'; try{ await BF.api('POST','/api/official/restart'); }catch(e){ toast(e.message); }
+            for(let i=0;i<8;i++){ await new Promise(r=>setTimeout(r,2000)); try{ st=await BF.api('GET','/api/official/status'); }catch(e){} if(!st||st.status!=='starting') break; }
+            toast(st&&st.status==='online'?'✅ The official bot is back online!':'Still a problem: '+((st&&st.error)||'try again in a minute.')); }
+          else if(st) toast(st.status==='online'?'✅ The official bot is online.':st.status==='off'?'Add OFFICIAL_BOT_TOKEN in Railway first.':'Official bot: '+st.status);
+          go({}); }},'🔄 Refresh')),
       s.addUrl&&!s.guild?el('a',{href:s.addUrl,target:'_blank',rel:'noopener noreferrer',class:'btn btn-main',style:'align-self:flex-start;text-decoration:none'},'➕ Add the official bot to your server'):null,
       s.invite?el('div',{class:'left'},el('span',{class:'muted'},'Invite link:'),el('a',{href:s.invite,target:'_blank',rel:'noopener noreferrer'},s.invite)):null,
       s.status==='online'?el('div',{class:'left'},el('span',{class:'muted'},fmt(s.linked)+' accounts linked')):null));

@@ -265,6 +265,7 @@ function ownerOnly(req, res) { const u = currentUser(req); if (!u || !u.owner) {
 const offApi = res => { if (!official || !official.api) { res.status(503).json({ error: 'The official bot isn\'t set up. Add OFFICIAL_BOT_TOKEN in Railway.' }); return null; } return official.api; };
 const wrap = fn => async (req, res) => { try { await fn(req, res); } catch (e) { res.status(400).json({ error: String(e.message || e).slice(0, 200) }); } };
 app.get('/api/official/status', (req, res) => { if (!ownerOnly(req, res)) return; if (!official || !official.api) return res.json({ status: 'off', error: 'Add OFFICIAL_BOT_TOKEN in Railway to turn on the official bot.', giveaways: [] }); res.json(official.api.status()); });
+app.post('/api/official/restart', wrap(async (req, res) => { if (!ownerOnly(req, res)) return; const a = offApi(res); if (!a) return; await a.restart(); res.json({ ok: true }); }));
 app.post('/api/official/build', wrap(async (req, res) => { if (!ownerOnly(req, res)) return; const a = offApi(res); if (!a) return; res.json(await a.build()); }));
 app.post('/api/official/giveaway', wrap(async (req, res) => { if (!ownerOnly(req, res)) return; const a = offApi(res); if (!a) return;
   const prize = String(req.body.prize || '').trim().slice(0, 200), minutes = Math.max(1, Math.min(43200, +req.body.minutes || 60)), winners = Math.max(1, Math.min(20, +req.body.winners || 1));
