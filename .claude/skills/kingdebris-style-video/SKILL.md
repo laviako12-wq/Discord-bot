@@ -183,3 +183,8 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 
 ## Upload plan
 - Long 16:9 video every Sunday, shorts on all days. 3 January: smarter cows. 10 January: cows replaced humans. The next long one is needed for 17 January.
+
+## Learned from Milky Studios (2 January, public numbers; half of our search views are people looking for them)
+- 300K to 7M views per short, one or two a day. Since 27 December almost every title starts with the same words ("In this town, ..."), then ONE absurd thing that goes wrong.
+- The biggest ones are about everyday life everybody knows: mom can't hear me, dad won't wake up and I'm late for school, I forgot the chicken in the freezer.
+- Use the method, not their name, words, or stories. Ours: one returning frame of our own, a normal family problem, and the cow makes it worse.
