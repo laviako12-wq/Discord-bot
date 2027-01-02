@@ -18,4 +18,9 @@ module.exports = [
     title: 'Live bot status',
     text: 'The status room in the support server now shows if PixelBot is online or getting an update. The message updates by itself, so check there first when the bot does not answer.',
   },
+  {
+    id: '2027-01-02-hello-new-servers',
+    title: 'A hello for new servers',
+    text: 'When you add PixelBot to a server, the server owner now gets a private message with the first steps and a link to our support server. If the owner\'s private messages are closed, the message goes to a room in the server instead.',
+  },
 ];

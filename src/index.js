@@ -80,6 +80,7 @@ client.once(Events.ClientReady, async c => {
 });
 
 client.on(Events.GuildCreate, guild => { registry.syncGuild(guild); require('./security').log(`➕ Added to **${guild.name}** (\`${guild.id}\`), ${guild.memberCount} members. Now in ${guild.client.guilds.cache.size} servers.`); require('./partner').onGuildCreate(guild).catch(e => console.error('Partner reward error:', e)); });
+client.on(Events.GuildCreate, guild => require('./hello').onGuildCreate(guild).catch(e => console.error('Hello message error:', e)));
 client.on(Events.GuildDelete, guild => guild.available !== false && require('./security').log(`➖ Removed from **${guild.name}** (\`${guild.id}\`). Now in ${guild.client.guilds.cache.size} servers.`));
 client.on(Events.GuildDelete, guild => require('./partner').onGuildDelete(guild).catch(e => console.error('Partner reward error:', e)));
 client.on(Events.GuildMemberAdd, m => Promise.resolve(require('./plus').onMemberAdd(m)).catch(() => {}));
