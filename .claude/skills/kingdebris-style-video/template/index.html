@@ -1,0 +1,154 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Pix';src:url('fonts/pixelify.ttf');font-weight:400 700}
+html,body{margin:0;background:#000;overflow:hidden}
+#wrap{position:relative;width:1080px;height:1920px;font-family:'DejaVu Sans',Arial,sans-serif;font-weight:900}
+canvas{display:block}
+.o{position:absolute;left:0;right:0;text-align:center;color:#fff;-webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.45);letter-spacing:1px}
+#sub{top:1170px;font-size:64px;line-height:1.25;padding:0 70px;font-family:'Pix',monospace;font-weight:700;-webkit-text-stroke:0;text-shadow:5px 5px 0 #222;letter-spacing:0}
+#big,#bigsub{display:none}
+.tip{position:absolute;left:50%;transform:translateX(-50%);background:rgba(16,0,16,.92);border:6px solid #2d0a6b;box-shadow:0 0 0 4px #14003a inset,0 0 0 3px #000;padding:14px 28px 14px 22px;font-family:'Pix',monospace;font-weight:700;font-size:46px;color:#fff;-webkit-text-stroke:0;text-shadow:4px 4px 0 #3a3a3a;white-space:nowrap;line-height:1.35;text-align:left;left:50%;right:auto}
+#hud{top:250px;display:flex;gap:24px;align-items:center;font-size:52px}.bar{height:12px;margin-top:8px;width:300px;background:repeating-linear-gradient(90deg,#7bd 0 10px,transparent 10px 14px)}#lim{top:380px;color:#ff5555;padding:10px 24px}
+#fade{position:absolute;inset:0;background:#000;opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+.y{color:#ffd83a}.r{color:#ff5a4d}
+</style></head><body><div id="wrap">
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="flash"></div>
+<div class="tip" id="hud"></div><div class="tip" id="lim"></div>
+<div class="o" id="big"></div><div class="o" id="bigsub"></div>
+<div class="o" id="sub"></div>
+<div id="fade"></div></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const W=1080,H=1920;
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(55,W/H,0.1,6000);
+scene.add(new THREE.AmbientLight(0xffffff,1.15));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(30,60,20);scene.add(sun);
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+function tex(draw){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');draw(g);const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;return t}
+function noiseTex(base,amt){return tex(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const k=(rnd()-.5)*amt;g.fillStyle=`rgb(${base[0]+k|0},${base[1]+k|0},${base[2]+k|0})`;g.fillRect(x,y,1,1)}})}
+const grassT=noiseTex([88,156,52],38), dirtT=noiseTex([121,85,58],34);
+const grassSide=tex(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const k=(rnd()-.5)*34;const gr=y<4+(x*7%3);g.fillStyle=gr?`rgb(${88+k|0},${156+k|0},${52+k|0})`:`rgb(${121+k|0},${85+k|0},${58+k|0})`;g.fillRect(x,y,1,1)}});
+const tntSide=tex(g=>{g.fillStyle='#d6322a';g.fillRect(0,0,16,16);for(let x=0;x<16;x+=4){g.fillStyle='#a8231d';g.fillRect(x,0,1,16)}g.fillStyle='#e8dcc0';g.fillRect(0,5,16,6);g.fillStyle='#222';g.font='bold 7px monospace';g.fillText('TNT',1,10.5)});
+const tntTop=tex(g=>{g.fillStyle='#d6322a';g.fillRect(0,0,16,16);g.fillStyle='#e8dcc0';g.fillRect(5,5,6,6);g.fillStyle='#222';g.fillRect(7,7,2,2)});
+const L=(m)=>new THREE.MeshLambertMaterial(m);
+const mGrass=[L({map:grassSide}),L({map:grassSide}),L({map:grassT}),L({map:dirtT}),L({map:grassSide}),L({map:grassSide})];
+const mTnt=[tntSide,tntSide,tntTop,tntTop,tntSide,tntSide].map(t=>L({map:t}));
+const mTntFlash=new THREE.MeshLambertMaterial({color:0xffe2b0,emissive:0xffd9a0});
+// ground
+const gN=400;const ground=new THREE.Group();
+const rep=(t,x,y)=>{const c=t.clone();c.needsUpdate=true;c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(x,y);return L({map:c})};
+const gm=[rep(grassSide,gN,1),rep(grassSide,gN,1),rep(grassT,gN,gN),rep(dirtT,gN,gN),rep(grassSide,gN,1),rep(grassSide,gN,1)];
+const gb=new THREE.Mesh(new THREE.BoxGeometry(gN,6,gN),gm);gb.position.set(0,-3,0);ground.add(gb);
+scene.add(ground);
+// TNT pile (instanced)
+const tntGeo=new THREE.BoxGeometry(1,1,1);
+const pile=new THREE.Group();scene.add(pile);
+const pileDefs=[{w:1,d:1,h:1},{w:5,d:2,h:1},{w:5,d:5,h:4},{w:10,d:10,h:10}];
+const pileMeshes=[];
+pileDefs.forEach(p=>{const grp=new THREE.Group();for(let i=0;i<p.w;i++)for(let j=0;j<p.d;j++)for(let k=0;k<p.h;k++){const m=new THREE.Mesh(tntGeo,mTnt);m.position.set(i-(p.w-1)/2,k+.5,j-(p.d-1)/2);grp.add(m)}pile.add(grp);pileMeshes.push(grp)});
+// cow
+const cow=new THREE.Group();const cowInner=new THREE.Group();cow.add(cowInner);cowInner.scale.setScalar(1.45);
+function cowTex(dark,light,p,face){return tex(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const v=rnd();const patch=((((x>>2)*5+(y>>2)*7+(x>>2)*(y>>2))%9)<p);const c=patch?light:dark;const k=(v-.5)*10;g.fillStyle=`rgb(${c[0]+k|0},${c[1]+k|0},${c[2]+k|0})`;g.fillRect(x,y,1,1)}
+ if(face){g.fillStyle='rgb(205,196,185)';g.fillRect(3,9,10,6);g.fillStyle='#111';g.fillRect(4,11,2,2);g.fillRect(10,11,2,2);g.fillStyle='#f4f4f4';g.fillRect(2,5,4,3);g.fillRect(10,5,4,3);g.fillStyle='#222';g.fillRect(4,6,2,2);g.fillRect(10,6,2,2)}})}
+const DK=[58,44,38],LT=[150,146,140];
+const cb2=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);cowInner.add(m);return m};
+const bodyT=cowTex(DK,LT,4,false),legT=cowTex(DK,DK,0,false),headSide=cowTex(DK,LT,3,false),headFace=cowTex(DK,LT,2,true);
+cb2(.75,.65,1.15,L({map:bodyT}),0,1.08,0);
+[[-.25,.4],[.25,.4],[-.25,-.4],[.25,-.4]].forEach(([x,z])=>cb2(.25,.75,.25,L({map:legT}),x,.375,z));
+const hm=[headSide,headSide,headSide,headSide,headFace,headSide].map(t=>L({map:t}));
+cb2(.5,.5,.4,hm,0,1.42,.72);
+cb2(.1,.25,.1,L({color:0xbdb8b0}),.3,1.7,.7);cb2(.1,.25,.1,L({color:0xbdb8b0}),-.3,1.7,.7);
+scene.add(cow);
+const player=new THREE.Group();scene.add(player);
+const pb=(w,h,d,col,x,y,z,n=22)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L({map:noiseTex(col,n)}));m.position.set(x,y,z);player.add(m);return m};
+pb(.5,.75,.28,[40,40,50],0,1.1,0,14);pb(.5,.5,.5,[48,48,58],0,1.72,0,14);
+pb(.52,.08,.52,[255,205,60],0,2.0,0,8);[-.2,0,.2].forEach(x=>pb(.1,.12,.1,[255,205,60],x,2.1,.2,8));[-.2,0,.2].forEach(x=>pb(.1,.12,.1,[255,205,60],x,2.1,-.2,8));
+pb(.12,.1,.05,[240,240,240],.12,1.76,.26,0);pb(.12,.1,.05,[240,240,240],-.12,1.76,.26,0);
+pb(.25,.75,.25,[36,36,46],.38,1.1,0,14);pb(.25,.75,.25,[36,36,46],-.38,1.1,0,14);
+pb(.25,.72,.25,[30,30,40],.13,.36,0,14);pb(.25,.72,.25,[30,30,40],-.13,.36,0,14);
+for(const c of [[.5,.52],[.62,.78]]){}
+
+// clouds/floaters + stars
+const floaters=new THREE.Group();scene.add(floaters);
+for(let i=0;i<260;i++){const s=1+rnd()*6;const m=new THREE.Mesh(new THREE.BoxGeometry(s*2,s*.6,s),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
+ m.position.set((rnd()-.5)*90,18+Math.pow(rnd(),1.6)*3200,(rnd()-.5)*90);if(Math.abs(m.position.x)<5&&Math.abs(m.position.z)<5)m.position.x+=14;floaters.add(m)}
+const starGeo=new THREE.BufferGeometry();const sp=[];for(let i=0;i<1500;i++){const th=rnd()*6.283,ph=Math.acos(2*rnd()-1);sp.push(2500*Math.sin(ph)*Math.cos(th),2500*Math.cos(ph),2500*Math.sin(ph)*Math.sin(th))}
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:7,transparent:true,opacity:0,sizeAttenuation:false}));scene.add(stars);
+// explosion particles
+const PN=160;const parts=[];const pg=new THREE.BoxGeometry(1,1,1);
+for(let i=0;i<PN;i++){const col=[0xffd83a,0xff8a1f,0xff4b1f,0x555555,0xeeeeee][i%5];const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:col}));scene.add(m);
+ const th=rnd()*6.283,ph=Math.acos(2*rnd()-1),sp2=2+rnd()*9;parts.push({m,v:new THREE.Vector3(Math.sin(ph)*Math.cos(th),Math.abs(Math.cos(ph))*.8+.2,Math.sin(ph)*Math.sin(th)).multiplyScalar(sp2),s:.4+rnd()*1.1})}
+// ---- timeline ----
+const S=[3,9.5,16,22.5], EXP=2.4, TOTAL=31.5;
+const R=[
+ {n:1,H:6,asc:1.1,fall:.9,cs:1,rad:5.5,hOff:1.2,fov:68,big:'1 TNT',title:'ONE TNT',sub:'Let\'s start with <span class="y">ONE</span>.',res:'Barely a hop. <span class="y">6 blocks</span>.'},
+ {n:10,H:50,asc:1.8,fall:1.5,cs:1,rad:11,hOff:4,fov:55,big:'10 TNT',sub:'Now <span class="y">TEN</span>.',res:'<span class="y">50 blocks</span>. Getting somewhere.'},
+ {n:100,H:420,asc:2.0,fall:1.8,cs:1.6,rad:22,hOff:7,fov:55,big:'100 TNT',sub:'<span class="y">ONE HUNDRED</span>.',res:'<span class="y">420 blocks</span>. That\'s a long fall.'},
+ {n:1000,H:3400,asc:6.3,fall:0,cs:2.6,rad:36,hOff:12,fov:55,big:'1,000 TNT',sub:'<span class="r">ONE THOUSAND</span>.',res:'...goodbye, cow.'}
+];
+const ease=(u)=>1-(1-u)*(1-u), cub=(u)=>1-Math.pow(1-u,3);
+const sstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const day=new THREE.Color(0xa8cdf5),dayTop=new THREE.Color(0x4f86e0),night=new THREE.Color(0x02030a);
+const skyC=document.createElement('canvas');skyC.width=2;skyC.height=256;const skyG=skyC.getContext('2d');const skyT=new THREE.CanvasTexture(skyC);skyT.colorSpace=THREE.SRGBColorSpace;
+scene.fog=new THREE.Fog(0xa8cdf5,50,230);
+const $=id=>document.getElementById(id);
+function cowY(r,lt){const d=R[r];if(lt<EXP)return 0;const t=lt-EXP;if(t<d.asc){return d.H*(r===3?ease(t/d.asc):cub(t/d.asc))}
+ if(d.fall&&t<d.asc+d.fall){const v=(t-d.asc)/d.fall;return d.H*(1-v*v)}if(d.fall)return 0;return d.H}
+window.setT=function(t){
+ let r=0;for(let i=1;i<4;i++)if(t>=S[i])r=i;const d=R[r];const lt=t-S[r];
+ pileMeshes.forEach((g,i)=>g.visible=(i===r&&lt<EXP));
+ const flashing=lt>1.2&&lt<EXP&&Math.floor((lt-1.2)*8)%2===0;
+ const pd=pileDefs[r];pileMeshes[r].children.forEach(m=>m.material=flashing?mTntFlash:mTnt);
+ const top=pd.h;const y=cowY(r,lt);const cy=top+y;
+ const sc=d.cs;cow.scale.setScalar(sc);player.scale.setScalar(sc);const aa=-0.7+(t*0.22)+r*0.5+2.5;const pr=Math.max(pd.w,pd.d)/2+1.8*sc;player.position.set(Math.sin(aa)*pr,0,Math.cos(aa)*pr);player.rotation.y=aa+Math.PI+0.5;cow.position.set(0,cy,0);
+ const tt=Math.max(0,lt-EXP);const flying=lt>=EXP&&y>0.01;
+ cow.rotation.set(flying?tt*(r===3?3.2:5):0,.6+(flying?tt*2.5:0),flying?tt*1.7:0);
+ if(lt<EXP&&lt>1.0){cow.position.x=Math.sin(t*45)*.04}
+ // camera
+ const a=-0.7+(t*0.22)+r*0.5;const rad=d.rad;
+ const shake=(lt>=EXP&&lt<EXP+.6)?(1-(lt-EXP)/.6)*(r+1)*.35:0;
+ cam.fov=d.fov;cam.updateProjectionMatrix();
+ const flyAdd=0;
+ cam.position.set(Math.sin(a)*rad+(rnd()-.5)*shake,cy+d.hOff+(r===3&&lt>EXP?0:0)+(rnd()-.5)*shake,Math.cos(a)*rad);
+ cam.lookAt(0,cy+(lt<EXP?pd.h*0.25+1:0.8*sc),0);
+ // ground and sky by altitude
+ ground.visible=cy<700;
+ const night_k=sstep(250,2400,cy);const sky=day.clone().lerp(night,night_k),skyTop=dayTop.clone().lerp(night,night_k);
+ const gr=skyG.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+skyTop.getHexString());gr.addColorStop(.62,'#'+sky.getHexString());gr.addColorStop(1,'#'+sky.getHexString());skyG.fillStyle=gr;skyG.fillRect(0,0,2,256);skyT.needsUpdate=true;scene.background=skyT;scene.fog.color.copy(sky);
+ stars.material.opacity=sstep(500,2200,cy);stars.position.copy(cam.position);
+ floaters.children.forEach(m=>m.material.opacity=.85*(1-night_k*.7));
+ // particles
+ const et=lt-EXP;parts.forEach((p,i)=>{if(et<0||et>1.4){p.m.visible=false;return}p.m.visible=true;
+  const sp3=Math.min(1,et/.25);const pos=new THREE.Vector3().copy(p.v).multiplyScalar(et*(1+r*.7)).add(new THREE.Vector3(0,top*0.5+0.5-4.9*et*et*0.5,0));p.m.position.copy(pos);p.m.scale.setScalar(p.s*(1+r*.6)*(1-Math.min(1,et/1.4)));p.m.rotation.set(et*3,et*2,0)});
+ // overlays
+ const Yv=Math.round(64+cy);
+ $('hud').innerHTML=`<div style="width:64px;height:64px;border-radius:50%;background:#f4c430;border:5px solid #7a5a00;box-sizing:border-box"></div><div><span style="color:#55ffff">Time in the air</span><br>${(Math.max(0,lt-EXP)).toFixed(2).replace('.',':').padStart(5,'0')}<div class="bar" style="width:${Math.min(300,Math.max(0,lt-EXP)*60)}px;background:repeating-linear-gradient(90deg,#8f4 0 10px,transparent 10px 14px)"></div></div>`;
+ $('lim').innerHTML=(r===3&&cy>256)?'Build limit exceeded':'';$('lim').style.opacity=(r===3&&cy>256)?(Math.floor(t*4)%2?1:.55):0;
+ // captions
+let sub='';
+ const CAP=[
+  [[0,'lets start with ONE.'],[1.2,'light the fuse...'],[2.9,'barely a hop.'],[4.4,'6 blocks.']],
+  [[0,'now TEN.'],[1.2,'light the fuse...'],[2.9,'50 blocks.'],[4.6,'getting somewhere.']],
+  [[0,'ONE HUNDRED.'],[1.2,'light the fuse...'],[3.2,'420 blocks,'],[5.0,'thats a long fall.']],
+  [[0,'ONE THOUSAND.'],[1.2,'last one. light it.'],[3.0,'...'],[4.5,'build limit? what build limit.'],[6.4,'cow reached SPACE.']]
+ ];
+ if(t<1.5)sub='how many TNT';else if(t<3)sub='does it take to launch a cow into <span class="y">SPACE</span>?';
+ else{for(const [k,tx] of CAP[r])if(lt>=k)sub=tx}
+ sub=sub.replace(/\b(ONE HUNDRED|ONE THOUSAND|ONE|TEN|SPACE)\b/g,'<span class="y">$1</span>');
+ $('big').innerHTML='';
+ $('sub').innerHTML=sub;
+ $('bigsub').innerHTML='';
+ // fades and flash
+ let f=0;for(let i=1;i<4;i++){const s=S[i];if(t>s-.22&&t<=s)f=(t-(s-.22))/.22;else if(t>s&&t<s+.22)f=1-(t-s)/.22}
+ if(t<.2)f=1-t/.2;if(t>TOTAL-.5)f=(t-(TOTAL-.5))/.5;
+ $('fade').style.opacity=f;
+ const fl=(lt>=EXP&&lt<EXP+.35)?1-(lt-EXP)/.35:0;$('flash').style.opacity=fl*.85;
+ renderer.render(scene,cam);return true}
+window.TOTAL=TOTAL;window.ready=true;
+</script></body></html>
