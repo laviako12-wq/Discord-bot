@@ -54,7 +54,7 @@ function createOfficial({ db, readDoc, writeDoc, token, siteUrl, isPremium, isCr
   // The BotForge systems the official server uses.
   const host = (() => { try { return new URL(siteUrl).hostname; } catch (e) { return ''; } })();
   const OFFICIAL_CFG = { name: 'BotForge', color: '#5865F2', prefix: '!', slash: false, modules: {
-    ping: { on: true }, help: { on: true, title: 'BotForge commands' }, rules: { on: true, rules: '1. Be kind\n2. No spam or scams\n3. Never share passwords or tokens\n4. Keep it friendly\n5. Staff decisions are final' },
+    ping: { on: true }, help: { on: true, title: 'BotForge commands (use ! or /)' }, rules: { on: true, rules: '1. Be kind\n2. No spam or scams\n3. Never share passwords or tokens\n4. Keep it friendly\n5. Staff decisions are final' },
     moderation: { on: true, logChannel: '🛡┃mod-log' },
     tickets: { on: true, category: '🎫 TICKETS', staffRole: '🛡 Staff', logChannel: '🧾┃ticket-logs', message: 'Thanks for opening a ticket, {user}! Tell us what you need: help with your bot, a bug, a report, or a creator request. Staff will answer soon.', panel: 'Need help with BotForge, found a bug, or want to report someone?\nPress the button to open a private ticket with the staff team.' },
     antispam: { on: true, max: 5 }, antilink: { on: true, allow: [host, 'youtube.com', 'youtu.be', 'roblox.com', 'tiktok.com', 'twitch.tv'].filter(Boolean).join(', ') },
@@ -104,6 +104,8 @@ function createOfficial({ db, readDoc, writeDoc, token, siteUrl, isPremium, isCr
       { name: 'link', description: 'Link your BotForge account', options: [{ type: 3, name: 'code', description: 'The code from the website', required: true }] },
       { name: 'rank', description: 'See your BotForge level' },
       { name: 'website', description: 'Get the BotForge website link' },
+      ...(runner ? runner.commandList(OFFICIAL_CFG).filter(n => !['link', 'rank', 'website'].includes(n)).map(n => ({ name: n, description: (runner.DESCR[n] || n).slice(0, 100),
+        options: [{ type: 6, name: 'user', description: 'A member', required: false }, { type: 3, name: 'text', description: 'Extra text', required: false }] })) : []),
     ] });
   }
 
@@ -192,7 +194,7 @@ function createOfficial({ db, readDoc, writeDoc, token, siteUrl, isPremium, isCr
     if (it.commandName === 'rank') { const link = q.linkByDiscord.get(it.user.id); if (!link) return it.reply({ content: 'Link your account first with /link.', ephemeral: true }).catch(() => {});
       const s = readDoc('stats/' + link.uid) || {}; const p = readDoc('profiles/' + link.uid) || {}; return it.reply({ embeds: [embed(`**@${p.username || '?'}** · level ${levelFor(s.xp || 0)} · ${s.xp || 0} XP · 🔥 ${s.streak || 0} day streak`, '⭐ Your BotForge rank')], ephemeral: true }).catch(() => {}); }
   });
-  if (runner) { sysEntry = { bkey: 'official', uid: '__official__', cfg: OFFICIAL_CFG, client, noFooter: true }; runner.attach(sysEntry); }
+  if (runner) { sysEntry = { bkey: 'official', uid: '__official__', cfg: OFFICIAL_CFG, client, noFooter: true, official: true }; runner.attach(sysEntry); }
   const login = () => client.login(token).catch(e => { state.status = 'error'; state.error = /disallowed intents/i.test(String(e.message)) ? 'Turn on Server Members Intent and Message Content Intent for the official bot in the Discord Developer Portal.' : /invalid token|TokenInvalid/i.test(String(e.message)) ? 'The token in Railway doesn\'t work. Copy a new one from the Discord Developer Portal into OFFICIAL_BOT_TOKEN.' : 'Could not start: ' + String(e.message || e).slice(0, 150); });
   login();
   let readyOnce = false;

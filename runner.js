@@ -14,6 +14,7 @@ const SYSTEM_CMDS = {
   leveling: ['rank'], economy: ['daily', 'balance', 'pay'],
   polls: ['poll'], eightball: ['8ball'], dice: ['roll', 'coinflip'],
   avatar: ['avatar'], userinfo: ['userinfo'], serverinfo: ['serverinfo'],
+  tickets: ['ticket', 'close', 'ticketpanel'], suggestions: ['suggest'],
 };
 const DESCR = { ping: 'Check if the bot is awake', help: 'List all commands', rules: 'Show the server rules', ban: 'Ban a member', kick: 'Kick a member', mute: 'Time out a member for 10 minutes',
   unmute: 'Remove a time out', clear: 'Delete recent messages', rank: 'See your level', daily: 'Get your daily reward', balance: 'See your money', pay: 'Give money to someone',
@@ -57,6 +58,12 @@ function createRunner({ db, readDoc, key, isPremium, isBanned, hosting = true })
   const cfgOf = (uid, botId) => readDoc(`data/users/${uid}/lists/bots/${botId}`);
 
   // ---------- helpers ----------
+  // 'prefix' (!help), 'both' (!help and /help) or 'slash' (/help only). Slash needs the shop item, except for the official bot.
+  function styleOf(entry) {
+    const c = entry.cfg; const want = c.cmdStyle || (c.slash ? 'slash' : 'prefix');
+    if (want === 'prefix' || entry.official) return entry.official ? 'both' : want;
+    const s = readDoc('stats/' + entry.uid) || {}; return s.slashUnlocked ? want : 'prefix';
+  }
   const mod = (cfg, id) => (cfg.modules && cfg.modules[id] && cfg.modules[id].on) ? cfg.modules[id] : null;
   const levelOf = xp => Math.floor(Math.sqrt(xp / 100)) + 1;
   function getMember(bkey, guild, user) { return q.member.get(bkey, guild, user) || { bkey, guild, user, xp: 0, money: 0, last_msg: 0, last_daily: '' }; }
@@ -88,7 +95,7 @@ function createRunner({ db, readDoc, key, isPremium, isBanned, hosting = true })
     const custom = mod(cfg, 'commands') && (cfg.modules.commands.list || []).find(c => c.cmd === name);
     if (custom) return reply({ content: fill(custom.reply, { member, guild }).slice(0, 2000) });
     const need = Object.entries(SYSTEM_CMDS).find(([, list]) => list.includes(name)); if (!need || !mod(cfg, need[0])) return;
-    const p = cfg.slash ? '/' : (cfg.prefix || '!');
+    const p = styleOf(entry) === 'slash' ? '/' : (cfg.prefix || '!');
     switch (name) {
       case 'ping': return reply({ content: `🏓 Pong! ${Math.round(entry.client.ws.ping)}ms` });
       case 'help': return reply({ embeds: [embed(entry, commandList(cfg).map(c => `\`${p}${c}\``).join('  '), (cfg.modules.help && cfg.modules.help.title) || 'Help menu')] });
@@ -246,7 +253,7 @@ function createRunner({ db, readDoc, key, isPremium, isBanned, hosting = true })
       const ar = mod(c, 'autoresponder');
       if (ar && ar.trigger && msg.content.toLowerCase().includes(String(ar.trigger).toLowerCase())) msg.reply({ content: fill(ar.reply, { member, guild: msg.guild }).slice(0, 2000), allowedMentions: { repliedUser: false } }).catch(() => {});
       // prefix commands
-      if (c.slash) return; const prefix = c.prefix || '!'; if (!msg.content.startsWith(prefix)) return;
+      if (styleOf(entry) === 'slash') return; const prefix = c.prefix || '!'; if (!msg.content.startsWith(prefix)) return;
       const [raw, ...args] = msg.content.slice(prefix.length).trim().split(/\s+/); const name = (raw || '').toLowerCase(); if (!name) return;
       const target = msg.mentions.members && msg.mentions.members.first();
       const cleanArgs = args.filter(a => !/^<@!?\d+>$/.test(a));
@@ -301,7 +308,9 @@ function createRunner({ db, readDoc, key, isPremium, isBanned, hosting = true })
     }
   }
   async function registerSlash(entry) {
-    if (!entry.cfg.slash || !entry.appId) return;
+    if (!entry.appId || entry.official) return;
+    const style = styleOf(entry);
+    if (style === 'prefix') { if (entry.cmdHash) { entry.cmdHash = ''; await new REST({ version: '10' }).setToken(entry.client.token).put(Routes.applicationCommands(entry.appId), { body: [] }); } return; }
     const names = commandList(entry.cfg); const hash = names.join(','); if (hash === entry.cmdHash) return; entry.cmdHash = hash;
     const custom = (entry.cfg.modules.commands && entry.cfg.modules.commands.list) || [];
     const body = names.map(n => ({ name: n, description: (DESCR[n] || (custom.find(c => c.cmd === n) ? 'Custom command' : n)).slice(0, 100),
@@ -336,7 +345,7 @@ function createRunner({ db, readDoc, key, isPremium, isBanned, hosting = true })
       const invite = e && e.appId ? `https://discord.com/oauth2/authorize?client_id=${e.appId}&scope=bot%20applications.commands&permissions=1101927672902` : '';
       return { hasToken: !!row, enabled: !!(row && row.enabled), status: e ? e.status : (row && row.enabled ? 'starting' : 'off'), error: e ? e.error : '', tag: e ? e.tag : '', invite, servers: e && e.client && e.status === 'online' ? e.client.guilds.cache.size : 0 };
     },
-    attach, ticketPanel, tickets: bkey => q.listTickets.all(bkey),
+    attach, ticketPanel, commandList, DESCR, tickets: bkey => q.listTickets.all(bkey),
     _runCommand: runCommand, _commandList: commandList,
   };
 }

@@ -311,7 +311,8 @@ const SHOP = [
   {id:'prem7', name:'Premium · 7 days', price:1500, ic:'★', desc:'No "Powered by BotForge", 2× XP, 3 bots, unlimited commands.'},
   {id:'prem30', name:'Premium · 30 days', price:5000, ic:'★', desc:'Everything in Premium, for a month.'},
   {id:'slot', name:'Extra bot slot', price:2000, ic:'🤖', desc:'Build one more bot (max 5).'},
-  {id:'boost', name:'XP boost · 24h', price:600, ic:'⚡', desc:'1.5× XP from everything for a day.'}
+  {id:'boost', name:'XP boost · 24h', price:600, ic:'⚡', desc:'1.5× XP from everything for a day.'},
+  {id:'slash', name:'Slash commands (/)', price:1000, ic:'/', desc:'Your bots answer /commands too, with Discord\'s command menu. Buy once, keep forever.'}
 ];
 const AD_XP=15, AD_COINS=10, AD_MAX=5, AD_SECONDS=15, DAY=86400000;
 const FREE_CMDS=5, FREE_BOTS=1;
@@ -502,6 +503,10 @@ function renderSignup(){
   app.append(f); }
 
 /* ---------- Bots ---------- */
+const hasSlash=()=>!!st(myId).slashUnlocked;
+function styleOf(b){ const w=b.cmdStyle||(b.slash?'slash':'prefix'); return hasSlash()?w:'prefix'; }
+const cmdP=b=>styleOf(b)==='slash'?'/':(b.prefix||'!');
+const styleText=b=>({prefix:'prefix '+(b.prefix||'!'),both:(b.prefix||'!')+' and / commands',slash:'slash commands'})[styleOf(b)];
 function newBot(name){ return {id:newId(),name,color:'#5865F2',prefix:'!',status:'Playing with BotForge',t:Date.now(),modules:{commands:{on:true,list:[{cmd:'hello',reply:'Hi {user}! 👋'}]}}}; }
 function cfgOf(b,m){ const d={on:false}; for(const f of m.fields) d[f[0]]=f[3]===N?+f[2]:f[2]; return {...d,...((b.modules||{})[m.id]||{})}; }
 async function saveBots(list){ saving=true; try{ await Promise.all(list.map(b=>db.doc('data/users/'+myId+'/lists/bots/'+b.id).set(b))); myBots=myBots.map(x=>list.find(b=>b.id===x.id)||x); for(const b of list) if(!myBots.some(x=>x.id===b.id)) myBots.push(b); return true; }catch(e){ toast('Could not save your bot.'); return false; } finally{ saving=false; } }
@@ -511,7 +516,7 @@ function renderBots(){
   const g=el('div',{class:'grid'});
   for(const b of myBots){ const on=Object.values(b.modules||{}).filter(m=>m&&m.on).length;
     g.append(el('div',{class:'card'},el('div',{class:'left'},el('span',{class:'ic',style:'width:48px;height:48px;border-radius:50%;background:'+b.color+';color:#fff;font-weight:700;font-size:20px'},(b.name[0]||'B').toUpperCase()),
-      el('div',null,el('strong',{style:'font-size:18px'},b.name),el('div',{class:'muted'},on+' systems on · '+(b.slash?'slash commands':'prefix '+b.prefix)))),botStatusChip(b),
+      el('div',null,el('strong',{style:'font-size:18px'},b.name),el('div',{class:'muted'},on+' systems on · '+styleText(b)))),botStatusChip(b),
       el('div',{class:'left'},el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'builder',bot:b.id,mod:'overview'})},'Open builder'),
         el('button',{type:'button',class:'btn btn-danger btn-small',onclick:async()=>{ if(!await modal('Delete '+b.name+'?','All its settings are removed. This can\'t be undone.','Delete',true)) return; try{ await db.doc('data/users/'+myId+'/lists/bots/'+b.id).delete(); myBots=myBots.filter(x=>x.id!==b.id); render(); toast('Bot deleted.'); }catch(e){ toast('Could not delete.'); } }},'Delete')))); }
   if(myBots.length<maxBots()){ const f=el('form',{class:'card',style:'border-style:dashed'}); const n=el('input',{id:'bn',maxlength:'24',placeholder:'e.g. Blocky'});
@@ -565,18 +570,19 @@ function lockedPanel(m){ if(m.off) return el('div',{class:'card'},el('h2',{style
     el('div',{class:'notice'},'Reach level '+m.lvl+' to unlock this. You need '+fmt(need)+' more XP.'),el('div',{class:'left'},el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'quests'})},'Earn XP'),el('button',{type:'button',class:'btn btn-gold',onclick:()=>go({page:'shop'})},'Get a boost'))); }
 
 function botSettings(b){ const f=el('form',{class:'card'});
-  const style=el('select',{id:'bstyle'},el('option',{value:'prefix',selected:!b.slash},'Prefix commands (like !help)'),el('option',{value:'slash',selected:!!b.slash},'Slash commands (like /help)'));
+  const cur=b.cmdStyle||(b.slash?'slash':'prefix'), un=hasSlash();
+  const style=el('select',{id:'bstyle'},el('option',{value:'prefix',selected:cur==='prefix'||!un},'Prefix only (like !help)'),el('option',{value:'both',selected:un&&cur==='both',disabled:!un},'! and / (like !help and /help)'+(un?'':' 🔒')),el('option',{value:'slash',selected:un&&cur==='slash',disabled:!un},'Slash only (like /help)'+(un?'':' 🔒')));
   const n=el('input',{id:'bname',maxlength:'24',value:b.name}), p=el('input',{id:'bpre',maxlength:'3',value:b.prefix}), s=el('input',{id:'bstat',maxlength:'60',value:b.status,disabled:!isPremium(myId)});
   const colors=['#5865F2','#3BA55C','#ED4245','#FAA61A','#EB459E','#9B59B6','#1ABC9C','#2C2F33']; let color=b.color; const sw=el('div',{class:'left'});
   const paint=()=>sw.replaceChildren(...colors.map(c=>el('button',{type:'button','aria-label':'Color '+c,'aria-pressed':String(c===color),style:'width:36px;height:36px;border-radius:50%;cursor:pointer;background:'+c+';border:3px solid '+(c===color?'#fff':'transparent'),onclick:()=>{color=c;paint();}}))); paint();
-  f.append(el('h2',{style:'margin:0;font-size:22px'},'Bot settings'),el('div',{class:'field'},el('label',{for:'bname'},'Name'),n),el('div',{class:'field'},el('label',{for:'bstyle'},'Command style'),style),el('div',{class:'field'},el('label',{for:'bpre'},'Prefix (for prefix commands)'),p),
+  f.append(el('h2',{style:'margin:0;font-size:22px'},'Bot settings'),el('div',{class:'field'},el('label',{for:'bname'},'Name'),n),el('div',{class:'field'},el('label',{for:'bstyle'},'Command style'),style,un?null:el('div',{class:'left',style:'margin-top:8px'},el('span',{class:'muted'},'🔒 / commands are in the shop.'),el('button',{type:'button',class:'btn btn-gold btn-small',onclick:()=>go({page:'shop'})},'Get / commands'))),el('div',{class:'field'},el('label',{for:'bpre'},'Prefix (for prefix commands)'),p),
     el('div',{class:'field'},el('span',{style:'font-size:14px;font-weight:600;display:block;margin-bottom:8px'},'Avatar color'),sw),
     el('div',{class:'field'},el('label',{for:'bstat'},'Status text '+(isPremium(myId)?'':'(★ Premium)')),s),
     el('div',{class:'notice'},isPremium(myId)?'★ Premium: your bot has no "Powered by BotForge" tag.':'Free bots show "⚡ Powered by BotForge" under their messages. Premium removes it.'),
     el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},'Save'));
   f.addEventListener('submit',async ev=>{ ev.preventDefault(); const nm=n.value.trim(), px=p.value.trim(); if(!nm||!px) return toast('Name and prefix are needed.'); if(clean(nm)) return toast('Pick a different name.');
-    blur(); if(await saveBots([{...b,name:nm.slice(0,24),prefix:px.slice(0,3),slash:style.value==='slash',color,status:isPremium(myId)?s.value.trim().slice(0,60):b.status}])){ await reward(10,0,'save','Saved'); render(); } });
-  const box=el('div',{style:'display:flex;flex-direction:column;gap:16px'}); box.append(f, el('div',{class:'card'},el('strong',null,'Preview'),dcPreview(b,[{text:(b.slash?'/':b.prefix)+'hello'},{bot:true,text:'Hi @Steve! 👋'}]))); return box; }
+    blur(); if(await saveBots([{...b,name:nm.slice(0,24),prefix:px.slice(0,3),cmdStyle:un?style.value:'prefix',slash:un&&style.value==='slash',color,status:isPremium(myId)?s.value.trim().slice(0,60):b.status}])){ await reward(10,0,'save','Saved'); render(); } });
+  const box=el('div',{style:'display:flex;flex-direction:column;gap:16px'}); box.append(f, el('div',{class:'card'},el('strong',null,'Preview'),dcPreview(b,[{text:cmdP(b)+'hello'},{bot:true,text:'Hi @Steve! 👋'}]))); return box; }
 
 
 /* Bot status chip with a refresh button. If the bot has a problem, refresh tries to start it again. */
@@ -637,7 +643,7 @@ function modulePanel(b,m){
     f.append(el('div',{class:'muted'},'Tags you can use: {user} {server} {count} {level}'),el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},'Save'));
     f.addEventListener('submit',ev=>{ ev.preventDefault(); const patch={}; for(const k in inputs){ const v=inputs[k].value; if(clean(v)) return toast('Please keep it friendly.'); patch[k]=inputs[k].type==='number'?(+v||0):v.trim(); } upd(patch); });
     box.append(f); if(prev) box.append(el('div',{class:'card'},el('strong',null,'Preview'),dcPreview(b,prev(cfg)))); };
-  const P=b.slash?'/':b.prefix;
+  const P=cmdP(b);
   const rep1=t=>String(t||'').replace(/\{p\}/g,P).replace(/\{(\w+)\}/g,(x,k)=>(k in cfg&&k!=='on'&&!['user','server','count','level'].includes(k))?String(cfg[k]):x); const sub=t=>fillVars(rep1(rep1(t)),b);
   if(m.id==='commands'){
       const list=Array.isArray(cfg.list)?cfg.list:[]; const max=isPremium(myId)?Infinity:FREE_CMDS;
@@ -698,15 +704,16 @@ function renderShop(){
     el('ul',{style:'margin:0;padding-left:20px;line-height:1.9'},el('li',null,'No "Powered by BotForge" on your bots'),el('li',null,'2× XP from everything'),el('li',null,'3 bots instead of 1'),el('li',null,'Unlimited custom commands'),el('li',null,'Custom bot status and a gold ring')));
   app.append(prem);
   const g=el('div',{class:'grid'});
-  for(const it of SHOP){ const can=c>=it.price&&!(it.id==='slot'&&(s.slots||0)>=4);
+  for(const it of SHOP){ const owned=it.id==='slash'&&!!s.slashUnlocked; const can=!owned&&c>=it.price&&!(it.id==='slot'&&(s.slots||0)>=4);
     g.append(el('div',{class:'card'},el('div',{class:'row'},el('span',{class:'ic',style:'width:44px;height:44px;font-size:22px'},it.ic),el('span',{class:'badge'},'🪙 '+fmt(it.price))),el('strong',null,it.name),el('span',{class:'muted'},it.desc),
-      el('button',{type:'button',class:it.id.startsWith('prem')?'btn btn-gold':'btn btn-main',disabled:!can,onclick:()=>buy(it)},can?'Buy':c<it.price?'Need '+fmt(it.price-c)+' more':'Max reached'))); }
+      el('button',{type:'button',class:it.id.startsWith('prem')?'btn btn-gold':'btn btn-main',disabled:!can,onclick:()=>buy(it)},owned?'✓ Owned':can?'Buy':c<it.price?'Need '+fmt(it.price-c)+' more':'Max reached'))); }
   app.append(g, redeemBox()); }
 async function buy(it){ if(coins(myId)<it.price) return; if(!await modal('Buy '+it.name+'?','It costs '+fmt(it.price)+' coins.','Buy')) return;
   const s={...st(myId)}; s.spent=(s.spent||0)+it.price;
   if(it.id==='prem7'||it.id==='prem30') s.premiumUntil=Math.max(Date.now(),s.premiumUntil||0)+(it.id==='prem7'?7:30)*DAY;
   if(it.id==='slot') s.slots=(s.slots||0)+1;
   if(it.id==='boost') s.boostUntil=Math.max(Date.now(),s.boostUntil||0)+DAY;
+  if(it.id==='slash') s.slashUnlocked=true;
   if(await saveStats(s)){ toast('Bought '+it.name+'!',true); render(); } }
 
 /* ---------- Creators ---------- */
@@ -1098,7 +1105,7 @@ function aLog(){ const L=conf.log||[]; if(!L.length) return app.append(el('p',{c
   const obj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
   const num=v=>typeof v==='number'&&isFinite(v)?v:0;
   db.collection('profiles').onSnapshot(s=>{ clearTimeout(timer); const n={}; s.docs.forEach(d=>{ const v=d.data(); if(v&&typeof v.username==='string') n[d.id]={username:v.username.slice(0,20),display:String(v.display||v.username).slice(0,30),ref:typeof v.ref==='string'?v.ref:'',t:num(v.t),bio:String(v.bio||'').slice(0,200),pronouns:String(v.pronouns||'').slice(0,20),game:String(v.game||'').slice(0,30),link:typeof v.link==='string'&&/^https:\/\//.test(v.link)?v.link.slice(0,120):'',avColor:typeof v.avColor==='string'?v.avColor:'',emoji:AV_EMOJIS.includes(v.emoji)?v.emoji:'',banner:typeof v.banner==='string'?v.banner:'',hideLb:!!v.hideLb}; }); profiles=n; if(!(s.metadata&&s.metadata.fromCache)) ready.profiles=true; softRender(); },()=>{ clearTimeout(timer); loadErr='Could not load BotForge.'; render(); });
-  db.collection('stats').onSnapshot(s=>{ const n={}; s.docs.forEach(d=>{ const v=obj(d.data()); n[d.id]={xp:num(v.xp),coins:num(v.coins),spent:num(v.spent),streak:num(v.streak),lastDaily:String(v.lastDaily||''),qDate:String(v.qDate||''),q:obj(v.q),adDate:String(v.adDate||''),ads:num(v.ads),premiumUntil:num(v.premiumUntil),boostUntil:num(v.boostUntil),slots:num(v.slots),redeemed:Array.isArray(v.redeemed)?v.redeemed.filter(x=>typeof x==='string'):[]}; });
+  db.collection('stats').onSnapshot(s=>{ const n={}; s.docs.forEach(d=>{ const v=obj(d.data()); n[d.id]={xp:num(v.xp),coins:num(v.coins),spent:num(v.spent),streak:num(v.streak),lastDaily:String(v.lastDaily||''),qDate:String(v.qDate||''),q:obj(v.q),adDate:String(v.adDate||''),ads:num(v.ads),premiumUntil:num(v.premiumUntil),boostUntil:num(v.boostUntil),slashUnlocked:!!v.slashUnlocked,slots:num(v.slots),redeemed:Array.isArray(v.redeemed)?v.redeemed.filter(x=>typeof x==='string'):[]}; });
     if(myId&&stats[myId]&&!n[myId]) n[myId]=stats[myId]; stats=n; ready.stats=true; softRender(); },()=>{});
   db.collection('creatorapp').onSnapshot(s=>{ const n={}; s.docs.forEach(d=>{ const v=obj(d.data()); n[d.id]={platform:String(v.platform||''),link:String(v.link||''),subs:num(v.subs),code:String(v.code||''),status:['pending','approved','declined'].includes(v.status)?v.status:'pending',t:num(v.t)}; }); apps=n; softRender(); },()=>{});
   db.doc('config/main').onSnapshot(s=>{ const v=s.exists?obj(s.data()):{}; const cr={}; for(const [id,c] of Object.entries(obj(v.creators))) if(c&&typeof c.code==='string') cr[id]={code:c.code,link:String(c.link||''),t:num(c.t)};

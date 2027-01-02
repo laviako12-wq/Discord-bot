@@ -15,6 +15,7 @@ const OWNER_USERNAME = (process.env.OWNER_USERNAME || '').toLowerCase();
 const ADSENSE_CLIENT = process.env.ADSENSE_CLIENT || ''; // e.g. ca-pub-1234567890 (optional)
 const PROD = process.env.NODE_ENV === 'production';
 const SESSION_DAYS = 30;
+const SLASH_PRICE = 1000;
 const RUN_BOTS = process.env.RUN_BOTS !== '0';
 const OFFICIAL_BOT_TOKEN = process.env.OFFICIAL_BOT_TOKEN || '';
 const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
@@ -148,6 +149,8 @@ function checkStats(user, prev, next) {
   if (num(next.xp) - num(p.xp) > 500 * mult + codeXp) return 'Too much XP at once.';
   if (num(next.coins) - num(p.coins) > 300 * coinMult + codeCoins + startCoins) return 'Too many coins at once.';
   if (num(next.spent) < num(p.spent)) return 'Spent coins can\'t go down.';
+  if (next.slashUnlocked && !p.slashUnlocked && num(next.spent) - num(p.spent) < SLASH_PRICE) return 'Slash commands must be bought in the shop.';
+  if (p.slashUnlocked && !next.slashUnlocked) next.slashUnlocked = true;
   const spentNow = num(next.spent) - num(p.spent);
   const premGain = num(next.premiumUntil) - Math.max(num(p.premiumUntil), now);
   if (premGain > 60000 && !codePrem) {
