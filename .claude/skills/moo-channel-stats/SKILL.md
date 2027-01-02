@@ -18,3 +18,10 @@ description: Read the public numbers of the person's YouTube channel "Moo animat
 How many kept watching, the retention graph, where viewers came from, and the schedule are private. For these ask for a screenshot from YouTube Studio, and only when they would change a decision.
 
 If a fetch fails, say so and ask for a screenshot. Do not guess numbers.
+
+## Private numbers the person sent (Studio, shorts, 28 days)
+| date | kept watching | swiped away | views | engaged views | subscribers | shorts feed | search |
+|---|---|---|---|---|---|---|---|
+| 2 Jan 2027 | 56.1% | 43.9% | 6.4K | 3.4K | +25 | 92.6% | 5.0% |
+
+Single videos earlier: taxi 53.8%, Nether 53.2%. Compare again around 9 January, after a week of shorts that start in the middle of the action.
