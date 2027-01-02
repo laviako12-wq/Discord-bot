@@ -188,3 +188,9 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - 300K to 7M views per short, one or two a day. Since 27 December almost every title starts with the same words ("In this town, ..."), then ONE absurd thing that goes wrong.
 - The biggest ones are about everyday life everybody knows: mom can't hear me, dad won't wake up and I'm late for school, I forgot the chicken in the freezer.
 - Use the method, not their name, words, or stories. Ours: one returning frame of our own, a normal family problem, and the cow makes it worse.
+
+## The next level (2 January): use this for every new video
+- `template/pro.js`: living faces. `P2(u => pose, u, t, {mood, gx, say})` instead of `PP`, `K2(i, u => pose, u, t, {mood, chew, say})` instead of `CR[i].p`, `C2(t, pos, look, fov, {punch})` instead of `C_`. The mouth follows the voice, eyes blink and look, brows show calm/angry/scared/sad/happy/flat/shock/sly. Head and arms arrive a little after the body, landings squash, the camera is never quite still, captions pop. Give the pose as a function of time so it can look back.
+- `template/audio/act.py name total`: speech with feelings (`shout panic whisper flat sad happy angry`) and more than one character (`me`, `mom`). It also writes the loudness that moves the mouth.
+- `fx_pause.py` head: stereo effects with a place and a room. `at(pan, reverb)` before the sounds that come from there. Aim for about -13 LUFS: two channels measure louder than one.
+- Example: `pause.js` (living room, a game drawn live on the television).
