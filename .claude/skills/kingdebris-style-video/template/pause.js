@@ -11,7 +11,6 @@ let FR=0;const roomL=(t,o={})=>{for(let x=-4;x<=4;x++)for(let z=-4;z<=6;z++){bx(
 const sit=(x,o={})=>Object.assign({x,y:-.14,z:1.55,ry:Math.PI,lR:-1.45,lL:-1.45,aR:-1.05,aL:-1.05,aRz:-.3,aLz:-.3},o);
 const padOn=(x,t,k=1)=>pad_(x,1.07+.015*Math.sin(t*31)*k,1.02,0);
 const csit=(x,o={})=>Object.assign({x,y:.62,z:1.35,ry:Math.PI,L:[-.1,-.1,1.35,1.35],rx:-.32},o);
-const moS=(u,k,d=.8)=>{const a=(u-k)/d;return a>0&&a<1?Math.sin(a*3.14)**.6:0};
 const momH=headBox(3,g=>{bxm(g,0xf6f6f6,0,.1,0,.62,.2,.5);bxm(g,0xffffff,0,.34,0,.74,.34,.62)});
 const mom=(o,t,sy=0)=>{CR[3].p(o);momH.visible=true};
 const PG=[

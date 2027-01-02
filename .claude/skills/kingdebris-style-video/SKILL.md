@@ -194,3 +194,4 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 - `template/audio/act.py name total`: speech with feelings (`shout panic whisper flat sad happy angry`) and more than one character (`me`, `mom`). It also writes the loudness that moves the mouth.
 - `fx_pause.py` head: stereo effects with a place and a room. `at(pan, reverb)` before the sounds that come from there. Aim for about -13 LUFS: two channels measure louder than one.
 - Example: `pause.js` (living room, a game drawn live on the television).
+- The person approved this look on 2 January ("yes"): it is the standard now. `news.js` is the first episode of a series they asked for, COW NEWS: studio, lower third and text line (`tick`), pictures on the big screen (`scr`), a field reporter who is him with a moustache (voice `rep`), and the cow as co-host.

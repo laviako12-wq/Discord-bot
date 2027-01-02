@@ -2,7 +2,8 @@
 # name.json: [[time,"text with *key* words","mood","who"],...]  mood: normal shout panic whisper flat sad happy angry ; who: me mom
 # writes new/vo_name.wav (stereo, 44.1k) and name_vo.js: VOX captions + AM {who:[loudness 0..9 at 30 fps]} for the moving mouths
 import sys,json,re,soundfile as sf,pyworld as pw;from live import *
-WHO={'me':({'am_liam':1},{'am_liam':1},1.15,1.03),'mom':({'af_heart':.6,'af_bella':.4},{'af_bella':1},1.25,1.0)}
+WHO={'me':({'am_liam':1},{'am_liam':1},1.15,1.03),'mom':({'af_heart':.6,'af_bella':.4},{'af_bella':1},1.25,1.0),'rep':({'bm_george':1},{'bm_george':.6,'bm_fable':.4},1.2,1.0)}
+TAG={'me':('',''),'mom':('<m>','</m>'),'rep':('<q>','</q>')}
 #        speed pitch melody gain
 MOOD={'normal':(1,1,1,1),'shout':(1.0,1.07,1.3,1.35),'panic':(1.16,1.1,1.35,1.2),'whisper':(.94,1,1,.62),'flat':(.93,.97,.7,.95),'sad':(.88,.95,1.1,.85),'happy':(1.05,1.05,1.3,1.1),'angry':(.95,.98,1.25,1.25)}
 def bend(a,up,key=None):
@@ -37,7 +38,7 @@ if __name__=='__main__':
             if len(cur)>=3 or re.search(r'[.,!?]$',w.strip('*')) or sum(map(len,cur))>13:G.append(cur);cur=[]
         if cur:G.append(cur)
         tot=sum(len(' '.join(g))+2 for g in G);k=t0
-        for g in G:s=re.sub(r'\*([^*]+)\*',r'<y>\1</y>',' '.join(g)).replace('*','');C.append([round(k,2),('' if who=='me' else '<m>')+s+('' if who=='me' else '</m>')]);k+=d*(len(' '.join(g))+2)/tot
+        for g in G:s=re.sub(r'\*([^*]+)\*',r'<y>\1</y>',' '.join(g)).replace('*','');C.append([round(k,2),TAG[who][0]+s+TAG[who][1]]);k+=d*(len(' '.join(g))+2)/tot
         C.append([round(prev+.35,2),'']);print(round(t0,2),round(prev,2),'LATE' if t0-t>.1 else '',who,mood,txt)
     O=[c for i,c in enumerate(C) if not(c[1]=='' and i+1<len(C) and C[i+1][0]<=c[0])]
     AM={}
@@ -47,6 +48,6 @@ if __name__=='__main__':
     out=np.zeros((int(total*44100),2))
     for w,y in B.items():
         if not np.any(y):continue
-        s=studio(y)[:len(out)];s=np.concatenate([s,np.zeros(len(out)-len(s))]);s*=.15/np.sqrt(np.mean(s[np.abs(s)>.02]**2));p={'me':0,'mom':.35}[w];out+=np.stack([s*(1-max(0,p)*.6),s*(1+min(0,p)*.6)],1)
+        s=studio(y)[:len(out)];s=np.concatenate([s,np.zeros(len(out)-len(s))]);s*=.15/np.sqrt(np.mean(s[np.abs(s)>.02]**2));p={'me':0,'mom':.35,'rep':0}[w];out+=np.stack([s*(1-max(0,p)*.6),s*(1+min(0,p)*.6)],1)
         sf.write('new/vo_%s_%s.wav'%(n,w),s,44100,subtype='PCM_16')
     sf.write('new/vo_%s.wav'%n,np.clip(out,-.98,.98),44100,subtype='PCM_16')
