@@ -180,3 +180,6 @@ The person uploads the files themselves, and YouTube takes the title from the fi
 ## Fewer "subscribe" lines (the person asked, 31 December)
 - From now on most videos do NOT ask to subscribe: no sign, no line. This replaces the older rule that every video has one. At most about one video in four or five, and only when it is part of the joke.
 - Better: the audience runs the story. "Every subscriber = 1 more cow chasing me", "Every comment drops a cow on my boat". Count up 1, 10, 100, 1,000, 1,000,000, and never claim a real number of the channel.
+
+## Upload plan
+- Long 16:9 video every Sunday, shorts on all days. 3 January: smarter cows. 10 January: cows replaced humans. The next long one is needed for 17 January.
