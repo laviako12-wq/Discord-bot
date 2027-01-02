@@ -16,6 +16,17 @@ const ADSENSE_CLIENT = process.env.ADSENSE_CLIENT || ''; // e.g. ca-pub-12345678
 const PROD = process.env.NODE_ENV === 'production';
 const SESSION_DAYS = 30;
 const SLASH_PRICE = 1000;
+const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY || '';
+const VIDEO_WAIT_DAYS = 7, MIN_VIEWS = 500;
+// Rewards by views. The highest tier the video reaches is given.
+const VIDEO_TIERS = [
+  { views: 500, coins: 1000, xp: 500, premDays: 0 },
+  { views: 1000, coins: 2000, xp: 1000, premDays: 0 },
+  { views: 5000, coins: 5000, xp: 2500, premDays: 7 },
+  { views: 10000, coins: 10000, xp: 5000, premDays: 30 },
+  { views: 50000, coins: 25000, xp: 10000, premDays: 30 },
+  { views: 100000, coins: 50000, xp: 20000, premDays: 90 },
+];
 const RUN_BOTS = process.env.RUN_BOTS !== '0';
 const OFFICIAL_BOT_TOKEN = process.env.OFFICIAL_BOT_TOKEN || '';
 const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
@@ -28,6 +39,7 @@ CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, login TEXT UNIQUE NOT NUL
 CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, parent TEXT NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS docs_parent ON docs(parent);
+CREATE TABLE IF NOT EXISTS videos (id TEXT PRIMARY KEY, uid TEXT NOT NULL, url TEXT NOT NULL UNIQUE, platform TEXT NOT NULL, yt_id TEXT, status TEXT NOT NULL, submitted INTEGER NOT NULL, approved INTEGER, check_at INTEGER, views INTEGER, coins INTEGER, xp INTEGER, prem_days INTEGER, note TEXT);
 `);
 
 const q = {
@@ -309,6 +321,80 @@ app.post('/api/bots/:botId/token', botLimit, async (req, res) => {
 app.post('/api/bots/:botId/start', botLimit, (req, res) => { const b = myBot(req, res); if (!b) return; if (!runner.startBot(b.user.id, b.botId)) return res.status(400).json({ error: 'Add your bot token first.' }); res.json({ ok: true }); });
 app.post('/api/bots/:botId/stop', botLimit, (req, res) => { const b = myBot(req, res); if (!b) return; runner.stopBot(b.user.id, b.botId); res.json({ ok: true }); });
 app.delete('/api/bots/:botId/token', botLimit, (req, res) => { const b = myBot(req, res); if (!b) return; runner.removeBot(b.user.id, b.botId); res.json({ ok: true }); });
+
+// ---------- creator videos ----------
+const vq = {
+  add: db.prepare('INSERT INTO videos (id, uid, url, platform, yt_id, status, submitted) VALUES (?, ?, ?, ?, ?, ?, ?)'),
+  byUrl: db.prepare('SELECT id FROM videos WHERE url = ?'),
+  get: db.prepare('SELECT * FROM videos WHERE id = ?'),
+  mine: db.prepare('SELECT * FROM videos WHERE uid = ? ORDER BY submitted DESC LIMIT 50'),
+  all: db.prepare('SELECT * FROM videos ORDER BY submitted DESC LIMIT 200'),
+  todayCount: db.prepare('SELECT COUNT(*) AS n FROM videos WHERE uid = ? AND submitted > ?'),
+  due: db.prepare("SELECT * FROM videos WHERE status = 'waiting' AND check_at <= ?"),
+  set: db.prepare('UPDATE videos SET status = ?, approved = COALESCE(?, approved), check_at = COALESCE(?, check_at), views = COALESCE(?, views), coins = COALESCE(?, coins), xp = COALESCE(?, xp), prem_days = COALESCE(?, prem_days), note = COALESCE(?, note) WHERE id = ?'),
+};
+function parseVideo(raw) {
+  let u; try { u = new URL(String(raw || '').trim()); } catch (e) { return null; }
+  if (u.protocol !== 'https:') return null;
+  const host = u.hostname.replace(/^(www|m)\./, '');
+  let yt = null;
+  if (host === 'youtu.be') yt = u.pathname.slice(1);
+  if (host === 'youtube.com') yt = u.searchParams.get('v') || (u.pathname.match(/^\/(shorts|live)\/([^/?]+)/) || [])[2] || null;
+  if (yt && /^[A-Za-z0-9_-]{11}$/.test(yt)) return { platform: 'YouTube', ytId: yt, url: `https://www.youtube.com/watch?v=${yt}` };
+  if (host.endsWith('tiktok.com')) return { platform: 'TikTok', ytId: null, url: u.origin + u.pathname };
+  if (host === 'instagram.com') return { platform: 'Instagram', ytId: null, url: u.origin + u.pathname };
+  if (host === 'twitch.tv') return { platform: 'Twitch', ytId: null, url: u.origin + u.pathname };
+  return null;
+}
+const tierFor = views => VIDEO_TIERS.filter(t => views >= t.views).pop() || null;
+function rewardVideo(v, views, by) {
+  views = Math.max(0, Math.floor(views));
+  if (views < MIN_VIEWS) { vq.set.run('too_few', null, null, views, 0, 0, 0, `Needs at least ${MIN_VIEWS} views`, v.id); return { status: 'too_few', views }; }
+  const t = tierFor(views);
+  const conf = readDoc('config/main') || {}; const grants = { ...(conf.grants || {}) }; const g = { ...(grants[v.uid] || {}) };
+  g.coins = (+g.coins || 0) + t.coins; g.xp = (+g.xp || 0) + t.xp; grants[v.uid] = g;
+  const log = [{ t: Date.now(), text: `Video reward for ${(readDoc('profiles/' + v.uid) || {}).username || 'a creator'}: ${views} views → ${t.coins} coins, ${t.xp} XP${t.premDays ? ', ' + t.premDays + ' days Premium' : ''} (${by})` }, ...(conf.log || [])].slice(0, 60);
+  writeDoc('config/main', { ...conf, grants, log });
+  if (t.premDays) { const s = readDoc('stats/' + v.uid) || {}; writeDoc('stats/' + v.uid, { ...s, premiumUntil: Math.max(Date.now(), +s.premiumUntil || 0) + t.premDays * 86400000 }); }
+  vq.set.run('rewarded', null, null, views, t.coins, t.xp, t.premDays, by, v.id);
+  return { status: 'rewarded', ...t, views };
+}
+async function youtubeViews(ytId) {
+  if (!YOUTUBE_API_KEY) return null;
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${encodeURIComponent(ytId)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`);
+  if (!r.ok) return null; const j = await r.json(); const it = (j.items || [])[0];
+  return it && it.statistics ? +it.statistics.viewCount || 0 : null;
+}
+async function checkVideo(v) {
+  if (v.yt_id) { const views = await youtubeViews(v.yt_id).catch(() => null); if (views !== null) return rewardVideo(v, views, 'checked automatically on YouTube'); }
+  vq.set.run('needs_views', null, null, null, null, null, null, YOUTUBE_API_KEY || !v.yt_id ? 'Owner enters the views' : 'Add YOUTUBE_API_KEY to check YouTube by itself', v.id);
+  return { status: 'needs_views' };
+}
+setInterval(() => { for (const v of vq.due.all(Date.now())) checkVideo(v).catch(() => {}); }, 30 * 60000).unref();
+setTimeout(() => { for (const v of vq.due.all(Date.now())) checkVideo(v).catch(() => {}); }, 15000).unref();
+const videoOut = v => ({ id: v.id, url: v.url, platform: v.platform, status: v.status, submitted: v.submitted, checkAt: v.check_at || 0, views: v.views, coins: v.coins || 0, xp: v.xp || 0, premDays: v.prem_days || 0, note: v.note || '' });
+
+app.get('/api/videos/info', (req, res) => res.json({ tiers: VIDEO_TIERS, minViews: MIN_VIEWS, waitDays: VIDEO_WAIT_DAYS, autoYouTube: !!YOUTUBE_API_KEY }));
+app.get('/api/videos/mine', (req, res) => { const u = currentUser(req); if (!u) return res.status(401).json({ error: 'Log in first.' }); res.json({ videos: vq.mine.all(u.id).map(videoOut) }); });
+app.post('/api/videos', botLimit, (req, res) => {
+  const u = currentUser(req); if (!u) return res.status(401).json({ error: 'Log in first.' });
+  const conf = readDoc('config/main') || {}; if (!(conf.creators || {})[u.id]) return res.status(403).json({ error: 'Only approved creators can send videos.' });
+  if ((conf.banned || {})[u.id]) return res.status(403).json({ error: 'Banned' });
+  const p = parseVideo(req.body.url); if (!p) return res.status(400).json({ error: 'Paste a YouTube, TikTok, Instagram or Twitch video link.' });
+  if (vq.byUrl.get(p.url)) return res.status(400).json({ error: 'This video was already sent.' });
+  if (vq.todayCount.get(u.id, Date.now() - 86400000).n >= 3) return res.status(429).json({ error: 'You can send up to 3 videos a day.' });
+  const id = crypto.randomBytes(8).toString('hex'); vq.add.run(id, u.id, p.url, p.platform, p.ytId, 'pending', Date.now()); res.json({ ok: true, id });
+});
+app.get('/api/videos', (req, res) => { if (!ownerOnly(req, res)) return; res.json({ videos: vq.all.all().map(v => ({ ...videoOut(v), uid: v.uid, username: (readDoc('profiles/' + v.uid) || {}).username || '?' })) }); });
+function ownedVideo(req, res) { if (!ownerOnly(req, res)) return null; const v = vq.get.get(String(req.params.id || '')); if (!v) { res.status(404).json({ error: 'Video not found.' }); return null; } return v; }
+app.post('/api/videos/:id/approve', (req, res) => { const v = ownedVideo(req, res); if (!v) return; if (v.status !== 'pending') return res.status(400).json({ error: 'Only new videos can be approved.' });
+  const at = Date.now() + VIDEO_WAIT_DAYS * 86400000; vq.set.run('waiting', Date.now(), at, null, null, null, null, null, v.id); res.json({ ok: true, checkAt: at }); });
+app.post('/api/videos/:id/reject', (req, res) => { const v = ownedVideo(req, res); if (!v) return; if (!['pending', 'waiting', 'needs_views'].includes(v.status)) return res.status(400).json({ error: 'This video is already done.' });
+  vq.set.run('rejected', null, null, null, null, null, null, String(req.body.reason || 'Not approved').slice(0, 120), v.id); res.json({ ok: true }); });
+app.post('/api/videos/:id/check-now', wrap(async (req, res) => { const v = ownedVideo(req, res); if (!v) return; if (!['waiting', 'needs_views'].includes(v.status)) return res.status(400).json({ error: 'Approve the video first.' }); res.json(await checkVideo(v)); }));
+app.post('/api/videos/:id/views', (req, res) => { const v = ownedVideo(req, res); if (!v) return; if (!['waiting', 'needs_views'].includes(v.status)) return res.status(400).json({ error: 'This video is already done.' });
+  const views = Math.floor(+req.body.views); if (!(views >= 0) || views > 1e9) return res.status(400).json({ error: 'Type the number of views.' }); res.json(rewardVideo(v, views, 'views entered by the owner')); });
+
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // ---------- the site ----------

@@ -127,3 +127,10 @@ From the same tab you can start **giveaways** (the bot picks winners by itself),
 
 - **The rest of the systems on Discord.** They can be added one by one in `runner.js`.
 - **Password reset by email.** If someone forgets their password, the owner can't see it. The account would need a new one.
+
+## Creator video rewards
+Approved creators send video links (YouTube, TikTok, Instagram, Twitch) from the Creators page. The owner approves them in Admin → Creators. 7 days later the views are checked:
+- YouTube: checked by itself if `YOUTUBE_API_KEY` is set in Railway (a YouTube Data API v3 key from Google Cloud). Otherwise the owner types the views.
+- Other sites: the owner types the views.
+
+Under 500 views gets nothing. Tiers: 500 → 1,000 coins + 500 XP · 1,000 → 2,000 + 1,000 · 5,000 → 5,000 + 2,500 + 7 days Premium · 10,000 → 10,000 + 5,000 + 30 days · 50,000 → 25,000 + 10,000 + 30 days · 100,000 → 50,000 + 20,000 + 90 days.

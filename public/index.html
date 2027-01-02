@@ -719,14 +719,14 @@ async function buy(it){ if(coins(myId)<it.price) return; if(!await modal('Buy '+
 /* ---------- Creators ---------- */
 function renderCreators(){
   app.append(el('div',{class:'hero',style:'padding-bottom:14px'},el('h1',null,'Creator ',el('span',{class:'grad'},'program')),el('p',{class:'muted',style:'margin:0;font-size:17px'},'Make videos about Discord or bots? Get your own code and earn rewards.')));
-  app.append(el('div',{class:'grid',style:'margin-bottom:18px'},...[['🎟','Your own code','Fans use it when they sign up and get +200 XP and +200 coins.'],['🪙','Earn for every fan','+150 coins and +100 XP for each person who uses your code.'],['🎬','Creator badge','A Creator badge on your name everywhere.'],['📺','Free sponsor slot','Your channel shows up in the sponsor videos.']].map(x=>el('div',{class:'card'},el('span',{class:'ic',style:'width:44px;height:44px;font-size:22px'},x[0]),el('strong',null,x[1]),el('span',{class:'muted'},x[2])))));
+  app.append(el('div',{class:'grid',style:'margin-bottom:18px'},...[['🎟','Your own code','Fans use it when they sign up and get +200 XP and +200 coins.'],['🪙','Earn for every fan','+150 coins and +100 XP for each person who uses your code.'],['🎬','Creator badge','A Creator badge on your name everywhere.'],['📺','Free sponsor slot','Your channel shows up in the sponsor videos.'],['📹','Paid for your videos','500+ views gets you coins, XP and even Premium.']].map(x=>el('div',{class:'card'},el('span',{class:'ic',style:'width:44px;height:44px;font-size:22px'},x[0]),el('strong',null,x[1]),el('span',{class:'muted'},x[2])))));
   const list=Object.keys(conf.creators).filter(id=>profiles[id]).sort((a,b)=>refCount(b)-refCount(a));
   if(list.length){ app.append(el('h2',{style:'font-size:24px;margin:0 0 12px'},'Our creators'));
     app.append(el('div',{class:'grid',style:'margin-bottom:18px'},...list.map(id=>el('div',{class:'card'},el('div',{class:'left'},avatar(id),el('div',null,el('strong',null,profiles[id].display||profiles[id].username),el('div',{class:'muted',style:'font-size:13px'},refCount(id)+' fans joined'))),
       el('div',{class:'left'},el('span',{class:'muted'},'Code:'),el('span',{class:'code'},conf.creators[id].code)))))); }
   if(!hasAccount()) return app.append(el('button',{type:'button',class:'btn btn-main',onclick:()=>go({page:'signup'})},'Create an account to apply'));
   if(isCreator(myId)){ const c=conf.creators[myId]; return app.append(el('div',{class:'card',style:'border-color:#6A2A74'},el('h2',{style:'margin:0;font-size:22px'},'🎬 You\'re a creator!'),el('div',{class:'left'},el('span',null,'Your code:'),el('span',{class:'code',style:'font-size:20px'},c.code)),
-    el('div',{class:'muted'},refCount(myId)+' people joined with your code · you earned 🪙 '+fmt(refCount(myId)*150)+' and '+fmt(refCount(myId)*100)+' XP'))); }
+    el('div',{class:'muted'},refCount(myId)+' people joined with your code · you earned 🪙 '+fmt(refCount(myId)*150)+' and '+fmt(refCount(myId)*100)+' XP')),creatorVideos()); }
   const a=apps[myId]; const f=el('form',{class:'card'});
   const plat=el('select',{id:'cp'},...['YouTube','TikTok','Twitch','Other'].map(x=>el('option',{value:x,selected:a&&a.platform===x},x)));
   const link=el('input',{id:'cl',maxlength:'120',placeholder:'https://youtube.com/@you',value:a?a.link:''}), subs=el('input',{id:'cs',inputmode:'numeric',maxlength:'10',value:a?String(a.subs||''):''}), code=el('input',{id:'cc',maxlength:'12',placeholder:'e.g. STEVE',value:a?a.code:'',style:'text-transform:uppercase'});
@@ -740,6 +740,48 @@ function renderCreators(){
     if(Object.values(conf.creators).some(c=>c.code===cd)) return msg.textContent='That code is taken.';
     blur(); try{ await db.doc('creatorapp/'+myId).set({platform:plat.value,link:l.slice(0,120),subs:parseInt(subs.value.replace(/\D/g,''),10)||0,code:cd,status:'pending',t:Date.now()}); toast('Application sent!'); render(); }catch(e){ msg.textContent='Could not send.'; } });
   app.append(f); }
+
+
+/* ---------- creator videos ---------- */
+const VSTAT={pending:['⏳','Waiting for the owner','#3D2F0A','#FFD877'],waiting:['📅','Approved · views checked on ','#1C2250','#B9C3FF'],needs_views:['👀','Owner is counting the views','#1C2250','#B9C3FF'],
+  rewarded:['🎁','Rewarded','#123823','#7CE3A1'],too_few:['📉','Less than 500 views','#3A1E16','#FFD0C0'],rejected:['✖','Not approved','#3A1E16','#FFD0C0']};
+function vBadge(v){ const s=VSTAT[v.status]||['•',v.status,'#1F2233','#fff']; return el('span',{class:'badge',style:'background:'+s[2]+';color:'+s[3]+';border-color:transparent'},s[0]+' '+s[1]+(v.status==='waiting'?fmtDate(v.checkAt):'')); }
+function vReward(v){ return v.status==='rewarded'?'🪙 '+fmt(v.coins)+' · ✨ '+fmt(v.xp)+' XP'+(v.premDays?' · ★ '+v.premDays+' days Premium':''):''; }
+function tiersTable(info){ return el('div',{class:'tablebox'},el('table',null,el('thead',null,el('tr',null,el('th',null,'Views'),el('th',null,'Coins'),el('th',null,'XP'),el('th',null,'Premium'))),
+  el('tbody',null,...info.tiers.map(t=>el('tr',null,el('td',null,fmt(t.views)+'+'),el('td',null,'🪙 '+fmt(t.coins)),el('td',null,fmt(t.xp)),el('td',null,t.premDays?t.premDays+' days':'—')))))); }
+function creatorVideos(){
+  const box=el('div',{class:'card',style:'margin-top:18px'},el('h2',{style:'margin:0;font-size:22px'},'📹 Get rewards for your videos'),el('span',{class:'muted'},'Loading…'));
+  (async()=>{ let info, mine; try{ [info,mine]=await Promise.all([BF.api('GET','/api/videos/info'),BF.api('GET','/api/videos/mine')]); }catch(e){ box.append(el('div',{class:'notice warn'},e.message)); return; }
+    const url=el('input',{id:'vurl',maxlength:'300',placeholder:'https://youtube.com/shorts/…'}), msg=el('p',{class:'muted',style:'margin:0'});
+    const f=el('form',{style:'display:flex;flex-direction:column;gap:10px'},el('label',{for:'vurl',style:'margin:0'},'Link to your video about BotForge'),url,el('button',{type:'submit',class:'btn btn-main',style:'align-self:flex-start'},'Send video'),msg);
+    f.addEventListener('submit',async ev=>{ ev.preventDefault(); msg.textContent='Sending…'; try{ await BF.api('POST','/api/videos',{url:url.value}); toast('Video sent! The owner will check it.'); render(); }catch(e){ msg.textContent=e.message; } });
+    box.replaceChildren(el('h2',{style:'margin:0;font-size:22px'},'📹 Get rewards for your videos'),
+      el('ol',{style:'margin:0;padding-left:20px;line-height:1.8;color:#D5D8F5'},el('li',null,'Make a video about BotForge and post it (YouTube, TikTok, Instagram or Twitch).'),el('li',null,'Send the link here. The owner approves it.'),el('li',null,info.waitDays+' days later the views are counted and you get rewards by themselves. At least '+info.minViews+' views.')),
+      tiersTable(info),f);
+    if(mine.videos.length) box.append(el('h3',{style:'margin:8px 0 0;font-size:18px'},'My videos'),...mine.videos.map(v=>el('div',{class:'quest',style:'flex-wrap:wrap'},el('span',{class:'ic'},({YouTube:'▶️',TikTok:'🎵',Instagram:'📸',Twitch:'🟣'})[v.platform]||'📹'),
+      el('div',{style:'flex:1;min-width:200px'},el('a',{href:v.url,target:'_blank',rel:'noopener noreferrer',style:'font-weight:600;overflow-wrap:anywhere'},v.url),el('div',{class:'muted',style:'font-size:13px'},'Sent '+fmtDate(v.submitted)+(v.views!=null?' · '+fmt(v.views)+' views':'')+(v.status==='rejected'&&v.note?' · '+v.note:''))),
+      el('div',{class:'left'},vBadge(v),v.status==='rewarded'?el('span',{class:'badge b-prem'},vReward(v)):null))));
+  })(); return box; }
+function adminVideos(){
+  const box=el('div',{style:'display:flex;flex-direction:column;gap:12px;margin-top:22px'},el('h2',{style:'font-size:22px;margin:0'},'📹 Creator videos'));
+  (async()=>{ let info, all; try{ [info,all]=await Promise.all([BF.api('GET','/api/videos/info'),BF.api('GET','/api/videos')]); }catch(e){ box.append(el('div',{class:'notice warn'},e.message)); return; }
+    box.append(el('p',{class:'muted',style:'margin:0'},'Approve videos about BotForge. '+info.waitDays+' days later '+(info.autoYouTube?'YouTube views are checked by themselves; for TikTok and others you type the views.':'you type the views (add YOUTUBE_API_KEY in Railway to check YouTube by itself).')+' Under '+info.minViews+' views gets nothing.'),tiersTable(info));
+    if(!all.videos.length) return box.append(el('p',{class:'muted'},'No videos yet.'));
+    const act=async(path,body,okMsg)=>{ try{ const r=await BF.api('POST',path,body||{}); toast(okMsg(r)); go({}); }catch(e){ toast(e.message); } };
+    for(const v of all.videos){
+      const row=el('div',{class:'card',style:'gap:10px'},el('div',{class:'row'},el('div',{class:'left'},el('strong',null,'@'+v.username),el('span',{class:'muted'},v.platform+' · sent '+fmtDate(v.submitted))),vBadge(v)),
+        el('a',{href:v.url,target:'_blank',rel:'noopener noreferrer',style:'overflow-wrap:anywhere'},v.url),
+        v.status==='rewarded'?el('span',{class:'muted'},fmt(v.views)+' views → '+vReward(v)):v.status==='too_few'?el('span',{class:'muted'},fmt(v.views)+' views'):null);
+      const btns=el('div',{class:'left'});
+      if(v.status==='pending') btns.append(el('button',{type:'button',class:'btn btn-gold btn-small',onclick:()=>act('/api/videos/'+v.id+'/approve',null,r=>'Approved! Views are checked on '+fmtDate(r.checkAt)+'.')},'Approve'));
+      if(['waiting','needs_views'].includes(v.status)){
+        const inp=el('input',{type:'number',min:'0',placeholder:'Views','aria-label':'Views for this video',style:'width:140px'});
+        btns.append(inp,el('button',{type:'button',class:'btn btn-gold btn-small',onclick:()=>{ if(inp.value==='') return toast('Type the views first.'); act('/api/videos/'+v.id+'/views',{views:+inp.value},r=>r.status==='rewarded'?'Reward given: '+fmt(r.coins)+' coins!':'Less than '+info.minViews+' views, no reward.'); }},'Give reward'));
+        if(v.status==='waiting') btns.append(el('button',{type:'button',class:'btn btn-ghost btn-small',onclick:()=>act('/api/videos/'+v.id+'/check-now',null,r=>r.status==='rewarded'?'Checked: '+fmt(r.views)+' views, reward given!':r.status==='too_few'?'Only '+fmt(r.views)+' views.':'Type the views for this one.')},'Check now'));
+      }
+      if(['pending','waiting','needs_views'].includes(v.status)) btns.append(el('button',{type:'button',class:'btn btn-danger btn-small',onclick:async()=>{ if(!await modal('Reject this video?','The creator sees that it wasn\'t approved.','Reject',true)) return; act('/api/videos/'+v.id+'/reject',{reason:'Not approved'},()=>'Rejected.'); }},'Reject'));
+      if(btns.childNodes.length) row.append(btns); box.append(row); }
+  })(); return box; }
 
 /* ---------- Leaderboard & profile ---------- */
 function renderLeaderboard(){
@@ -999,6 +1041,7 @@ function aUsers(){ const q=el('input',{id:'usearch',type:'search',placeholder:'S
   q.addEventListener('input',()=>{ view.uq=q.value; fill(); });
   app.append(el('label',{for:'usearch',class:'sr'},'Search users'),el('div',{style:'margin-bottom:12px;max-width:420px'},q),box); fill(); }
 function aCreators(pend){
+  app.append(adminVideos());
   app.append(el('h2',{style:'font-size:22px;margin:0 0 10px'},'Requests'));
   if(!pend.length) app.append(el('p',{class:'muted'},'No requests waiting.'));
   for(const [id,a] of pend) app.append(el('div',{class:'card',style:'margin-bottom:12px'},el('div',{class:'left'},avatar(id),el('strong',null,profiles[id].display),el('span',{class:'muted'},'@'+profiles[id].username)),
