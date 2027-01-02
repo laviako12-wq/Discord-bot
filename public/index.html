@@ -779,6 +779,8 @@ function adminVideos(){
         btns.append(inp,el('button',{type:'button',class:'btn btn-gold btn-small',onclick:()=>{ if(inp.value==='') return toast('Type the views first.'); act('/api/videos/'+v.id+'/views',{views:+inp.value},r=>r.status==='rewarded'?'Reward given: '+fmt(r.coins)+' coins!':'Less than '+info.minViews+' views, no reward.'); }},'Give reward'));
         if(v.status==='waiting') btns.append(el('button',{type:'button',class:'btn btn-ghost btn-small',onclick:()=>act('/api/videos/'+v.id+'/check-now',null,r=>r.status==='rewarded'?'Checked: '+fmt(r.views)+' views, reward given!':r.status==='too_few'?'Only '+fmt(r.views)+' views.':'Type the views for this one.')},'Check now'));
       }
+      const peekOut=el('span',{class:'muted',style:'font-weight:600'});
+      btns.append(el('button',{type:'button',class:'btn btn-ghost btn-small',onclick:async()=>{ peekOut.textContent='Checking…'; try{ const r=await BF.api('GET','/api/videos/'+v.id+'/peek'); peekOut.textContent=r.error?'⚠️ '+r.error:'👁 '+fmt(r.views)+' views'+(r.likes!=null?' · 👍 '+fmt(r.likes):'')+(r.comments!=null?' · 💬 '+fmt(r.comments):'')+' · '+(r.views>=info.minViews?'✅ enough for a reward':'needs '+fmt(info.minViews-r.views)+' more'); }catch(e){ peekOut.textContent='⚠️ '+e.message; } }},'🔍 Check views'),peekOut);
       if(['pending','waiting','needs_views'].includes(v.status)) btns.append(el('button',{type:'button',class:'btn btn-danger btn-small',onclick:async()=>{ if(!await modal('Reject this video?','The creator sees that it wasn\'t approved.','Reject',true)) return; act('/api/videos/'+v.id+'/reject',{reason:'Not approved'},()=>'Rejected.'); }},'Reject'));
       if(btns.childNodes.length) row.append(btns); box.append(row); }
   })(); return box; }

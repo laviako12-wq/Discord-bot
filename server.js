@@ -387,6 +387,15 @@ app.post('/api/videos', botLimit, (req, res) => {
 });
 app.get('/api/videos', (req, res) => { if (!ownerOnly(req, res)) return; res.json({ videos: vq.all.all().map(v => ({ ...videoOut(v), uid: v.uid, username: (readDoc('profiles/' + v.uid) || {}).username || '?' })) }); });
 function ownedVideo(req, res) { if (!ownerOnly(req, res)) return null; const v = vq.get.get(String(req.params.id || '')); if (!v) { res.status(404).json({ error: 'Video not found.' }); return null; } return v; }
+app.get('/api/videos/:id/peek', wrap(async (req, res) => { const v = ownedVideo(req, res); if (!v) return;
+  if (!v.yt_id) return res.json({ error: 'Only YouTube can be checked here. Open the video to see its views.' });
+  if (!YOUTUBE_API_KEY) return res.json({ error: 'No YOUTUBE_API_KEY in Railway yet.' });
+  let r; try { r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${encodeURIComponent(v.yt_id)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`); } catch (e) { return res.json({ error: 'Could not reach YouTube. Try again.' }); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const reason = (((j.error || {}).errors || [])[0] || {}).reason || ''; return res.json({ error: /keyInvalid|badRequest/i.test(reason) || r.status === 400 ? 'The YouTube key is wrong. Check it in Railway.' : r.status === 403 ? 'YouTube said no. Check that the key allows YouTube Data API v3.' : 'YouTube error ' + r.status + '.' }); }
+  const it = (j.items || [])[0]; if (!it) return res.json({ error: 'YouTube can\'t find this video (deleted or private?).' });
+  const st = it.statistics || {}; res.json({ views: +st.viewCount || 0, likes: st.likeCount != null ? +st.likeCount : null, comments: st.commentCount != null ? +st.commentCount : null });
+}));
 app.post('/api/videos/:id/approve', (req, res) => { const v = ownedVideo(req, res); if (!v) return; if (v.status !== 'pending') return res.status(400).json({ error: 'Only new videos can be approved.' });
   const at = Date.now() + VIDEO_WAIT_DAYS * 86400000; vq.set.run('waiting', Date.now(), at, null, null, null, null, null, v.id); res.json({ ok: true, checkAt: at }); });
 app.post('/api/videos/:id/reject', (req, res) => { const v = ownedVideo(req, res); if (!v) return; if (!['pending', 'waiting', 'needs_views'].includes(v.status)) return res.status(400).json({ error: 'This video is already done.' });
